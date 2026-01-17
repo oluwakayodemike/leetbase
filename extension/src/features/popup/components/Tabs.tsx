@@ -1,53 +1,46 @@
 import React from "react"
 
-interface TabOption {
+import { cn } from "../lib/utils"
+
+interface Tab {
   id: string
   label: string
-  icon?: React.ReactNode
+  icon: React.ReactNode
 }
 
 interface TabsProps {
-  tabs: TabOption[]
+  tabs: Tab[]
   activeTab: string
   onChange: (id: string) => void
+  className?: string
 }
 
-export const Tabs: React.FC<TabsProps> = ({ tabs, activeTab, onChange }) => {
+export const Tabs = ({ tabs, activeTab, onChange, className }: TabsProps) => {
   return (
-    <div className="plasmo-border-b plasmo-border-gray-200 plasmo-bg-white">
-      <nav className="plasmo-flex" aria-label="Tabs">
-        {tabs.map((tab) => {
-          const isActive = activeTab === tab.id
-          return (
-            <button
-              key={tab.id}
-              onClick={() => onChange(tab.id)}
-              className={`
-                plasmo-group plasmo-relative plasmo-flex plasmo-flex-1 plasmo-flex-col plasmo-items-center plasmo-justify-center plasmo-py-3 plasmo-text-xs plasmo-font-medium plasmo-transition-colors
-                ${
-                  isActive
-                    ? "plasmo-text-brand-600"
-                    : "plasmo-text-gray-500 plasmo-hover:plasmo-text-gray-700 plasmo-hover:plasmo-bg-gray-50"
-                }
-              `}>
-              {tab.icon && (
-                <div
-                  className={`plasmo-mb-1 plasmo-h-5 plasmo-w-5 plasmo-transition-colors ${
-                    isActive
-                      ? "plasmo-text-brand-600"
-                      : "plasmo-text-gray-400 plasmo-group-hover:plasmo-text-gray-500"
-                  }`}>
-                  {tab.icon}
-                </div>
-              )}
-              {tab.label}
-              {isActive && (
-                <span className="plasmo-absolute plasmo-bottom-0 plasmo-left-0 plasmo-h-0.5 plasmo-w-full plasmo-bg-brand-600" />
-              )}
-            </button>
-          )
-        })}
-      </nav>
+    <div
+      className={cn(
+        "plasmo-flex plasmo-bg-background plasmo-border-t plasmo-border-border plasmo-h-16 plasmo-shrink-0",
+        className
+      )}>
+      {tabs.map((tab) => {
+        const isActive = activeTab === tab.id
+        return (
+          <button
+            key={tab.id}
+            onClick={() => onChange(tab.id)}
+            className={cn(
+              "plasmo-flex-1 plasmo-flex plasmo-flex-col plasmo-items-center plasmo-justify-center plasmo-gap-1 plasmo-text-xs plasmo-font-medium plasmo-transition-colors hover:plasmo-bg-muted/50",
+              isActive
+                ? "plasmo-text-primary"
+                : "plasmo-text-muted-foreground hover:plasmo-text-foreground"
+            )}>
+            <div className="plasmo-h-6 plasmo-w-6">{tab.icon}</div>
+            <span>{tab.label}</span>
+          </button>
+        )
+      })}
     </div>
   )
 }
+
+export default Tabs

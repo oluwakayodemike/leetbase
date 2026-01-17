@@ -1,45 +1,25 @@
-import React from "react"
+import * as React from "react"
 
-interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
-  label?: string
-  error?: string
-  icon?: React.ReactNode
-}
+import { cn } from "../lib/utils"
 
-export const Input: React.FC<InputProps> = ({
-  label,
-  error,
-  icon,
-  className = "",
-  ...props
-}) => {
-  return (
-    <div className="plasmo-w-full">
-      {label && (
-        <label className="plasmo-block plasmo-text-xs plasmo-font-semibold plasmo-text-gray-700 plasmo-mb-1.5">
-          {label}
-        </label>
-      )}
-      <div className="plasmo-relative">
-        <input
-          className={`plasmo-block plasmo-w-full plasmo-rounded-lg plasmo-border-gray-300 plasmo-bg-gray-50 plasmo-text-sm plasmo-text-gray-900 plasmo-transition-colors plasmo-focus:plasmo-border-brand-500 plasmo-focus:plasmo-bg-white plasmo-focus:plasmo-ring-brand-500 ${
-            icon ? "plasmo-pl-10" : ""
-          } ${error ? "plasmo-border-red-500 plasmo-focus:plasmo-border-red-500 plasmo-focus:plasmo-ring-red-500" : ""} ${className}`}
-          {...props}
-        />
-        {icon && (
-          <div className="plasmo-pointer-events-none plasmo-absolute plasmo-inset-y-0 plasmo-left-0 plasmo-flex plasmo-items-center plasmo-pl-3">
-            <span className="plasmo-text-gray-500 plasmo-h-5 plasmo-w-5  plasmo-flex plasmo-items-center plasmo-justify-center">
-              {icon}
-            </span>
-          </div>
+export interface InputProps
+  extends React.InputHTMLAttributes<HTMLInputElement> {}
+
+const Input = React.forwardRef<HTMLInputElement, InputProps>(
+  ({ className, type, ...props }, ref) => {
+    return (
+      <input
+        type={type}
+        className={cn(
+          "plasmo-flex plasmo-h-10 plasmo-w-full plasmo-rounded-md plasmo-border plasmo-border-input plasmo-bg-background plasmo-px-3 plasmo-py-2 plasmo-text-sm plasmo-ring-offset-background file:plasmo-border-0 file:plasmo-bg-transparent file:plasmo-text-sm file:plasmo-font-medium placeholder:plasmo-text-muted-foreground plasmo-focus-visible:plasmo-outline-none plasmo-focus-visible:plasmo-ring-2 plasmo-focus-visible:plasmo-ring-ring plasmo-focus-visible:plasmo-ring-offset-2 plasmo-disabled:plasmo-cursor-not-allowed plasmo-disabled:plasmo-opacity-50",
+          className
         )}
-      </div>
-      {error && (
-        <p className="plasmo-mt-1.5 plasmo-text-xs plasmo-text-red-500">
-          {error}
-        </p>
-      )}
-    </div>
-  )
-}
+        ref={ref}
+        {...props}
+      />
+    )
+  }
+)
+Input.displayName = "Input"
+
+export { Input }

@@ -1,6 +1,14 @@
 @font-face {
-  font-family: "AfacadFlux";
-  src: url(data-base64:~../assets/AfacadFlux-Regular.ttf);
-  font-weight: 400;
+  font-family: "afcad-flux";
   font-style: normal;
+  font-weight: 500;
+  src: url(data-base64:~../assets/afcad-flux.ttf);
+}
+
+
+@font-face {
+  font-family: "poppins";
+  font-style: normal;
+  font-weight: 500;
+  src: url(data-base64:~../assets/poppins.ttf);
 }

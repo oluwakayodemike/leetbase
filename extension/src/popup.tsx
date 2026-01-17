@@ -1,65 +1,33 @@
-import { FolderTree, Github, Package, Zap } from "lucide-react"
-import React, { useState } from "react"
+import { Github } from "lucide-react";
+import React, { useState } from "react";
 
-import "./style.css"
+import "./style.css";
 
-import { Tabs } from "./features/popup/components/tabs"
-import { Header } from "./features/popup/layout/header"
-import { AutomationTab } from "./features/popup/tabs/automation-tab"
-import { ExtrasTab } from "./features/popup/tabs/extras-tab"
-import { GithubTab } from "./features/popup/tabs/github-tab"
-import { StructureTab } from "./features/popup/tabs/structure-tab"
+import { Header } from "./features/popup/layout/header";
+import { GithubTab } from "./features/popup/tabs/github-tab";
+import { SettingsTab } from "./features/popup/tabs/settings-tab";
 
 function IndexPopup() {
-  const [activeTab, setActiveTab] = useState("github")
-
-  const renderContent = () => {
-    switch (activeTab) {
-      case "github":
-        return <GithubTab />
-      case "structure":
-        return <StructureTab />
-      case "automation":
-        return <AutomationTab />
-      case "extras":
-        return <ExtrasTab />
-      default:
-        return <GithubTab />
-    }
-  }
-
-  const tabs = [
-    {
-      id: "github",
-      label: "GitHub",
-      icon: <Github className="plasmo-w-full plasmo-h-full" />
-    },
-    {
-      id: "structure",
-      label: "Structure",
-      icon: <FolderTree className="plasmo-w-full plasmo-h-full" />
-    },
-    {
-      id: "automation",
-      label: "Automation",
-      icon: <Zap className="plasmo-w-full plasmo-h-full" />
-    },
-    {
-      id: "extras",
-      label: "Extras",
-      icon: <Package className="plasmo-w-full plasmo-h-full" />
-    }
-  ]
+  const [view, setView] = useState<"home" | "settings">("home");
 
   return (
     <div className="plasmo-w-[360px] plasmo-h-[500px] plasmo-flex plasmo-flex-col plasmo-bg-background plasmo-font-sans plasmo-subpixel-antialiased plasmo-text-foreground">
-      <Header />
+      <Header view={view} onViewChange={setView} />
       <main className="plasmo-flex-1 plasmo-overflow-y-auto plasmo-scrollbar-thin plasmo-scrollbar-thumb-gray-200 plasmo-scrollbar-track-transparent">
-        {renderContent()}
+        {view === "home" ? <GithubTab /> : <SettingsTab />}
       </main>
-      <Tabs tabs={tabs} activeTab={activeTab} onChange={setActiveTab} />
+      <footer className="plasmo-flex-shrink-0 plasmo-bg-[#f0f9ff] plasmo-p-3 plasmo-text-center plasmo-border-t plasmo-border-[#e0f2fe]">
+        <a
+          href="https://github.com/Adedoyin-Emmanuel/leetbase"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="plasmo-flex plasmo-items-center plasmo-justify-center plasmo-gap-2 plasmo-text-xs plasmo-font-medium plasmo-text-primary hover:plasmo-underline">
+          <Github className="plasmo-h-3 plasmo-w-3" />
+          Contribute to this project on GitHub
+        </a>
+      </footer>
     </div>
-  )
+  );
 }
 
-export default IndexPopup
+export default IndexPopup;

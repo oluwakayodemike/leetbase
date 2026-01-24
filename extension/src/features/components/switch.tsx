@@ -1,12 +1,12 @@
-import * as React from "react"
+import * as React from "react";
 
-import { cn } from "../lib/utils"
+import { cn } from "../lib/utils";
 
 const Switch = React.forwardRef<
   HTMLButtonElement,
   React.ButtonHTMLAttributes<HTMLButtonElement> & {
-    checked?: boolean
-    onCheckedChange?: (checked: boolean) => void
+    checked?: boolean;
+    onCheckedChange?: (checked: boolean) => void;
   }
 >(({ className, checked, onCheckedChange, ...props }, ref) => (
   <button
@@ -20,7 +20,8 @@ const Switch = React.forwardRef<
       checked ? "plasmo-bg-primary" : "plasmo-bg-input",
       className
     )}
-    {...props}>
+    {...props}
+  >
     <span
       className={cn(
         "plasmo-pointer-events-none plasmo-block plasmo-h-5 plasmo-w-5 plasmo-rounded-full plasmo-bg-background plasmo-shadow-lg plasmo-ring-0 plasmo-transition-transform",
@@ -28,7 +29,8 @@ const Switch = React.forwardRef<
       )}
     />
   </button>
-))
-Switch.displayName = "Switch"
+));
 
-export { Switch }
+Switch.displayName = "Switch";
+
+export { Switch };

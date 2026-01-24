@@ -1,4 +1,5 @@
 import React from "react";
+import toast from "react-hot-toast";
 import { IoLogoGithub } from "react-icons/io";
 
 import { Card } from "../components/card";
@@ -21,7 +22,9 @@ export const HomeTab: React.FC = () => {
 
         <Button
           className="plasmo-w-full plasmo-bg-[#24292f]  plasmo-text-white plasmo-py-6 plasmo-rounded-full plasmo-flex plasmo-items-center plasmo-justify-center plasmo-gap-x-2"
-          onClick={() => {}}
+          onClick={() => {
+            toast.success("Authenticated successfully");
+            }}
         >
           <IoLogoGithub className="plasmo-h-4 plasmo-w-4" />
           Authenticate with GitHub

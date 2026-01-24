@@ -3,9 +3,9 @@ import { Toaster } from "react-hot-toast";
 
 import "./style.css";
 import { Footer } from "~features/popup/layout/footer";
-import { Header } from "./features/popup/layout/header";
-import { HomeTab } from "./features/popup/tabs/home-tab";
-import { SettingsTab } from "./features/popup/tabs/settings-tab";
+import { Header } from "~features/popup/layout/header";
+import { HomeTab } from "~features/popup/tabs/home-tab";
+import { SettingsTab } from "~features/popup/tabs/settings-tab";
 
 function IndexPopup() {
   const [view, setView] = useState<"home" | "settings">("home");

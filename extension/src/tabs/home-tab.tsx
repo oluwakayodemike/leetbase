@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { IoLogoGithub } from "react-icons/io";
 
@@ -6,9 +6,38 @@ import { Button } from "~components/buttton";
 import { StreakCard } from "~components/streak-card";
 import { StatsOverview } from "~components/stats-overview";
 import { RecentActivity } from "~components/recent-activity";
+import { GitHubService } from "~services/github-service";
+import { STORAGE_KEYS } from "~constants/storage";
 
 export const HomeTab: React.FC = () => {
-  const isAuthenticated = true;
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+
+  useEffect(() => {
+    if (chrome?.storage?.local) {
+      chrome.storage.local.get(STORAGE_KEYS.GITHUB_TOKEN, (res) => {
+        setIsAuthenticated(!!res[STORAGE_KEYS.GITHUB_TOKEN]);
+      });
+    }
+
+    const listener = (
+      changes: { [key: string]: chrome.storage.StorageChange },
+      areaName: string
+    ) => {
+      if (areaName === "local" && changes[STORAGE_KEYS.GITHUB_TOKEN]) {
+        setIsAuthenticated(!!changes[STORAGE_KEYS.GITHUB_TOKEN].newValue);
+      }
+    };
+
+    if (chrome?.storage?.onChanged) {
+      chrome.storage.onChanged.addListener(listener);
+      return () => chrome.storage.onChanged.removeListener(listener);
+    }
+  }, []);
+
+  const handleAuth = () => {
+    const url = GitHubService.getAuthUrl();
+    chrome.tabs.create({ url, active: true });
+  };
 
   if (!isAuthenticated) {
     return (
@@ -24,9 +53,7 @@ export const HomeTab: React.FC = () => {
 
         <Button
           className="plasmo-w-full plasmo-bg-[#24292f]  plasmo-text-white plasmo-py-6 plasmo-rounded-full plasmo-flex plasmo-items-center plasmo-justify-center plasmo-gap-x-2"
-          onClick={() => {
-            toast.success("Authenticated successfully");
-          }}
+          onClick={handleAuth}
         >
           <IoLogoGithub className="plasmo-h-4 plasmo-w-4" />
           Authenticate with GitHub

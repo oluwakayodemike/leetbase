@@ -10,7 +10,7 @@ export const Footer = () => {
         className="plasmo-flex plasmo-items-center plasmo-justify-center plasmo-gap-2 plasmo-text-xs plasmo-font-medium plasmo-text-primary hover:plasmo-underline"
       >
         <IoLogoGithub className="plasmo-h-3 plasmo-w-3" />
-        Contribute to this project on GitHub
+        Star this project on GitHub
       </a>
     </footer>
   );

@@ -30,14 +30,10 @@
 }
 
 body {
-  font-family: "afcad-flux";
+  font-family: "dm-sans";
   background-color: var(--background);
   color: var(--foreground);
   -webkit-font-smoothing: antialiased;
-}
-
-.font-afcad-flux {
-  font-family: "afcad-flux" !important;
 }
 
 .font-poppins {

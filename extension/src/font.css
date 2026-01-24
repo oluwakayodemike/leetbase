@@ -5,10 +5,16 @@
   src: url(data-base64:~../assets/afcad-flux.ttf);
 }
 
-
 @font-face {
   font-family: "poppins";
   font-style: normal;
   font-weight: 500;
   src: url(data-base64:~../assets/poppins.ttf);
+}
+
+@font-face {
+  font-family: "dm-sans";
+  font-style: normal;
+  font-weight: 500;
+  src: url(data-base64:~../assets/dm-sans.ttf);
 }

@@ -6,7 +6,7 @@ function Spinner({ className, ...props }: React.ComponentProps<typeof LoaderIcon
     <LoaderIcon
       role="status"
       aria-label="Loading"
-      className={cn("size-4 animate-spin", className)}
+      className={cn("plasmo-size-4 plasmo-animate-spin", className)}
       {...props}
     />
   );

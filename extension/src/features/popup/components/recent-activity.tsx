@@ -11,7 +11,7 @@ export const RecentActivity: React.FC = () => {
         </h2>
         <Button
           variant="ghost"
-          className="plasmo-h-auto plasmo-p-0 plasmo-text-xs plasmo-text-blue-600 hover:plasmo-text-blue-700"
+          className="plasmo-h-auto plasmo-p-0 plasmo-text-xs plasmo-text-primary "
         >
           View All
         </Button>

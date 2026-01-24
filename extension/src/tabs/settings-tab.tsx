@@ -1,6 +1,7 @@
 import toast from "react-hot-toast";
 import React, { useState } from "react";
-import { RefreshCw } from "lucide-react";
+import { SiTypescript } from "react-icons/si";
+import { Folder, RefreshCw } from "lucide-react";
 
 import { Switch } from "~components/switch";
 import { Button } from "~components/buttton";
@@ -10,7 +11,8 @@ export const SettingsTab = () => {
   const [addComments, setAddComments] = useState(true);
   const [syncMultiple, setSyncMultiple] = useState(true);
   const [newSolutionsOnly, setNewSolutionsOnly] = useState(false);
-  const [groupByDifficulty, setGroupByDifficulty] = useState(true);
+  const [groupByDifficulty, setGroupByDifficulty] = useState(false);
+  const [showVideoSolutions, setShowVideoSolutions] = useState(true);
 
   const [isSyncing, setIsSyncing] = useState(false);
   const [isUnlinking, setIsUnlinking] = useState(false);
@@ -63,6 +65,11 @@ export const SettingsTab = () => {
             <span className="plasmo-font-medium plasmo-text-sm">Add comments to code</span>
             <Switch checked={addComments} onCheckedChange={setAddComments} />
           </div>
+
+          <div className="plasmo-flex plasmo-items-center plasmo-justify-between">
+            <span className="plasmo-font-medium plasmo-text-sm">Show Youtube video solutions</span>
+            <Switch checked={showVideoSolutions} onCheckedChange={setShowVideoSolutions} />
+          </div>
         </div>
       </div>
 
@@ -77,11 +84,38 @@ export const SettingsTab = () => {
           </div>
 
           <div className="plasmo-mt-3 plasmo-bg-secondary/50 plasmo-p-3 plasmo-rounded-lg plasmo-border plasmo-border-dashed plasmo-border-border">
-            <div className="plasmo-text-xs plasmo-text-muted-foreground plasmo-mb-1">
+            <div className="plasmo-text-xs plasmo-text-muted-foreground plasmo-mb-2">
               File Path Preview:
             </div>
-            <div className="plasmo-font-mono plasmo-text-xs plasmo-text-foreground">
-              {groupByDifficulty ? "Easy/Two-Sum/Solution.py" : "Two-Sum/Solution.py"}
+
+            <div className="plasmo-font-mono plasmo-text-xs plasmo-text-foreground plasmo-flex plasmo-flex-col plasmo-gap-1">
+              {groupByDifficulty ? (
+                <>
+                  <div className="plasmo-flex plasmo-items-center plasmo-gap-2">
+                    <Folder className="plasmo-w-4 plasmo-h-4 plasmo-text-blue-500 fill-blue-500/20" />
+                    <span>Easy</span>
+                  </div>
+                  <div className="plasmo-flex plasmo-items-center plasmo-gap-2 plasmo-pl-6">
+                    <Folder className="plasmo-w-4 plasmo-h-4 plasmo-text-blue-500 fill-blue-500/20" />
+                    <span>Two-Sum</span>
+                  </div>
+                  <div className="plasmo-flex plasmo-items-center plasmo-gap-2 plasmo-pl-12">
+                    <SiTypescript className="plasmo-w-3.5 plasmo-h-3.5 plasmo-text-blue-500" />
+                    <span>two-sum.ts</span>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="plasmo-flex plasmo-items-center plasmo-gap-2">
+                    <Folder className="plasmo-w-4 plasmo-h-4 plasmo-text-blue-500 fill-blue-500/20" />
+                    <span>Two-Sum</span>
+                  </div>
+                  <div className="plasmo-flex plasmo-items-center plasmo-gap-2 plasmo-pl-6">
+                    <SiTypescript className="plasmo-w-3.5 plasmo-h-3.5 plasmo-text-blue-500" />
+                    <span>two-sum.ts</span>
+                  </div>
+                </>
+              )}
             </div>
           </div>
         </div>

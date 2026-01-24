@@ -142,7 +142,7 @@ export const SettingsTab = () => {
                 variant="outline"
                 onClick={handleSync}
                 disabled={isSyncing}
-                className="plasmo-w-24 plasmo-h-7 plasmo-text-xs plasmo-rounded-lg plasmo-border-primary/20 plasmo-text-primary hover:plasmo-bg-primary/5 plasmo-flex plasmo-gap-2 plasmo-shrink-0"
+                className="plasmo-w-20 plasmo-h-7 plasmo-text-xs plasmo-rounded-lg plasmo-border-primary/20 plasmo-text-primary hover:plasmo-bg-primary/5 plasmo-flex plasmo-gap-2 plasmo-shrink-0"
               >
                 {isSyncing ? (
                   <Spinner className="plasmo-h-3 plasmo-w-3 plasmo-text-primary" />
@@ -168,7 +168,7 @@ export const SettingsTab = () => {
                 variant="outline"
                 onClick={handleUnlink}
                 disabled={isUnlinking}
-                className="plasmo-w-24 plasmo-h-7 plasmo-text-xs plasmo-rounded-lg plasmo-border-destructive/20 plasmo-text-destructive hover:plasmo-bg-destructive/5 plasmo-shrink-0"
+                className="plasmo-w-20 plasmo-h-7 plasmo-text-xs plasmo-rounded-lg plasmo-border-destructive/20 plasmo-text-destructive hover:plasmo-bg-destructive/5 plasmo-shrink-0"
               >
                 {isUnlinking ? (
                   <Spinner className="plasmo-h-3 plasmo-w-3 plasmo-text-destructive" />
@@ -191,7 +191,7 @@ export const SettingsTab = () => {
                 variant="outline"
                 onClick={handleLogout}
                 disabled={isLoggingOut}
-                className="plasmo-w-24 plasmo-h-7 plasmo-text-xs plasmo-rounded-lg plasmo-border-destructive/20 plasmo-text-destructive hover:plasmo-bg-destructive/5 plasmo-shrink-0"
+                className="plasmo-w-20 plasmo-h-7 plasmo-text-xs plasmo-rounded-md plasmo-border-destructive/20 plasmo-text-destructive hover:plasmo-bg-destructive/5 plasmo-shrink-0"
               >
                 {isLoggingOut ? (
                   <Spinner className="plasmo-h-3 plasmo-w-3 plasmo-text-destructive" />

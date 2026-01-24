@@ -2,10 +2,10 @@ import React from "react";
 import toast from "react-hot-toast";
 import { IoLogoGithub } from "react-icons/io";
 
-import { Button } from "../components/buttton";
-import { StreakCard } from "../components/streak-card";
-import { StatsOverview } from "../components/stats-overview";
-import { RecentActivity } from "../components/recent-activity";
+import { Button } from "~components/buttton";
+import { StreakCard } from "~components/streak-card";
+import { StatsOverview } from "~components/stats-overview";
+import { RecentActivity } from "~components/recent-activity";
 
 export const HomeTab: React.FC = () => {
   const isAuthenticated = true;

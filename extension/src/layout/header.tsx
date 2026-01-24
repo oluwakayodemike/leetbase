@@ -1,7 +1,7 @@
 import React from "react"
 import { ArrowLeft, Settings, Zap } from "lucide-react"
 
-import { Button } from "../components/buttton"
+import { Button } from "~components/buttton"
 
 interface HeaderProps {
   view: "home" | "settings"

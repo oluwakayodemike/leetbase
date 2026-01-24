@@ -2,10 +2,10 @@ import React, { useState } from "react";
 import { Toaster } from "react-hot-toast";
 
 import "./style.css";
-import { Footer } from "~features/layout/footer";
-import { Header } from "~features/layout/header";
-import { HomeTab } from "~features/tabs/home-tab";
-import { SettingsTab } from "~features/tabs/settings-tab";
+import { Footer } from "~layout/footer";
+import { Header } from "~layout/header";
+import { HomeTab } from "~tabs/home-tab";
+import { SettingsTab } from "~tabs/settings-tab";
 
 function IndexPopup() {
   const [view, setView] = useState<"home" | "settings">("home");

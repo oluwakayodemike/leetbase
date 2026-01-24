@@ -2,9 +2,9 @@ import toast from "react-hot-toast";
 import React, { useState } from "react";
 import { RefreshCw } from "lucide-react";
 
-import { Switch } from "../components/switch";
-import { Button } from "../components/buttton";
-import { Spinner } from "../components/spinner";
+import { Switch } from "~components/switch";
+import { Button } from "~components/buttton";
+import { Spinner } from "~components/spinner";
 
 export const SettingsTab = () => {
   const [addComments, setAddComments] = useState(true);

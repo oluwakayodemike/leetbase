@@ -1,5 +1,5 @@
-import { Flame } from "lucide-react";
 import React from "react";
+import { Flame } from "lucide-react";
 
 import { Card } from "./card";
 

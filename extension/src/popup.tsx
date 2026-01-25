@@ -23,7 +23,7 @@ function IndexPopup() {
       <Header view={view} onViewChange={setView} />
       <main className="plasmo-flex-1 plasmo-overflow-y-auto plasmo-scrollbar-thin plasmo-scrollbar-thumb-gray-200 plasmo-scrollbar-track-transparent">
         <Toaster />
-        {view === "home" ? <HomeTab /> : <SettingsTab />}
+        {view === "home" ? <HomeTab /> : <SettingsTab onUnlink={() => setView("home")} />}
       </main>
       <Footer />
     </div>

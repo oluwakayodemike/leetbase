@@ -90,16 +90,7 @@ export const LeetCodeDOMService = {
   },
 
   extractSubmissionData: async (): Promise<Submission> => {
-    // Stats
-    // Assuming we are on the submission success view
-    const runtime =
-      document.querySelector('span[data-e2e-locator="runtime-value"]')?.textContent || "";
-    const runtimePercentile =
-      document.querySelector('span[data-e2e-locator="runtime-percentile"]')?.textContent || "";
-    const memory =
-      document.querySelector('span[data-e2e-locator="memory-value"]')?.textContent || "";
-    const memoryPercentile =
-      document.querySelector('span[data-e2e-locator="memory-percentile"]')?.textContent || "";
+    // Stats logic removed as unnecessary
 
     // Code and Language
     // Code extraction is complex because it's inside Monaco editor or a simpler view.
@@ -113,8 +104,13 @@ export const LeetCodeDOMService = {
     const lines = document.querySelectorAll(".view-lines .view-line");
     let code = "";
     lines.forEach((line) => {
+      // Monaco editor lines structure usually ensures textContent is just the code
+      // We want to preserve indentation, so we take textContent as is
       code += line.textContent + "\n";
     });
+
+    // Trim only trailing whitespace to keep file clean
+    code = code.trimEnd();
 
     const language =
       document.querySelector("[data-mode-id]")?.getAttribute("data-mode-id") || "text"; // Fallback selector
@@ -124,12 +120,6 @@ export const LeetCodeDOMService = {
       language,
       code, // Need better code extraction strategy
       status: "Accepted",
-      stats: {
-        runtime,
-        runtimePercentile,
-        memory,
-        memoryPercentile,
-      },
       timestamp: Date.now(),
     };
   },

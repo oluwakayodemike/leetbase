@@ -7,14 +7,18 @@ export interface UserStorage {
 export interface SettingsStorage {
   addComments: boolean;
   syncMultiple: boolean;
+  lastSynced: number | null;
   newSolutionsOnly: boolean;
   groupByDifficulty: boolean;
   showVideoSolutions: boolean;
+  connectedRepo: string | null;
 }
 
 export const DEFAULT_SETTINGS: SettingsStorage = {
+  lastSynced: null,
   addComments: true,
   syncMultiple: true,
+  connectedRepo: null,
   newSolutionsOnly: false,
   groupByDifficulty: false,
   showVideoSolutions: true,

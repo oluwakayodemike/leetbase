@@ -22,11 +22,5 @@ export interface Submission {
     | "Compile Error"
     | "Memory Limit Exceeded"
     | "Output Limit Exceeded";
-  stats?: {
-    memory: string;
-    runtime: string;
-    memoryPercentile: string;
-    runtimePercentile: string;
-  };
   timestamp: number;
 }

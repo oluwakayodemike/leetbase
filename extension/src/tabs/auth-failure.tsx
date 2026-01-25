@@ -2,7 +2,6 @@ import React from "react";
 import { IoAlertCircle, IoReload } from "react-icons/io5";
 
 import "~style.css";
-
 import { Button } from "~components/buttton";
 
 function AuthFailurePage() {

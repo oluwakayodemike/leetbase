@@ -2,9 +2,7 @@ import React, { useEffect, useState } from "react";
 import { IoCheckmarkCircle } from "react-icons/io5";
 
 import "~style.css";
-
 import { Storage } from "@plasmohq/storage";
-
 import { Button } from "~components/buttton";
 import { STORAGE_KEYS } from "~constants/storage";
 

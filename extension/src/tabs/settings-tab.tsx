@@ -5,6 +5,7 @@ import { Folder, RefreshCw } from "lucide-react";
 import { useStorage } from "@plasmohq/storage/hook";
 
 import { useAuth } from "~hooks/use-auth";
+import { useSettings } from "~hooks/use-settings";
 import { Switch } from "~components/switch";
 import { Button } from "~components/buttton";
 import { Spinner } from "~components/spinner";
@@ -13,29 +14,11 @@ import { GitHubService } from "~services/github-service";
 
 export const SettingsTab = () => {
   const { user, logout } = useAuth();
-  const [addComments, setAddComments] = useStorage<boolean>(STORAGE_KEYS.ADD_COMMENTS, true);
-  const [syncMultiple, setSyncMultiple] = useStorage<boolean>(STORAGE_KEYS.SYNC_MULTIPLE, true);
-  const [newSolutionsOnly, setNewSolutionsOnly] = useStorage<boolean>(
-    STORAGE_KEYS.NEW_SOLUTIONS_ONLY,
-    false
-  );
-  const [groupByDifficulty, setGroupByDifficulty] = useStorage<boolean>(
-    STORAGE_KEYS.GROUP_BY_DIFFICULTY,
-    false
-  );
-  const [showVideoSolutions, setShowVideoSolutions] = useStorage<boolean>(
-    STORAGE_KEYS.SHOW_VIDEO_SOLUTIONS,
-    true
-  );
+  const { settings, updateSetting } = useSettings();
 
   const [isSyncing, setIsSyncing] = useState(false);
   const [isUnlinking, setIsUnlinking] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
-
-  const handleAuth = async () => {
-    const url = await GitHubService.getAuthUrl();
-    chrome.tabs.create({ url, active: true });
-  };
 
   const handleSync = () => {
     setIsSyncing(true);
@@ -69,24 +52,36 @@ export const SettingsTab = () => {
         <div className="plasmo-space-y-4 plasmo-bg-card plasmo-p-4 plasmo-rounded-xl plasmo-border plasmo-border-border">
           <div className="plasmo-flex plasmo-items-center plasmo-justify-between">
             <span className="plasmo-font-medium plasmo-text-sm">Submit only new solutions</span>
-            <Switch checked={newSolutionsOnly} onCheckedChange={setNewSolutionsOnly} />
+            <Switch
+              checked={settings.newSolutionsOnly}
+              onCheckedChange={(val) => updateSetting("newSolutionsOnly", val)}
+            />
           </div>
 
           <div className="plasmo-flex plasmo-items-center plasmo-justify-between">
             <span className="plasmo-font-medium plasmo-text-sm plasmo-max-w-[80%]">
               Sync multiple submissions
             </span>
-            <Switch checked={syncMultiple} onCheckedChange={setSyncMultiple} />
+            <Switch
+              checked={settings.syncMultiple}
+              onCheckedChange={(val) => updateSetting("syncMultiple", val)}
+            />
           </div>
 
           <div className="plasmo-flex plasmo-items-center plasmo-justify-between">
             <span className="plasmo-font-medium plasmo-text-sm">Add comments to code</span>
-            <Switch checked={addComments} onCheckedChange={setAddComments} />
+            <Switch
+              checked={settings.addComments}
+              onCheckedChange={(val) => updateSetting("addComments", val)}
+            />
           </div>
 
           <div className="plasmo-flex plasmo-items-center plasmo-justify-between">
             <span className="plasmo-font-medium plasmo-text-sm">Show Youtube video solutions</span>
-            <Switch checked={showVideoSolutions} onCheckedChange={setShowVideoSolutions} />
+            <Switch
+              checked={settings.showVideoSolutions}
+              onCheckedChange={(val) => updateSetting("showVideoSolutions", val)}
+            />
           </div>
         </div>
       </div>
@@ -98,7 +93,10 @@ export const SettingsTab = () => {
         <div className="plasmo-space-y-4 plasmo-bg-card plasmo-p-4 plasmo-rounded-xl plasmo-border plasmo-border-border">
           <div className="plasmo-flex plasmo-items-center plasmo-justify-between">
             <span className="plasmo-font-medium plasmo-text-sm">Group by Difficulty</span>
-            <Switch checked={groupByDifficulty} onCheckedChange={setGroupByDifficulty} />
+            <Switch
+              checked={settings.groupByDifficulty}
+              onCheckedChange={(val) => updateSetting("groupByDifficulty", val)}
+            />
           </div>
 
           <div className="plasmo-mt-3 plasmo-bg-secondary/50 plasmo-p-3 plasmo-rounded-lg plasmo-border plasmo-border-dashed plasmo-border-border">
@@ -107,7 +105,7 @@ export const SettingsTab = () => {
             </div>
 
             <div className="plasmo-font-mono plasmo-text-xs plasmo-text-foreground plasmo-flex plasmo-flex-col plasmo-gap-1">
-              {groupByDifficulty ? (
+              {settings.groupByDifficulty ? (
                 <>
                   <div className="plasmo-flex plasmo-items-center plasmo-gap-2">
                     <Folder className="plasmo-w-4 plasmo-h-4 plasmo-text-blue-500 fill-blue-500/20" />

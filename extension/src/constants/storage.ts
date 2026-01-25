@@ -1,14 +1,9 @@
 export const STORAGE_KEYS = {
-  GITHUB_TOKEN: "leetbase_github_token",
-  GITHUB_USERNAME: "leetbase_github_username",
-  GITHUB_USER_INFO: "leetbase_github_user_info",
+  // Consolidated keys
+  USER: "leetbase_user_data",
+  SETTINGS: "leetbase_settings",
 
-  ADD_COMMENTS: "leetbase_add_comments",
-  NEW_SOLUTIONS_ONLY: "leetbase_new_solutions_only",
-  SYNC_MULTIPLE: "leetbase_sync_multiple_submissions",
-  GROUP_BY_DIFFICULTY: "leetbase_group_by_difficulty",
-  SHOW_VIDEO_SOLUTIONS: "leetbase_show_video_solutions",
-
+  // Keeping these for now as they might be independent or transient
   LAST_SYNCED: "leetbase_last_synced_at",
   CONNECTED_REPO: "leetbase_connected_repo",
 } as const;

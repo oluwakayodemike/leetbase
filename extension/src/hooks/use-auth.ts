@@ -2,21 +2,12 @@ import { Storage } from "@plasmohq/storage";
 import { useStorage } from "@plasmohq/storage/hook";
 
 import { STORAGE_KEYS } from "~constants/storage";
+import type { UserStorage } from "~types/storage";
 
 export function useAuth() {
-  const [user, setUser, { setRenderValue: setUserRenderValue }] = useStorage<string | null>(
+  const [userData, setUserData] = useStorage<UserStorage | null>(
     {
-      key: STORAGE_KEYS.GITHUB_USERNAME,
-      instance: new Storage({
-        area: "local",
-      }),
-    },
-    (v) => (v === undefined ? null : v)
-  );
-
-  const [token, setToken] = useStorage<string | null>(
-    {
-      key: STORAGE_KEYS.GITHUB_TOKEN,
+      key: STORAGE_KEYS.USER,
       instance: new Storage({
         area: "local",
       }),
@@ -28,19 +19,16 @@ export function useAuth() {
     const storage = new Storage({
       area: "local",
     });
-    await storage.remove(STORAGE_KEYS.GITHUB_USERNAME);
-    await storage.remove(STORAGE_KEYS.GITHUB_TOKEN);
-    await storage.remove(STORAGE_KEYS.GITHUB_USER_INFO);
+    await storage.remove(STORAGE_KEYS.USER);
 
     // Explicitly update the state to reflect the change immediately
-    setUser(null);
-    setToken(null);
+    setUserData(null);
   };
 
   return {
-    user,
-    token,
-    isAuthenticated: !!user && !!token,
+    user: userData?.username ?? null,
+    token: userData?.token ?? null,
+    isAuthenticated: !!userData?.token && !!userData?.username,
     logout,
   };
 }

@@ -20,9 +20,11 @@ async function handleAuthCode(code: string, tabId?: number) {
     // Fetch user info to verify and get username
     const userInfo = await GitHubService.getUserInfo(tokenResponse.access_token);
 
-    await storage.set(STORAGE_KEYS.GITHUB_TOKEN, tokenResponse.access_token);
-    await storage.set(STORAGE_KEYS.GITHUB_USERNAME, userInfo.login);
-    await storage.set(STORAGE_KEYS.GITHUB_USER_INFO, userInfo);
+    await storage.set(STORAGE_KEYS.USER, {
+      token: tokenResponse.access_token,
+      username: userInfo.login,
+      userInfo,
+    });
 
     console.log("LeetBase: Authentication successful for:", userInfo.login);
 

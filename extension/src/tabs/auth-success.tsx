@@ -5,15 +5,16 @@ import "~style.css";
 import { Storage } from "@plasmohq/storage";
 import { Button } from "~components/buttton";
 import { STORAGE_KEYS } from "~constants/storage";
+import type { UserStorage } from "~types/storage";
 
 function AuthSuccessPage() {
   const [username, setUsername] = useState<string | null>(null);
 
   useEffect(() => {
     const storage = new Storage({ area: "local" });
-    storage.get(STORAGE_KEYS.GITHUB_USERNAME).then((name) => {
-      if (typeof name === "string") {
-        setUsername(name);
+    storage.get<UserStorage>(STORAGE_KEYS.USER).then((userData) => {
+      if (userData?.username) {
+        setUsername(userData.username);
       }
     });
   }, []);

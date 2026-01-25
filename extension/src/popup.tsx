@@ -1,12 +1,12 @@
-import React, { useEffect, useState } from "react";
 import { Toaster } from "react-hot-toast";
+import React, { useEffect, useState } from "react";
 
 import "./style.css";
 import { Footer } from "~layout/footer";
 import { Header } from "~layout/header";
 import { HomeTab } from "~tabs/home-tab";
-import { SettingsTab } from "~tabs/settings-tab";
 import { useAuth } from "~hooks/use-auth";
+import { SettingsTab } from "~tabs/settings-tab";
 
 function IndexPopup() {
   const [view, setView] = useState<"home" | "settings">("home");

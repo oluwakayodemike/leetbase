@@ -1,109 +1,109 @@
 export interface GitHubUser {
-  login: string;
   id: number;
-  node_id: string;
-  avatar_url: string;
-  gravatar_id: string;
   url: string;
-  html_url: string;
-  followers_url: string;
-  following_url: string;
-  gists_url: string;
-  starred_url: string;
-  subscriptions_url: string;
-  organizations_url: string;
-  repos_url: string;
-  events_url: string;
-  received_events_url: string;
   type: string;
-  site_admin: boolean;
-  name: string | null;
-  company: string | null;
   blog: string;
-  location: string | null;
-  email: string | null;
-  hireable: boolean | null;
-  bio: string | null;
-  twitter_username: string | null;
-  public_repos: number;
-  public_gists: number;
+  login: string;
+  node_id: string;
+  html_url: string;
+  gists_url: string;
+  repos_url: string;
   followers: number;
   following: number;
+  avatar_url: string;
+  bio: string | null;
   created_at: string;
   updated_at: string;
+  gravatar_id: string;
+  name: string | null;
+  starred_url: string;
+  site_admin: boolean;
+  events_url: string;
+  email: string | null;
+  public_repos: number;
+  public_gists: number;
+  following_url: string;
+  followers_url: string;
+  company: string | null;
+  location: string | null;
+  hireable: boolean | null;
+  subscriptions_url: string;
+  organizations_url: string;
+  received_events_url: string;
+  twitter_username: string | null;
 }
 
 export interface GitHubTokenResponse {
-  access_token: string;
-  token_type: string;
   scope: string;
+  token_type: string;
+  access_token: string;
 }
 
 export interface GitHubAuthError {
   error: string;
-  error_description: string;
   error_uri?: string;
+  error_description: string;
 }
 
 export interface GitHubRepo {
   id: number;
-  node_id: string;
-  name: string;
-  full_name: string;
-  private: boolean;
-  owner: GitHubUser; // Simplified, typically heavily nested
-  html_url: string;
-  description: string | null;
-  fork: boolean;
   url: string;
-  created_at: string;
-  updated_at: string;
-  pushed_at: string;
-  homepage: string | null;
   size: number;
-  stargazers_count: number;
-  watchers_count: number;
-  language: string | null;
-  has_issues: boolean;
-  has_projects: boolean;
-  has_downloads: boolean;
+  name: string;
+  fork: boolean;
+  node_id: string;
+  private: boolean;
+  html_url: string;
+  full_name: string;
+  owner: GitHubUser;
+  pushed_at: string;
   has_wiki: boolean;
+  updated_at: string;
+  created_at: string;
   has_pages: boolean;
+  has_issues: boolean;
   forks_count: number;
-  mirror_url: string | null;
-  archived: boolean;
-  disabled: boolean;
-  open_issues_count: number;
+  has_projects: boolean;
+  watchers_count: number;
+  homepage: string | null;
+  language: string | null;
+  stargazers_count: number;
+  description: string | null;
   license: {
     key: string;
+    url: string;
     name: string;
     spdx_id: string;
-    url: string;
     node_id: string;
   } | null;
-  allow_forking: boolean;
-  is_template: boolean;
-  topics: string[];
-  visibility: string;
   forks: number;
-  open_issues: number;
+  topics: string[];
   watchers: number;
+  archived: boolean;
+  disabled: boolean;
+  visibility: string;
+  open_issues: number;
+  is_template: boolean;
+  has_downloads: boolean;
+  allow_forking: boolean;
   default_branch: string;
+  open_issues_count: number;
+  mirror_url: string | null;
 }
 
 export interface GitHubContent {
-  name: string;
-  path: string;
   sha: string;
-  size: number;
   url: string;
-  html_url: string;
+  path: string;
+  name: string;
+  size: number;
   git_url: string;
-  download_url: string;
-  type: "file" | "dir";
+  html_url: string;
   _links: {
-    self: string;
     git: string;
     html: string;
+    self: string;
   };
+  download_url: string;
+  type: "file" | "dir";
 }

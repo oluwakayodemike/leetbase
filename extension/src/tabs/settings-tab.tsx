@@ -2,15 +2,12 @@ import toast from "react-hot-toast";
 import React, { useState } from "react";
 import { SiTypescript } from "react-icons/si";
 import { Folder, RefreshCw } from "lucide-react";
-import { useStorage } from "@plasmohq/storage/hook";
 
 import { useAuth } from "~hooks/use-auth";
-import { useSettings } from "~hooks/use-settings";
 import { Switch } from "~components/switch";
 import { Button } from "~components/buttton";
 import { Spinner } from "~components/spinner";
-import { STORAGE_KEYS } from "~constants/storage";
-import { GitHubService } from "~services/github-service";
+import { useSettings } from "~hooks/use-settings";
 
 export const SettingsTab = () => {
   const { user, logout } = useAuth();

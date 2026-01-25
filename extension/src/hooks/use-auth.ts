@@ -21,14 +21,13 @@ export function useAuth() {
     });
     await storage.remove(STORAGE_KEYS.USER);
 
-    // Explicitly update the state to reflect the change immediately
     setUserData(null);
   };
 
   return {
-    user: userData?.username ?? null,
-    token: userData?.token ?? null,
-    isAuthenticated: !!userData?.token && !!userData?.username,
     logout,
+    token: userData?.token ?? null,
+    user: userData?.username ?? null,
+    isAuthenticated: !!userData?.token && !!userData?.username,
   };
 }

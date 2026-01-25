@@ -3,8 +3,35 @@ import axios from "axios";
 import { GITHUB_CONFIG } from "~config";
 import type { GitHubTokenResponse, GitHubUser } from "~types/github";
 
+// Helper functions for PKCE
+function generateLogString(length = 64) {
+  const charset = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~";
+  let result = "";
+  const values = new Uint8Array(length);
+  crypto.getRandomValues(values);
+  for (let i = 0; i < length; i++) {
+    result += charset[values[i] % charset.length];
+  }
+  return result;
+}
+
+async function generateCodeChallenge(verifier: string) {
+  const encoder = new TextEncoder();
+  const data = encoder.encode(verifier);
+  const hash = await crypto.subtle.digest("SHA-256", data);
+  return base64UrlEncode(new Uint8Array(hash));
+}
+
+function base64UrlEncode(array: Uint8Array) {
+  let str = "";
+  for (let i = 0; i < array.length; i++) {
+    str += String.fromCharCode(array[i]);
+  }
+  return btoa(str).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
 export const GitHubService = {
-  getAuthUrl: () => {
+  getAuthUrl: async () => {
     const params = new URLSearchParams({
       client_id: GITHUB_CONFIG.CLIENT_ID,
       redirect_uri: GITHUB_CONFIG.REDIRECT_URI,
@@ -15,16 +42,20 @@ export const GitHubService = {
 
   exchangeCodeForToken: async (code: string): Promise<GitHubTokenResponse> => {
     try {
+      // Use application/json for modern GitHub API interaction, or keep x-www-form-urlencoded if preferred.
+      // GitHub accepts JSON if Accept header is set.
       const response = await axios.post<GitHubTokenResponse>(
         GITHUB_CONFIG.ACCESS_TOKEN_URL,
         {
           client_id: GITHUB_CONFIG.CLIENT_ID,
           client_secret: GITHUB_CONFIG.CLIENT_SECRET,
           code,
+          redirect_uri: GITHUB_CONFIG.REDIRECT_URI,
         },
         {
           headers: {
             Accept: "application/json",
+            "Content-Type": "application/json",
           },
         }
       );

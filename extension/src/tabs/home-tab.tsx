@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import toast from "react-hot-toast";
 import { IoLogoGithub } from "react-icons/io";
+import { useStorage } from "@plasmohq/storage/hook";
 
 import { Button } from "~components/buttton";
 import { StreakCard } from "~components/streak-card";
@@ -8,34 +9,14 @@ import { StatsOverview } from "~components/stats-overview";
 import { RecentActivity } from "~components/recent-activity";
 import { GitHubService } from "~services/github-service";
 import { STORAGE_KEYS } from "~constants/storage";
+ 
 
 export const HomeTab: React.FC = () => {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [githubToken] = useStorage<string>(STORAGE_KEYS.GITHUB_TOKEN);
+  const isAuthenticated = !!githubToken;
 
-  useEffect(() => {
-    if (chrome?.storage?.local) {
-      chrome.storage.local.get(STORAGE_KEYS.GITHUB_TOKEN, (res) => {
-        setIsAuthenticated(!!res[STORAGE_KEYS.GITHUB_TOKEN]);
-      });
-    }
-
-    const listener = (
-      changes: { [key: string]: chrome.storage.StorageChange },
-      areaName: string
-    ) => {
-      if (areaName === "local" && changes[STORAGE_KEYS.GITHUB_TOKEN]) {
-        setIsAuthenticated(!!changes[STORAGE_KEYS.GITHUB_TOKEN].newValue);
-      }
-    };
-
-    if (chrome?.storage?.onChanged) {
-      chrome.storage.onChanged.addListener(listener);
-      return () => chrome.storage.onChanged.removeListener(listener);
-    }
-  }, []);
-
-  const handleAuth = () => {
-    const url = GitHubService.getAuthUrl();
+  const handleAuth = async () => {
+    const url = await GitHubService.getAuthUrl();
     chrome.tabs.create({ url, active: true });
   };
 

@@ -9,16 +9,24 @@ const extractCode = () => {
   const urlParams = new URLSearchParams(window.location.search);
   const code = urlParams.get("code");
 
-  // We only care if we requested it.
-  // Ideally we should check state param, but for "inspiration" / demo we might skip state validation for now.
-  // Although adding state is best practice.
+  console.log("LeetBase: Checking for GitHub auth code...", code ? "Found" : "Not found");
 
   if (code) {
+    console.log("LeetBase: Sending auth code to background service worker");
     // Send to background
-    chrome.runtime.sendMessage({
-      type: "GITHUB_AUTH_CODE",
-      code,
-    });
+    chrome.runtime.sendMessage(
+      {
+        type: "GITHUB_AUTH_CODE",
+        code,
+      },
+      (response) => {
+        if (chrome.runtime.lastError) {
+          console.error("LeetBase: Failed to send message:", chrome.runtime.lastError);
+        } else {
+          console.log("LeetBase: Message sent successfully");
+        }
+      }
+    );
   }
 };
 

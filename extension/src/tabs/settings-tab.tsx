@@ -1,7 +1,8 @@
 import toast from "react-hot-toast";
 import { Folder, RefreshCw } from "lucide-react";
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { SiTypescript, SiGithub } from "react-icons/si";
+import { useStorage } from "@plasmohq/storage/hook";
 
 import { Switch } from "~components/switch";
 import { Button } from "~components/buttton";
@@ -10,43 +11,28 @@ import { STORAGE_KEYS } from "~constants/storage";
 import { GitHubService } from "~services/github-service";
 
 export const SettingsTab = () => {
-  const [addComments, setAddComments] = useState(true);
-  const [user, setUser] = useState<string | null>(null);
-  const [syncMultiple, setSyncMultiple] = useState(true);
-  const [newSolutionsOnly, setNewSolutionsOnly] = useState(false);
-  const [groupByDifficulty, setGroupByDifficulty] = useState(false);
-  const [showVideoSolutions, setShowVideoSolutions] = useState(true);
+  const [addComments, setAddComments] = useStorage<boolean>(STORAGE_KEYS.ADD_COMMENTS, true);
+  const [user, setUser] = useStorage<string | null>(STORAGE_KEYS.GITHUB_USERNAME, null);
+  const [syncMultiple, setSyncMultiple] = useStorage<boolean>(STORAGE_KEYS.SYNC_MULTIPLE, true);
+  const [newSolutionsOnly, setNewSolutionsOnly] = useStorage<boolean>(
+    STORAGE_KEYS.NEW_SOLUTIONS_ONLY,
+    false
+  );
+  const [groupByDifficulty, setGroupByDifficulty] = useStorage<boolean>(
+    STORAGE_KEYS.GROUP_BY_DIFFICULTY,
+    false
+  );
+  const [showVideoSolutions, setShowVideoSolutions] = useStorage<boolean>(
+    STORAGE_KEYS.SHOW_VIDEO_SOLUTIONS,
+    true
+  );
 
   const [isSyncing, setIsSyncing] = useState(false);
   const [isUnlinking, setIsUnlinking] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
-  useEffect(() => {
-    if (chrome?.storage?.local) {
-      chrome.storage.local.get(STORAGE_KEYS.GITHUB_USERNAME, (res) => {
-        if (res && res[STORAGE_KEYS.GITHUB_USERNAME]) {
-          setUser(res[STORAGE_KEYS.GITHUB_USERNAME]);
-        }
-      });
-    }
-
-    const listener = (
-      changes: { [key: string]: chrome.storage.StorageChange },
-      areaName: string
-    ) => {
-      if (areaName === "local" && changes[STORAGE_KEYS.GITHUB_USERNAME]) {
-        setUser(changes[STORAGE_KEYS.GITHUB_USERNAME].newValue);
-      }
-    };
-
-    if (chrome?.storage?.onChanged) {
-      chrome.storage.onChanged.addListener(listener);
-      return () => chrome.storage.onChanged.removeListener(listener);
-    }
-  }, []);
-
-  const handleAuth = () => {
-    const url = GitHubService.getAuthUrl();
+  const handleAuth = async () => {
+    const url = await GitHubService.getAuthUrl();
     chrome.tabs.create({ url, active: true });
   };
 
@@ -66,15 +52,29 @@ export const SettingsTab = () => {
     }, 2000);
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     setIsLoggingOut(true);
-    setTimeout(() => {
-      chrome.storage.local.remove([STORAGE_KEYS.GITHUB_USERNAME, STORAGE_KEYS.GITHUB_TOKEN], () => {
-        setUser(null);
-        setIsLoggingOut(false);
-        toast.success("Logged out successfully");
-      });
-    }, 1000);
+    // We need to clear via Storage API to ensure background/other tabs see it
+    // Importing Storage dynamically or reusing a service would be best, but for now:
+    // We can use the setters from hooks if available, but for token we need manual clear
+
+    // Actually, let's use the Storage class for clean logout
+    // We can just clear the specific keys
+    setUser(null);
+
+    // We need to clear the token which is not in a hook here, so we rely on the side effect
+    // or we should bring in the token hook or use Storage class.
+
+    // Let's use chrome.storage.local.remove still works with Plasmo Storage as underneath it's the same,
+    // BUT Plasmo Storage adds metadata. Best to use Storage class.
+
+    // However, since we are already using useStorage hook for 'user', it will update.
+    // For token, we need to remove it.
+
+    await chrome.storage.local.remove([STORAGE_KEYS.GITHUB_USERNAME, STORAGE_KEYS.GITHUB_TOKEN]);
+
+    setIsLoggingOut(false);
+    toast.success("Logged out successfully");
   };
 
   return (

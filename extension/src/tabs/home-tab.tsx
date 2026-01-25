@@ -1,16 +1,12 @@
 import React from "react";
-import toast from "react-hot-toast";
 import { IoLogoGithub } from "react-icons/io";
-import { Storage } from "@plasmohq/storage";
-import { useStorage } from "@plasmohq/storage/hook";
 
 import { useAuth } from "~hooks/use-auth";
 import { Button } from "~components/buttton";
 import { StreakCard } from "~components/streak-card";
+import { GitHubService } from "~services/github-service";
 import { StatsOverview } from "~components/stats-overview";
 import { RecentActivity } from "~components/recent-activity";
-import { GitHubService } from "~services/github-service";
-import { STORAGE_KEYS } from "~constants/storage";
 
 export const HomeTab: React.FC = () => {
   const { isAuthenticated } = useAuth();

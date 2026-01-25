@@ -1,7 +1,7 @@
 import toast from "react-hot-toast";
-import { Folder, RefreshCw } from "lucide-react";
 import React, { useState } from "react";
-import { SiTypescript, SiGithub } from "react-icons/si";
+import { SiTypescript } from "react-icons/si";
+import { Folder, RefreshCw } from "lucide-react";
 import { useStorage } from "@plasmohq/storage/hook";
 
 import { useAuth } from "~hooks/use-auth";

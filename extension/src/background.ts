@@ -1,4 +1,6 @@
 import { Storage } from "@plasmohq/storage";
+
+import { AUTH_PAGES } from "~constants/auth";
 import { STORAGE_KEYS } from "~constants/storage";
 import { GitHubService } from "~services/github-service";
 
@@ -17,7 +19,6 @@ async function handleAuthCode(code: string, tabId?: number) {
   try {
     const tokenResponse = await GitHubService.exchangeCodeForToken(code);
 
-    // Fetch user info to verify and get username
     const userInfo = await GitHubService.getUserInfo(tokenResponse.access_token);
 
     await storage.set(STORAGE_KEYS.USER, {
@@ -26,19 +27,15 @@ async function handleAuthCode(code: string, tabId?: number) {
       userInfo,
     });
 
-    console.log("LeetBase: Authentication successful for:", userInfo.login);
-
-    // Redirect to success page
     if (tabId) {
       chrome.tabs.update(tabId, {
-        url: chrome.runtime.getURL("tabs/auth-success.html"),
+        url: chrome.runtime.getURL(AUTH_PAGES.SUCCESS),
       });
     }
   } catch (error) {
-    console.error("LeetBase: Authentication failed:", error);
     if (tabId) {
       chrome.tabs.update(tabId, {
-        url: chrome.runtime.getURL("tabs/auth-failure.html"),
+        url: chrome.runtime.getURL(AUTH_PAGES.FAILURE),
       });
     }
   }

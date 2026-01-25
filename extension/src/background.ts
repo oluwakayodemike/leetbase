@@ -26,12 +26,19 @@ async function handleAuthCode(code: string, tabId?: number) {
 
     console.log("LeetBase: Authentication successful for:", userInfo.login);
 
-    // Close the auth tab if successful
+    // Redirect to success page
     if (tabId) {
-      chrome.tabs.remove(tabId);
+      chrome.tabs.update(tabId, {
+        url: chrome.runtime.getURL("tabs/auth-success.html"),
+      });
     }
   } catch (error) {
     console.error("LeetBase: Authentication failed:", error);
+    if (tabId) {
+      chrome.tabs.update(tabId, {
+        url: chrome.runtime.getURL("tabs/auth-failure.html"),
+      });
+    }
   }
 }
 

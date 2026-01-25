@@ -2,7 +2,9 @@ import React, { useEffect, useState } from "react";
 import { IoCheckmarkCircle } from "react-icons/io5";
 
 import "~style.css";
+
 import { Storage } from "@plasmohq/storage";
+
 import { Button } from "~components/buttton";
 import { STORAGE_KEYS } from "~constants/storage";
 
@@ -19,33 +21,34 @@ function AuthSuccessPage() {
   }, []);
 
   return (
-    <div className="plasmo-min-h-screen plasmo-bg-background plasmo-flex plasmo-flex-col plasmo-items-center plasmo-justify-center plasmo-font-sans plasmo-text-foreground plasmo-p-4">
-      <div className="plasmo-w-full plasmo-max-w-md plasmo-bg-card plasmo-shadow-lg plasmo-rounded-xl plasmo-p-8 plasmo-text-center plasmo-border plasmo-border-border">
-        <div className="plasmo-flex plasmo-justify-center plasmo-mb-6">
-          <div className="plasmo-bg-green-100 plasmo-p-4 plasmo-rounded-full">
-            <IoCheckmarkCircle className="plasmo-w-16 plasmo-h-16 plasmo-text-green-500" />
+    <div className="plasmo-min-h-screen plasmo-w-full plasmo-flex plasmo-flex-col plasmo-items-center plasmo-justify-center plasmo-font-sans plasmo-text-foreground plasmo-p-6">
+      <div className="plasmo-w-full plasmo-max-w-md plasmo-rounded-3xl plasmo-p-10 plasmo-text-center plasmo-relative plasmo-overflow-hidden">
+        <div className="plasmo-relative plasmo-z-10">
+          <div className="plasmo-flex plasmo-justify-center plasmo-mb-6">
+            <div className="plasmo-relative">
+              <div className="plasmo-bg-green-500 plasmo-p-2 plasmo-rounded-full plasmo-shadow-lg plasmo-shadow-green-500/30">
+                <IoCheckmarkCircle className="plasmo-w-10 plasmo-h-10 plasmo-text-white" />
+              </div>
+            </div>
+          </div>
+
+          <h1 className="plasmo-text-3xl plasmo-font-bold plasmo-mb-2 plasmo-tracking-tight plasmo-text-slate-900">
+            You're all set!
+          </h1>
+
+          <p className="plasmo-text-sm plasmo-text-slate-600 plasmo-font-medium">
+            Authentication successful for <span className="plasmo-font-semibold">{username}</span>
+          </p>
+
+          <div className="plasmo-mt-8">
+            <Button
+              className="plasmo-w-full plasmo-h-12 plasmo-text-base"
+              onClick={() => window.close()}
+            >
+              Return to Extension
+            </Button>
           </div>
         </div>
-
-        <h1 className="plasmo-text-2xl plasmo-font-bold plasmo-mb-2">Authentication Successful!</h1>
-
-        <p className="plasmo-text-muted-foreground plasmo-mb-8">
-          {username ? (
-            <>
-              Welcome,{" "}
-              <span className="plasmo-font-semibold plasmo-text-foreground">{username}</span>!
-            </>
-          ) : (
-            "You have successfully signed in."
-          )}
-          <br />
-          You can now close this tab and return to the extension to start tracking your LeetCode
-          progress.
-        </p>
-
-        <Button className="plasmo-w-full" onClick={() => window.close()}>
-          Close Tab
-        </Button>
       </div>
     </div>
   );

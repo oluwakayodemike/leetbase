@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { SiTypescript, SiGithub } from "react-icons/si";
 import { useStorage } from "@plasmohq/storage/hook";
 
+import { useAuth } from "~hooks/use-auth";
 import { Switch } from "~components/switch";
 import { Button } from "~components/buttton";
 import { Spinner } from "~components/spinner";
@@ -11,8 +12,8 @@ import { STORAGE_KEYS } from "~constants/storage";
 import { GitHubService } from "~services/github-service";
 
 export const SettingsTab = () => {
+  const { user, logout } = useAuth();
   const [addComments, setAddComments] = useStorage<boolean>(STORAGE_KEYS.ADD_COMMENTS, true);
-  const [user, setUser] = useStorage<string | null>(STORAGE_KEYS.GITHUB_USERNAME, null);
   const [syncMultiple, setSyncMultiple] = useStorage<boolean>(STORAGE_KEYS.SYNC_MULTIPLE, true);
   const [newSolutionsOnly, setNewSolutionsOnly] = useStorage<boolean>(
     STORAGE_KEYS.NEW_SOLUTIONS_ONLY,
@@ -54,25 +55,7 @@ export const SettingsTab = () => {
 
   const handleLogout = async () => {
     setIsLoggingOut(true);
-    // We need to clear via Storage API to ensure background/other tabs see it
-    // Importing Storage dynamically or reusing a service would be best, but for now:
-    // We can use the setters from hooks if available, but for token we need manual clear
-
-    // Actually, let's use the Storage class for clean logout
-    // We can just clear the specific keys
-    setUser(null);
-
-    // We need to clear the token which is not in a hook here, so we rely on the side effect
-    // or we should bring in the token hook or use Storage class.
-
-    // Let's use chrome.storage.local.remove still works with Plasmo Storage as underneath it's the same,
-    // BUT Plasmo Storage adds metadata. Best to use Storage class.
-
-    // However, since we are already using useStorage hook for 'user', it will update.
-    // For token, we need to remove it.
-
-    await chrome.storage.local.remove([STORAGE_KEYS.GITHUB_USERNAME, STORAGE_KEYS.GITHUB_TOKEN]);
-
+    await logout();
     setIsLoggingOut(false);
     toast.success("Logged out successfully");
   };
@@ -161,20 +144,7 @@ export const SettingsTab = () => {
           Account
         </h2>
 
-        {!user ? (
-          <div className="plasmo-bg-card plasmo-p-6 plasmo-rounded-xl plasmo-border plasmo-border-border plasmo-flex plasmo-flex-col plasmo-items-center plasmo-text-center">
-            <div className="plasmo-bg-secondary/50 plasmo-p-3 plasmo-rounded-full plasmo-mb-4">
-              <SiGithub className="plasmo-w-6 plasmo-h-6" />
-            </div>
-            <h3 className="plasmo-font-medium plasmo-mb-2">Connect GitHub</h3>
-            <p className="plasmo-text-xs plasmo-text-muted-foreground plasmo-mb-4">
-              Link your GitHub account to sync your LeetCode submissions automatically.
-            </p>
-            <Button onClick={handleAuth} className="plasmo-w-full">
-              Authenticate with GitHub
-            </Button>
-          </div>
-        ) : (
+        {!user ? null : (
           <div className="plasmo-space-y-3">
             <div className="plasmo-bg-card plasmo-p-4 plasmo-rounded-xl plasmo-border plasmo-border-border">
               <div className="plasmo-flex plasmo-items-start plasmo-justify-between">

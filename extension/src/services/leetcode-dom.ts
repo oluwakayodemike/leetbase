@@ -1,131 +1,145 @@
 import type { LeetCodeProblem, Submission } from "~types/leetcode";
 
 export const LeetCodeDOMService = {
-  waitForSubmissionResult: async (): Promise<Element | null> => {
-    return new Promise((resolve) => {
-      let attempts = 0;
-      const maxAttempts = 20; // 10 seconds (500ms * 20)
-
-      const interval = setInterval(() => {
-        const resultElement = document.querySelector('span[data-e2e-locator="submission-result"]');
-        attempts++;
-
-        if (resultElement) {
-          // Check if it's finished loading (sometimes it shows "Pending..." or similar)
-          const status = resultElement.textContent;
-          if (status === "Accepted" || status?.includes("Error") || status === "Wrong Answer") {
-            clearInterval(interval);
-            resolve(resultElement);
-          }
-        }
-
-        if (attempts >= maxAttempts) {
-          clearInterval(interval);
-          resolve(null);
-        }
-      }, 500);
-    });
+  waitForSubmissionResult: async (): Promise<string | null> => {
+    try {
+      const response = await chrome.runtime.sendMessage({
+        type: "LEETCODE_SUBMISSION",
+      });
+      return response?.submissionId || null;
+    } catch (error) {
+      console.error("Failed to wait for submission result:", error);
+      return null;
+    }
   },
 
+  // New method using GraphQL to get perfect data
+  fetchSubmissionData: async (
+    submissionId: string
+  ): Promise<{ problem: LeetCodeProblem; submission: Submission } | null> => {
+    try {
+      const query = `
+          query submissionDetails($submissionId: Int!) {
+            submissionDetails(submissionId: $submissionId) {
+              code
+              timestamp
+              statusCode
+              lang {
+                name
+                verboseName
+              }
+              question {
+                questionId
+                questionFrontendId
+                title
+                titleSlug
+                content
+                difficulty
+                topicTags {
+                  name
+                }
+                hints
+              }
+            }
+          }
+        `;
+
+      const response = await fetch("https://leetcode.com/graphql/", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          // Cookies are automatically sent by the browser in content scripts
+        },
+        body: JSON.stringify({
+          query,
+          variables: { submissionId: parseInt(submissionId) },
+        }),
+      });
+
+      const data = await response.json();
+      const details = data?.data?.submissionDetails;
+
+      if (!details) return null;
+
+      // Check if submission was accepted (statusCode 10 is Accepted)
+      if (details.statusCode !== 10) {
+        console.log("LeetBase: Submission not accepted. Status Code:", details.statusCode);
+        return null;
+      }
+
+      const problem: LeetCodeProblem = {
+        id: details.question.questionFrontendId,
+        title: details.question.title,
+        slug: details.question.titleSlug,
+        difficulty: details.question.difficulty,
+        url: `https://leetcode.com/problems/${details.question.titleSlug}/`,
+        description: details.question.content,
+        images: [], // Images are inside content HTML usually
+        hints: details.question.hints,
+        tags: details.question.topicTags.map((t: any) => t.name),
+      };
+
+      const submission: Submission = {
+        problemId: details.question.questionFrontendId,
+        language: details.lang.name, // e.g. "python3"
+        code: details.code, // Clean code from database
+        status: "Accepted",
+        timestamp: details.timestamp * 1000, // LeetCode is in seconds
+      };
+
+      return { problem, submission };
+    } catch (error) {
+      console.error("Failed to fetch submission details via GraphQL:", error);
+      return null;
+    }
+  },
+
+  // Keep legacy extraction as fallback or remove if unused.
+  // For now, replacing the main extraction methods with a bridge to the new one.
   extractProblemData: async (): Promise<LeetCodeProblem> => {
-    // Basic extraction
-    const titleElement = document.querySelector(".text-title-large");
-    let fullTitle = titleElement?.textContent || document.title.split("-")[0].trim();
-
-    // Parse ID and Title
-    let id = "0";
-    let title = "Unknown";
-    const parts = fullTitle.split(".");
-    if (parts.length > 1) {
-      id = parts[0].trim();
-      title = parts.slice(1).join(".").trim();
-    } else {
-      title = fullTitle;
-    }
-
-    // Difficulty
-    const difficultyElement = document.querySelector(
-      ".text-difficulty-easy, .text-difficulty-medium, .text-difficulty-hard"
-    );
-    const difficulty = (difficultyElement?.textContent || "Easy") as "Easy" | "Medium" | "Hard";
-
-    // URL & Slug
-    const url = window.location.href;
-    const urlParts = url.split("/problems/");
-    let slug = "unknown-problem";
-    if (urlParts.length > 1) {
-      slug = urlParts[1].split("/")[0].split("?")[0];
-    }
-    const problemUrl = `https://leetcode.com/problems/${slug}/`;
-
-    // Description Content
-    const contentElement = document.querySelector('[data-track-load="description_content"]');
-    const description = contentElement?.innerHTML || "";
-
-    // Images
-    const images: string[] = [];
-    if (contentElement) {
-      const imgElements = contentElement.querySelectorAll("img");
-      imgElements.forEach((img) => images.push(img.src));
-    }
-
-    // Hints - Attempt to find them (often hidden in accordions)
-    const hints: string[] = [];
-    // LeetCode structure for hints is constantly changing, trying generic selector
-    // often inside a div with specific text.
-    // For now, we unfortunately can't reliably get hints if they are not expanded/rendered.
-
-    // Tags
-    const tags: string[] = [];
-
-    // Similar Questions - Hard to get if not rendered/expanded
-
-    return {
-      id,
-      slug,
-      title,
-      difficulty,
-      url: problemUrl,
-      description,
-      images,
-      hints,
-      tags,
-    };
+    throw new Error("Use fetchSubmissionData instead");
   },
 
   extractSubmissionData: async (): Promise<Submission> => {
-    // Stats logic removed as unnecessary
-
-    // Code and Language
-    // Handle Monaco Editor "view-lines"
-    // Replace non-breaking spaces with regular spaces to fix "distortion"
-    const lines = document.querySelectorAll(".view-lines .view-line");
-    let code = "";
-    lines.forEach((line) => {
-      let text = line.textContent || "";
-      // Replace non-breaking spaces (char code 160) with regular spaces
-      text = text.replace(/\u00A0/g, " ");
-      code += text + "\n";
-    });
-
-    // If Monaco not found, try generic code block (older UI or others)
-    if (!code) {
-      const codeBlock = document.querySelector("code");
-      if (codeBlock) code = codeBlock.textContent || "";
-    }
-
-    // Trim only trailing whitespace to keep file clean
-    code = code.trimEnd();
-
-    const language =
-      document.querySelector("[data-mode-id]")?.getAttribute("data-mode-id") || "text";
-
-    return {
-      problemId: "", // Fill from problem data
-      language,
-      code,
-      status: "Accepted",
-      timestamp: Date.now(),
-    };
+    throw new Error("Use fetchSubmissionData instead");
   },
 };
+
+// Helper from demo extension
+const baseLanguages: Record<string, { langName: string }> = {
+  cpp: { langName: "cpp" },
+  java: { langName: "java" },
+  python: { langName: "python" },
+  python3: { langName: "python" },
+  c: { langName: "c" },
+  csharp: { langName: "csharp" },
+  javascript: { langName: "javascript" },
+  typescript: { langName: "typescript" },
+  php: { langName: "php" },
+  swift: { langName: "swift" },
+  kotlin: { langName: "kotlin" },
+  dart: { langName: "dart" },
+  golang: { langName: "golang" },
+  ruby: { langName: "ruby" },
+  scala: { langName: "scala" },
+  rust: { langName: "rust" },
+  racket: { langName: "racket" },
+  erlang: { langName: "erlang" },
+  elixir: { langName: "elixir" },
+  mysql: { langName: "mysql" },
+  postgresql: { langName: "postgresql" },
+};
+
+const alternativeNames: Record<string, string> = {
+  "c++": "cpp",
+  "c#": "csharp",
+  go: "golang",
+  postgres: "postgresql",
+};
+
+function getLanguageInfo(key: string) {
+  if (!key) return { langName: "unknown" };
+  const normalizedKey = key.toLowerCase();
+  const mappedKey = alternativeNames[normalizedKey] || normalizedKey;
+  return baseLanguages[mappedKey] || { langName: mappedKey };
+}

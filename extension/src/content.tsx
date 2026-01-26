@@ -1,10 +1,10 @@
+import type { PlasmoCSConfig } from "plasmo";
 import { useEffect, useRef, useState } from "react";
 
 import { Toast } from "~components/toast";
-import { LeetCodeDOMService } from "~services/leetcode-dom";
-
 import cssText from "data-text:~style.css";
-import type { PlasmoCSConfig } from "plasmo";
+import { CHROME_EVENTS } from "~constants/events";
+import { LeetCodeDOMService } from "~services/leetcode-dom";
 
 export const config: PlasmoCSConfig = {
   matches: ["<all_urls>"],
@@ -34,7 +34,7 @@ const PlasmoOverlay = () => {
     message: string;
     type: "success" | "error" | "loading";
   }>({
-    visible: false, // Hidden by default
+    visible: false,
     message: "",
     type: "success",
   });
@@ -49,20 +49,22 @@ const PlasmoOverlay = () => {
 
   useEffect(() => {
     const handleSubmit = async () => {
-      // 1. Wait for result
-      const result = await LeetCodeDOMService.waitForSubmissionResult();
+      const submissionId = await LeetCodeDOMService.waitForSubmissionResult();
 
-      if (result && result.textContent === "Accepted") {
+      if (submissionId) {
         try {
-          // 2. Extract Data
-          const problem = await LeetCodeDOMService.extractProblemData();
-          const submission = await LeetCodeDOMService.extractSubmissionData();
+          const data = await LeetCodeDOMService.fetchSubmissionData(submissionId);
+
+          if (!data) {
+            throw new Error("Failed to fetch submission details");
+          }
+
+          const { problem, submission } = data;
 
           showToast("Syncing to GitHub...", "loading");
 
-          // 3. Send to Background
           const response = await chrome.runtime.sendMessage({
-            type: "SUBMIT_TO_GITHUB",
+            type: CHROME_EVENTS.SUBMIT_TO_GITHUB,
             payload: { problem, submission },
           });
 
@@ -96,10 +98,10 @@ const PlasmoOverlay = () => {
   return (
     <div className="plasmo-z-50 plasmo-fixed plasmo-top-4 plasmo-right-4">
       <Toast
-        message={toastState.message}
+        onClose={hideToast}
         type={toastState.type}
         visible={toastState.visible}
-        onClose={hideToast}
+        message={toastState.message}
       />
     </div>
   );

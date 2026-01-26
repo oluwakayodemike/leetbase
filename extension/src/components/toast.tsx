@@ -12,7 +12,7 @@ export const Toast = ({ message, type, visible, onClose }: ToastProps) => {
     if (visible && type !== "loading") {
       const timer = setTimeout(() => {
         onClose();
-      }, 3000);
+      }, 5000);
       return () => clearTimeout(timer);
     }
   }, [visible, type, onClose]);

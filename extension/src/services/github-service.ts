@@ -130,4 +130,26 @@ export const GitHubService = {
       throw error;
     }
   },
+
+  checkFileExists: async (
+    accessToken: string,
+    owner: string,
+    repo: string,
+    path: string
+  ): Promise<boolean> => {
+    try {
+      await axios.get(`https://api.github.com/repos/${owner}/${repo}/contents/${path}`, {
+        headers: {
+          Authorization: `token ${accessToken}`,
+          Accept: "application/json",
+        },
+      });
+      return true;
+    } catch (error) {
+      if (axios.isAxiosError(error) && error.response?.status === 404) {
+        return false;
+      }
+      return false; // Treat other errors as not found or handle strictly if needed
+    }
+  },
 };

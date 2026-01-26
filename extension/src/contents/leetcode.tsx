@@ -1,10 +1,10 @@
 import type { PlasmoCSConfig } from "plasmo";
 import { useEffect, useState } from "react";
 
-import { LeetCodeDOMService } from "~services/leetcode-dom"
+import { LeetCodeDOMService } from "~services/leetcode-dom";
 
 export const config: PlasmoCSConfig = {
-  matches: ["https://leetcode.com/problems/*"],
+  matches: ["https://leetcode.com/disable-duplicate-logic"],
   run_at: "document_idle",
 };
 
@@ -41,21 +41,25 @@ export default function LeetCodeListener() {
   }, [isListening]);
 
   const handleSubmit = async () => {
-    // 1. Wait for result
-    const resultElement = await LeetCodeDOMService.waitForSubmissionResult();
+    // 1. Wait for result (returns submissionId if Accepted, null otherwise)
+    const submissionId = await LeetCodeDOMService.waitForSubmissionResult();
 
     // 2. Check if accepted
-    if (resultElement && resultElement.textContent === "Accepted") {
-      console.log("LeetBase: Solution Accepted!");
+    if (submissionId) {
+      console.log("LeetBase: Solution Accepted! Submission ID:", submissionId);
 
-      // 3. Extract Data
-      const problemData = await LeetCodeDOMService.extractProblemData();
-      const submissionData = await LeetCodeDOMService.extractSubmissionData();
+      // 3. Extract Data using GraphQL
+      const data = await LeetCodeDOMService.fetchSubmissionData(submissionId);
 
-      console.log("LeetBase: Extracted Data", { problemData, submissionData });
+      if (data) {
+        const { problem, submission } = data;
+        console.log("LeetBase: Extracted Data", { problem, submission });
 
-      // 4. TODO: Show Modal if enabled
-      // 5. TODO: Open Github push flow
+        // 4. TODO: Show Modal if enabled
+        // 5. TODO: Open Github push flow
+      } else {
+        console.log("LeetBase: Failed to fetch submission details.");
+      }
     }
   };
 

@@ -28,12 +28,8 @@ export const LeetCodeDOMService = {
   },
 
   extractProblemData: async (): Promise<LeetCodeProblem> => {
-    // Basic extraction - assumes Description tab is visible or accessible
-    // For robust extraction, might need to fetch the description or ensure tab is active.
-
-    // Title & ID
-    // Often in format "1. Two Sum"
-    const titleElement = document.querySelector(".text-title-large"); // Example selector, may need adjustment for new UI
+    // Basic extraction
+    const titleElement = document.querySelector(".text-title-large");
     let fullTitle = titleElement?.textContent || document.title.split("-")[0].trim();
 
     // Parse ID and Title
@@ -53,9 +49,14 @@ export const LeetCodeDOMService = {
     );
     const difficulty = (difficultyElement?.textContent || "Easy") as "Easy" | "Medium" | "Hard";
 
-    // URL
-    const url = window.location.href.split("/description")[0];
-    const slug = url.split("/problems/")[1].replace("/", "");
+    // URL & Slug
+    const url = window.location.href;
+    const urlParts = url.split("/problems/");
+    let slug = "unknown-problem";
+    if (urlParts.length > 1) {
+      slug = urlParts[1].split("/")[0].split("?")[0];
+    }
+    const problemUrl = `https://leetcode.com/problems/${slug}/`;
 
     // Description Content
     const contentElement = document.querySelector('[data-track-load="description_content"]');
@@ -68,20 +69,23 @@ export const LeetCodeDOMService = {
       imgElements.forEach((img) => images.push(img.src));
     }
 
-    // Hints
+    // Hints - Attempt to find them (often hidden in accordions)
     const hints: string[] = [];
-    // Hints are usually in "div.submission-reward" or similar, but often hidden in "Show Hint" accordions.
-    // We might need to select specific hint containers if available.
-    // This is tricky without live DOM inspection. leaving empty for now.
+    // LeetCode structure for hints is constantly changing, trying generic selector
+    // often inside a div with specific text.
+    // For now, we unfortunately can't reliably get hints if they are not expanded/rendered.
 
+    // Tags
     const tags: string[] = [];
+
+    // Similar Questions - Hard to get if not rendered/expanded
 
     return {
       id,
       slug,
       title,
       difficulty,
-      url,
+      url: problemUrl,
       description,
       images,
       hints,
@@ -93,32 +97,33 @@ export const LeetCodeDOMService = {
     // Stats logic removed as unnecessary
 
     // Code and Language
-    // Code extraction is complex because it's inside Monaco editor or a simpler view.
-    // We might need to grab it from LocalStorage or the CodeMirror instance.
-    // Inspiration code used `document.querySelectorAll('code.language-...')` which implies reading from the rendered view or saved state.
-
-    // Try to get from Monaco model if possible (unlikely from extension context directly without injection)
-    // Fallback: Clipboard or "Copy Code" button logic?
-    // Or reading the lines from the view.
-
+    // Handle Monaco Editor "view-lines"
+    // Replace non-breaking spaces with regular spaces to fix "distortion"
     const lines = document.querySelectorAll(".view-lines .view-line");
     let code = "";
     lines.forEach((line) => {
-      // Monaco editor lines structure usually ensures textContent is just the code
-      // We want to preserve indentation, so we take textContent as is
-      code += line.textContent + "\n";
+      let text = line.textContent || "";
+      // Replace non-breaking spaces (char code 160) with regular spaces
+      text = text.replace(/\u00A0/g, " ");
+      code += text + "\n";
     });
+
+    // If Monaco not found, try generic code block (older UI or others)
+    if (!code) {
+      const codeBlock = document.querySelector("code");
+      if (codeBlock) code = codeBlock.textContent || "";
+    }
 
     // Trim only trailing whitespace to keep file clean
     code = code.trimEnd();
 
     const language =
-      document.querySelector("[data-mode-id]")?.getAttribute("data-mode-id") || "text"; // Fallback selector
+      document.querySelector("[data-mode-id]")?.getAttribute("data-mode-id") || "text";
 
     return {
       problemId: "", // Fill from problem data
       language,
-      code, // Need better code extraction strategy
+      code,
       status: "Accepted",
       timestamp: Date.now(),
     };

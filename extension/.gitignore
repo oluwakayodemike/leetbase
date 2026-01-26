@@ -29,6 +29,7 @@ yarn-error.log*
 .env.development
 .env
 env.ts
+leetcode-dom.html
 
 out/
 build/

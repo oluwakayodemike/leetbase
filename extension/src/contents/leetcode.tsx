@@ -13,7 +13,6 @@ export default function LeetCodeListener() {
 
   useEffect(() => {
     const init = async () => {
-      // Wait for usage of the page
       const observer = new MutationObserver((mutations) => {
         const submitBtn = document.querySelector(
           'button[data-e2e-locator="console-submit-button"]'
@@ -29,7 +28,6 @@ export default function LeetCodeListener() {
         subtree: true,
       });
 
-      // Initial check
       const submitBtn = document.querySelector('button[data-e2e-locator="console-submit-button"]');
       if (submitBtn) {
         submitBtn.addEventListener("click", handleSubmit);
@@ -41,14 +39,11 @@ export default function LeetCodeListener() {
   }, [isListening]);
 
   const handleSubmit = async () => {
-    // 1. Wait for result (returns submissionId if Accepted, null otherwise)
     const submissionId = await LeetCodeDOMService.waitForSubmissionResult();
 
-    // 2. Check if accepted
     if (submissionId) {
       console.log("LeetBase: Solution Accepted! Submission ID:", submissionId);
 
-      // 3. Extract Data using GraphQL
       const data = await LeetCodeDOMService.fetchSubmissionData(submissionId);
 
       if (data) {

@@ -2,14 +2,14 @@ import { IoLogoGithub } from "react-icons/io";
 
 export const Footer = () => {
   return (
-    <footer className="plasmo-flex-shrink-0 plasmo-bg-[#f0f9ff] plasmo-p-3 plasmo-text-center plasmo-border-t plasmo-border-[#e0f2fe]">
+    <footer className="flex-shrink-0 bg-[#f0f9ff] p-3 text-center border-t border-[#e0f2fe]">
       <a
         href="https://github.com/Adedoyin-Emmanuel/leetbase"
         target="_blank"
         rel="noopener noreferrer"
-        className="plasmo-flex plasmo-items-center plasmo-justify-center plasmo-gap-2 plasmo-text-xs plasmo-font-medium plasmo-text-primary hover:plasmo-underline"
+        className="flex items-center justify-center gap-2 text-xs font-medium text-primary hover:underline"
       >
-        <IoLogoGithub className="plasmo-h-3 plasmo-w-3" />
+        <IoLogoGithub className="h-3 w-3" />
         Star this project on GitHub
       </a>
     </footer>

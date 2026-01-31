@@ -4,20 +4,20 @@ import { Button } from "./buttton";
 
 export const RecentActivity: React.FC = () => {
   return (
-    <div className="plasmo-space-y-3">
-      <div className="plasmo-flex plasmo-items-center plasmo-justify-between">
-        <h2 className="plasmo-text-xs plasmo-font-bold plasmo-text-gray-500 plasmo-uppercase plasmo-tracking-wider">
+    <div className="space-y-3">
+      <div className="flex items-center justify-between">
+        <h2 className="text-xs font-bold text-gray-500 uppercase tracking-wider">
           Recent Activity
         </h2>
         <Button
           variant="ghost"
-          className="plasmo-h-auto plasmo-p-0 plasmo-text-xs plasmo-text-primary "
+          className="h-auto p-0 text-xs text-primary "
         >
           View All
         </Button>
       </div>
 
-      <div className="plasmo-space-y-2">
+      <div className="space-y-2">
         {[
           {
             title: "Two Sum",
@@ -46,24 +46,24 @@ export const RecentActivity: React.FC = () => {
         ].map((item, i) => (
           <div
             key={i}
-            className="plasmo-flex plasmo-items-center plasmo-justify-between plasmo-p-3 plasmo-rounded-lg plasmo-bg-white plasmo-border plasmo-border-gray-100 hover:plasmo-border-gray-200 plasmo-transition-colors"
+            className="flex items-center justify-between p-3 rounded-lg bg-white border border-gray-100 hover:border-gray-200 transition-colors"
           >
-            <div className="plasmo-flex plasmo-items-center plasmo-gap-3">
+            <div className="flex items-center gap-3">
               <div
-                className={`plasmo-w-1.5 plasmo-h-1.5 plasmo-rounded-full ${
-                  item.diff === "Easy" ? "plasmo-bg-green-500" : "plasmo-bg-yellow-500"
+                className={`w-1.5 h-1.5 rounded-full ${
+                  item.diff === "Easy" ? "bg-green-500" : "bg-yellow-500"
                 }`}
               />
-              <div className="plasmo-flex plasmo-flex-col">
-                <span className="plasmo-text-sm plasmo-font-medium plasmo-text-gray-900">
+              <div className="flex flex-col">
+                <span className="text-sm font-medium text-gray-900">
                   {item.title}
                 </span>
-                <div className="plasmo-flex plasmo-items-center plasmo-gap-2">
-                  <span className="plasmo-text-[10px] plasmo-text-gray-500">{item.lang}</span>
+                <div className="flex items-center gap-2">
+                  <span className="text-[10px] text-gray-500">{item.lang}</span>
                 </div>
               </div>
             </div>
-            <span className="plasmo-text-[10px] plasmo-text-gray-400">{item.time}</span>
+            <span className="text-[10px] text-gray-400">{item.time}</span>
           </div>
         ))}
       </div>

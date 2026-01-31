@@ -14,7 +14,7 @@ export const config: PlasmoCSConfig = {
 export const getStyle = (): HTMLStyleElement => {
   const baseFontSize = 16;
 
-  let updatedCssText = cssText.replaceAll(":root", ":host(plasmo-csui)");
+  let updatedCssText = cssText.replaceAll(":root", ":host(csui)");
   const remRegex = /([\d.]+)rem/g;
   updatedCssText = updatedCssText.replace(remRegex, (match, remValue) => {
     const pixelsValue = parseFloat(remValue) * baseFontSize;
@@ -96,7 +96,7 @@ const PlasmoOverlay = () => {
   }, []);
 
   return (
-    <div className="plasmo-z-50 plasmo-fixed plasmo-top-4 plasmo-right-4">
+    <div className="z-50 fixed top-4 right-4">
       <Toast
         onClose={hideToast}
         type={toastState.type}

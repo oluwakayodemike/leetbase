@@ -6,32 +6,32 @@ import { Button } from "~components/buttton";
 
 function AuthFailurePage() {
   return (
-    <div className="plasmo-min-h-screen plasmo-w-full plasmo-flex plasmo-flex-col plasmo-items-center plasmo-justify-center plasmo-font-sans plasmo-text-foreground plasmo-p-6">
-      <div className="plasmo-w-full plasmo-max-w-md plasmo-rounded-3xl plasmo-p-10 plasmo-text-center plasmo-relative plasmo-overflow-hidden">
-        <div className="plasmo-relative plasmo-z-10">
-          <div className="plasmo-flex plasmo-justify-center plasmo-mb-6">
-            <div className="plasmo-relative">
-              <div className="plasmo-bg-red-500 plasmo-p-2 plasmo-rounded-full plasmo-shadow-lg plasmo-shadow-red-500/30">
-                <IoAlertCircle className="plasmo-w-10 plasmo-h-10 plasmo-text-white" />
+    <div className="min-h-screen w-full flex flex-col items-center justify-center font-sans text-foreground p-6">
+      <div className="w-full max-w-md rounded-3xl p-10 text-center relative overflow-hidden">
+        <div className="relative z-10">
+          <div className="flex justify-center mb-6">
+            <div className="relative">
+              <div className="bg-red-500 p-2 rounded-full shadow-lg shadow-red-500/30">
+                <IoAlertCircle className="w-10 h-10 text-white" />
               </div>
             </div>
           </div>
 
-          <h1 className="plasmo-text-3xl plasmo-font-bold plasmo-mb-2 plasmo-tracking-tight plasmo-text-slate-900">
+          <h1 className="text-3xl font-bold mb-2 tracking-tight text-slate-900">
             Authentication Failed
           </h1>
 
-          <p className="plasmo-text-sm plasmo-text-slate-600 plasmo-font-medium">
+          <p className="text-sm text-slate-600 font-medium">
             Oh Sugar. We couldn't connect to your GitHub account. <br />
             Please try again.
           </p>
 
-          <div className="plasmo-mt-8">
+          <div className="mt-8">
             <Button
-              className="plasmo-w-full plasmo-h-12 plasmo-text-base plasmo-flex plasmo-items-center plasmo-justify-center plasmo-gap-2"
+              className="w-full h-12 text-base flex items-center justify-center gap-2"
               onClick={() => window.close()}
             >
-              <IoReload className="plasmo-w-4 plasmo-h-4" />
+              <IoReload className="w-4 h-4" />
               Try Again
             </Button>
           </div>

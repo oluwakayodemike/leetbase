@@ -78,24 +78,24 @@ export const SettingsTab = ({ onUnlink }: { onUnlink: () => void }) => {
   };
 
   return (
-    <div className="plasmo-p-5 plasmo-space-y-8 plasmo-pb-20">
+    <div className="p-5 space-y-8 pb-20">
       {/* Sync Options & Structure sections remain same */}
-      <div className="plasmo-space-y-4">
-        <h2 className="plasmo-text-xs plasmo-font-bold plasmo-text-muted-foreground plasmo-uppercase plasmo-tracking-wider">
+      <div className="space-y-4">
+        <h2 className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
           Sync Options
         </h2>
         {/* ... (keep existing sync options) */}
-        <div className="plasmo-space-y-4 plasmo-bg-card plasmo-p-4 plasmo-rounded-xl plasmo-border plasmo-border-border">
-          <div className="plasmo-flex plasmo-items-center plasmo-justify-between">
-            <span className="plasmo-font-medium plasmo-text-sm">Submit only new solutions</span>
+        <div className="space-y-4 bg-card p-4 rounded-xl border border-border">
+          <div className="flex items-center justify-between">
+            <span className="font-medium text-sm">Submit only new solutions</span>
             <Switch
               checked={settings.newSolutionsOnly}
               onCheckedChange={(val) => updateSetting("newSolutionsOnly", val)}
             />
           </div>
 
-          <div className="plasmo-flex plasmo-items-center plasmo-justify-between">
-            <span className="plasmo-font-medium plasmo-text-sm plasmo-max-w-[80%]">
+          <div className="flex items-center justify-between">
+            <span className="font-medium text-sm max-w-[80%]">
               Sync multiple submissions
             </span>
             <Switch
@@ -104,16 +104,16 @@ export const SettingsTab = ({ onUnlink }: { onUnlink: () => void }) => {
             />
           </div>
 
-          <div className="plasmo-flex plasmo-items-center plasmo-justify-between">
-            <span className="plasmo-font-medium plasmo-text-sm">Add comments to code</span>
+          <div className="flex items-center justify-between">
+            <span className="font-medium text-sm">Add comments to code</span>
             <Switch
               checked={settings.addComments}
               onCheckedChange={(val) => updateSetting("addComments", val)}
             />
           </div>
 
-          <div className="plasmo-flex plasmo-items-center plasmo-justify-between">
-            <span className="plasmo-font-medium plasmo-text-sm">Show Youtube video solutions</span>
+          <div className="flex items-center justify-between">
+            <span className="font-medium text-sm">Show Youtube video solutions</span>
             <Switch
               checked={settings.showVideoSolutions}
               onCheckedChange={(val) => updateSetting("showVideoSolutions", val)}
@@ -122,48 +122,48 @@ export const SettingsTab = ({ onUnlink }: { onUnlink: () => void }) => {
         </div>
       </div>
 
-      <div className="plasmo-space-y-4">
-        <h2 className="plasmo-text-xs plasmo-font-bold plasmo-text-muted-foreground plasmo-uppercase plasmo-tracking-wider">
+      <div className="space-y-4">
+        <h2 className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
           Structure
         </h2>
-        <div className="plasmo-space-y-4 plasmo-bg-card plasmo-p-4 plasmo-rounded-xl plasmo-border plasmo-border-border">
-          <div className="plasmo-flex plasmo-items-center plasmo-justify-between">
-            <span className="plasmo-font-medium plasmo-text-sm">Group by Difficulty</span>
+        <div className="space-y-4 bg-card p-4 rounded-xl border border-border">
+          <div className="flex items-center justify-between">
+            <span className="font-medium text-sm">Group by Difficulty</span>
             <Switch
               checked={settings.groupByDifficulty}
               onCheckedChange={(val) => updateSetting("groupByDifficulty", val)}
             />
           </div>
 
-          <div className="plasmo-mt-3 plasmo-bg-secondary/50 plasmo-p-3 plasmo-rounded-lg plasmo-border plasmo-border-dashed plasmo-border-border">
-            <div className="plasmo-text-xs plasmo-text-muted-foreground plasmo-mb-2">
+          <div className="mt-3 bg-secondary/50 p-3 rounded-lg border border-dashed border-border">
+            <div className="text-xs text-muted-foreground mb-2">
               File Path Preview:
             </div>
 
-            <div className="plasmo-font-mono plasmo-text-xs plasmo-text-foreground plasmo-flex plasmo-flex-col plasmo-gap-1">
+            <div className="font-mono text-xs text-foreground flex flex-col gap-1">
               {settings.groupByDifficulty ? (
                 <>
-                  <div className="plasmo-flex plasmo-items-center plasmo-gap-2">
-                    <Folder className="plasmo-w-4 plasmo-h-4 plasmo-text-blue-500 fill-blue-500/20" />
+                  <div className="flex items-center gap-2">
+                    <Folder className="w-4 h-4 text-blue-500 fill-blue-500/20" />
                     <span>Easy</span>
                   </div>
-                  <div className="plasmo-flex plasmo-items-center plasmo-gap-2 plasmo-pl-6">
-                    <Folder className="plasmo-w-4 plasmo-h-4 plasmo-text-blue-500 fill-blue-500/20" />
+                  <div className="flex items-center gap-2 pl-6">
+                    <Folder className="w-4 h-4 text-blue-500 fill-blue-500/20" />
                     <span>Two-Sum</span>
                   </div>
-                  <div className="plasmo-flex plasmo-items-center plasmo-gap-2 plasmo-pl-12">
-                    <SiTypescript className="plasmo-w-3.5 plasmo-h-3.5 plasmo-text-blue-500" />
+                  <div className="flex items-center gap-2 pl-12">
+                    <SiTypescript className="w-3.5 h-3.5 text-blue-500" />
                     <span>two-sum.ts</span>
                   </div>
                 </>
               ) : (
                 <>
-                  <div className="plasmo-flex plasmo-items-center plasmo-gap-2">
-                    <Folder className="plasmo-w-4 plasmo-h-4 plasmo-text-blue-500 fill-blue-500/20" />
+                  <div className="flex items-center gap-2">
+                    <Folder className="w-4 h-4 text-blue-500 fill-blue-500/20" />
                     <span>Two-Sum</span>
                   </div>
-                  <div className="plasmo-flex plasmo-items-center plasmo-gap-2 plasmo-pl-6">
-                    <SiTypescript className="plasmo-w-3.5 plasmo-h-3.5 plasmo-text-blue-500" />
+                  <div className="flex items-center gap-2 pl-6">
+                    <SiTypescript className="w-3.5 h-3.5 text-blue-500" />
                     <span>two-sum.ts</span>
                   </div>
                 </>
@@ -173,42 +173,42 @@ export const SettingsTab = ({ onUnlink }: { onUnlink: () => void }) => {
         </div>
       </div>
 
-      <div className="plasmo-space-y-4">
-        <h2 className="plasmo-text-xs plasmo-font-bold plasmo-text-muted-foreground plasmo-uppercase plasmo-tracking-wider">
+      <div className="space-y-4">
+        <h2 className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
           Account
         </h2>
 
         {!user ? null : (
-          <div className="plasmo-space-y-3">
+          <div className="space-y-3">
             {/* Repo Linking Section */}
-            <div className="plasmo-bg-card plasmo-p-4 plasmo-rounded-xl plasmo-border plasmo-border-border">
+            <div className="bg-card p-4 rounded-xl border border-border">
               {!settings.connectedRepo ? (
-                <div className="plasmo-space-y-3">
-                  <div className="plasmo-flex plasmo-flex-col">
-                    <span className="plasmo-font-medium plasmo-text-sm">Link Repository</span>
-                    <span className="plasmo-text-xs plasmo-text-muted-foreground plasmo-mt-0.5">
+                <div className="space-y-3">
+                  <div className="flex flex-col">
+                    <span className="font-medium text-sm">Link Repository</span>
+                    <span className="text-xs text-muted-foreground mt-0.5">
                       Enter the name of the repository you want to sync to
                     </span>
                   </div>
-                  <div className="plasmo-flex plasmo-gap-2">
+                  <div className="flex gap-2">
                     <input
                       type="text"
                       value={repoInput}
                       onChange={(e) => setRepoInput(e.target.value)}
                       placeholder="repository-name"
-                      className="plasmo-flex-1 plasmo-h-9 plasmo-w-full plasmo-rounded-md plasmo-border plasmo-border-input plasmo-bg-transparent plasmo-px-3 plasmo-py-1 plasmo-text-sm plasmo-shadow-sm plasmo-transition-colors file:plasmo-border-0 file:plasmo-bg-transparent file:plasmo-text-sm file:plasmo-font-medium placeholder:plasmo-text-muted-foreground focus-visible:plasmo-outline-none focus-visible:plasmo-ring-1 focus-visible:plasmo-ring-ring disabled:plasmo-cursor-not-allowed disabled:plasmo-opacity-50"
+                      className="flex-1 h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
                     />
-                    <Button onClick={handleLinkRepo} disabled={isLinking} className="plasmo-h-9">
-                      {isLinking ? <Spinner className="plasmo-h-4 plasmo-w-4" /> : "Link"}
+                    <Button onClick={handleLinkRepo} disabled={isLinking} className="h-9">
+                      {isLinking ? <Spinner className="h-4 w-4" /> : "Link"}
                     </Button>
                   </div>
-                  {repoError && <p className="plasmo-text-xs plasmo-text-red-500">{repoError}</p>}
+                  {repoError && <p className="text-xs text-red-500">{repoError}</p>}
                 </div>
               ) : (
-                <div className="plasmo-flex plasmo-items-center plasmo-justify-between">
-                  <div className="plasmo-flex plasmo-flex-col plasmo-flex-1 plasmo-mr-4">
-                    <span className="plasmo-font-medium plasmo-text-sm">Repository</span>
-                    <span className="plasmo-text-xs plasmo-text-muted-foreground plasmo-mt-0.5">
+                <div className="flex items-center justify-between">
+                  <div className="flex flex-col flex-1 mr-4">
+                    <span className="font-medium text-sm">Repository</span>
+                    <span className="text-xs text-muted-foreground mt-0.5">
                       {settings.connectedRepo}
                     </span>
                   </div>
@@ -216,10 +216,10 @@ export const SettingsTab = ({ onUnlink }: { onUnlink: () => void }) => {
                     variant="outline"
                     onClick={handleUnlink}
                     disabled={isUnlinking}
-                    className="plasmo-w-20 plasmo-h-7 plasmo-text-xs plasmo-rounded-lg plasmo-border-destructive/20 plasmo-text-destructive hover:plasmo-bg-destructive/5 plasmo-shrink-0"
+                    className="w-20 h-7 text-xs rounded-lg border-destructive/20 text-destructive hover:bg-destructive/5 shrink-0"
                   >
                     {isUnlinking ? (
-                      <Spinner className="plasmo-h-3 plasmo-w-3 plasmo-text-destructive" />
+                      <Spinner className="h-3 w-3 text-destructive" />
                     ) : (
                       "Unlink"
                     )}
@@ -228,14 +228,14 @@ export const SettingsTab = ({ onUnlink }: { onUnlink: () => void }) => {
               )}
             </div>
 
-            <div className="plasmo-bg-card plasmo-p-4 plasmo-rounded-xl plasmo-border plasmo-border-border">
-              <div className="plasmo-flex plasmo-items-start plasmo-justify-between">
-                <div className="plasmo-flex plasmo-flex-col plasmo-flex-1 plasmo-mr-4">
-                  <span className="plasmo-font-medium plasmo-text-sm">Sync History</span>
-                  <span className="plasmo-text-xs plasmo-text-muted-foreground plasmo-mt-0.5">
+            <div className="bg-card p-4 rounded-xl border border-border">
+              <div className="flex items-start justify-between">
+                <div className="flex flex-col flex-1 mr-4">
+                  <span className="font-medium text-sm">Sync History</span>
+                  <span className="text-xs text-muted-foreground mt-0.5">
                     Sync your previous LeetCode submissions
                   </span>
-                  <span className="plasmo-text-[10px] plasmo-text-muted-foreground plasmo-mt-1.5 plasmo-font-mono">
+                  <span className="text-[10px] text-muted-foreground mt-1.5 font-mono">
                     Last synced:{" "}
                     {settings.lastSynced ? new Date(settings.lastSynced).toLocaleString() : "Never"}
                   </span>
@@ -244,13 +244,13 @@ export const SettingsTab = ({ onUnlink }: { onUnlink: () => void }) => {
                   variant="outline"
                   onClick={handleSync}
                   disabled={isSyncing || !settings.connectedRepo}
-                  className="plasmo-w-20 plasmo-h-7 plasmo-text-xs plasmo-rounded-lg plasmo-border-primary/20 plasmo-text-primary hover:plasmo-bg-primary/5 plasmo-flex plasmo-gap-2 plasmo-shrink-0"
+                  className="w-20 h-7 text-xs rounded-lg border-primary/20 text-primary hover:bg-primary/5 flex gap-2 shrink-0"
                 >
                   {isSyncing ? (
-                    <Spinner className="plasmo-h-3 plasmo-w-3 plasmo-text-primary" />
+                    <Spinner className="h-3 w-3 text-primary" />
                   ) : (
                     <>
-                      <RefreshCw className="plasmo-h-3 plasmo-w-3" />
+                      <RefreshCw className="h-3 w-3" />
                       Sync Now
                     </>
                   )}
@@ -258,11 +258,11 @@ export const SettingsTab = ({ onUnlink }: { onUnlink: () => void }) => {
               </div>
             </div>
 
-            <div className="plasmo-bg-card plasmo-p-4 plasmo-rounded-xl plasmo-border plasmo-border-border">
-              <div className="plasmo-flex plasmo-items-center plasmo-justify-between">
-                <div className="plasmo-flex plasmo-flex-col plasmo-flex-1 plasmo-mr-4">
-                  <span className="plasmo-font-medium plasmo-text-sm">User</span>
-                  <span className="plasmo-text-xs plasmo-text-muted-foreground plasmo-mt-0.5">
+            <div className="bg-card p-4 rounded-xl border border-border">
+              <div className="flex items-center justify-between">
+                <div className="flex flex-col flex-1 mr-4">
+                  <span className="font-medium text-sm">User</span>
+                  <span className="text-xs text-muted-foreground mt-0.5">
                     {user}
                   </span>
                 </div>
@@ -270,10 +270,10 @@ export const SettingsTab = ({ onUnlink }: { onUnlink: () => void }) => {
                   variant="outline"
                   onClick={handleLogout}
                   disabled={isLoggingOut}
-                  className="plasmo-w-20 plasmo-h-7 plasmo-text-xs plasmo-rounded-md plasmo-border-destructive/20 plasmo-text-destructive hover:plasmo-bg-destructive/5 plasmo-shrink-0"
+                  className="w-20 h-7 text-xs rounded-md border-destructive/20 text-destructive hover:bg-destructive/5 shrink-0"
                 >
                   {isLoggingOut ? (
-                    <Spinner className="plasmo-h-3 plasmo-w-3 plasmo-text-destructive" />
+                    <Spinner className="h-3 w-3 text-destructive" />
                   ) : (
                     "Logout"
                   )}

@@ -16,16 +16,16 @@ const Switch = React.forwardRef<
     onClick={() => onCheckedChange?.(!checked)}
     ref={ref}
     className={cn(
-      "plasmo-peer plasmo-inline-flex plasmo-h-6 plasmo-w-11 plasmo-shrink-0 plasmo-cursor-pointer plasmo-items-center plasmo-rounded-full plasmo-border-2 plasmo-border-transparent plasmo-transition-colors plasmo-focus-visible:plasmo-outline-none plasmo-focus-visible:plasmo-ring-2 plasmo-focus-visible:plasmo-ring-ring plasmo-focus-visible:plasmo-ring-offset-2 plasmo-focus-visible:plasmo-ring-offset-background plasmo-disabled:plasmo-cursor-not-allowed plasmo-disabled:plasmo-opacity-50",
-      checked ? "plasmo-bg-primary" : "plasmo-bg-input",
+      "peer inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50",
+      checked ? "bg-primary" : "bg-input",
       className
     )}
     {...props}
   >
     <span
       className={cn(
-        "plasmo-pointer-events-none plasmo-block plasmo-h-5 plasmo-w-5 plasmo-rounded-full plasmo-bg-background plasmo-shadow-lg plasmo-ring-0 plasmo-transition-transform",
-        checked ? "plasmo-translate-x-5" : "plasmo-translate-x-0"
+        "pointer-events-none block h-5 w-5 rounded-full bg-background shadow-lg ring-0 transition-transform",
+        checked ? "translate-x-5" : "translate-x-0"
       )}
     />
   </button>

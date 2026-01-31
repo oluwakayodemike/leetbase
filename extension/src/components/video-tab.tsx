@@ -66,10 +66,8 @@ export const VideoTab: React.FC<VideoTabProps> = ({ problemTitle }) => {
   };
 
   return (
-    <div className="flex flex-col h-full w-full bg-layer-1 dark:bg-dark-layer-1 overflow-scroll">
-      {/* Scrollable Content Container */}
+    <div className="flex flex-col h-full w-full bg-layer-1 dark:bg-dark-layer-1">
       <div className="flex-1 overflow-y-auto p-4 custom-scrollbar">
-        {/* Header */}
         <div className="flex items-center justify-between mb-4">
           <div className="text-lg font-medium text-label-1 dark:text-dark-label-1 flex items-center gap-2">
             <svg
@@ -91,7 +89,6 @@ export const VideoTab: React.FC<VideoTabProps> = ({ problemTitle }) => {
           </div>
         </div>
 
-        {/* Tags */}
         <div className="flex gap-2 mb-6 overflow-x-auto pb-2 scrollbar-hide">
           {tags.map((tag) => (
             <Badge

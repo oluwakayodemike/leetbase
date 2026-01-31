@@ -4,17 +4,16 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "~lib/utils";
 
 const badgeVariants = cva(
-  "plasmo-inline-flex plasmo-items-center plasmo-rounded-full plasmo-border plasmo-px-3 plasmo-py-1 plasmo-text-xs plasmo-font-medium plasmo-transition-colors focus:plasmo-outline-none focus:plasmo-ring-2 focus:plasmo-ring-ring focus:plasmo-ring-offset-2",
+  "inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
   {
     variants: {
       variant: {
-        default:
-          "plasmo-border-transparent plasmo-bg-orange-500 plasmo-text-white hover:plasmo-bg-orange-600",
+        default: "border-transparent bg-orange-500 text-white hover:bg-orange-600",
         secondary:
-          "plasmo-border-gray-300 plasmo-bg-transparent plasmo-text-gray-600 hover:plasmo-bg-gray-100 dark:plasmo-border-gray-600 dark:plasmo-text-gray-300 dark:hover:plasmo-bg-gray-800",
+          "border-gray-300 bg-transparent text-gray-600 hover:bg-gray-100 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-800",
         destructive:
-          "plasmo-border-transparent plasmo-bg-destructive plasmo-text-destructive-foreground hover:plasmo-bg-destructive/80",
-        outline: "plasmo-text-foreground",
+          "border-transparent bg-destructive text-destructive-foreground hover:bg-destructive/80",
+        outline: "text-foreground",
       },
     },
     defaultVariants: {

@@ -19,9 +19,9 @@ function IndexPopup() {
   }, [isAuthenticated, view]);
 
   return (
-    <div className="plasmo-w-[360px] plasmo-h-[500px] plasmo-flex plasmo-flex-col plasmo-bg-background plasmo-font-sans plasmo-subpixel-antialiased plasmo-text-foreground">
+    <div className="w-[360px] h-[500px] flex flex-col bg-background font-sans subpixel-antialiased text-foreground">
       <Header view={view} onViewChange={setView} />
-      <main className="plasmo-flex-1 plasmo-overflow-y-auto plasmo-scrollbar-thin plasmo-scrollbar-thumb-gray-200 plasmo-scrollbar-track-transparent">
+      <main className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-200 scrollbar-track-transparent">
         <Toaster />
         {view === "home" ? <HomeTab /> : <SettingsTab onUnlink={() => setView("home")} />}
       </main>

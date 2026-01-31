@@ -5,13 +5,13 @@ import { Card } from "./card";
 
 export const StreakCard: React.FC = () => {
   return (
-    <Card className="plasmo-bg-orange-50 plasmo-border-orange-100 plasmo-shadow-none plasmo-p-3">
-      <div className="plasmo-flex plasmo-flex-col plasmo-items-start">
-        <div className="plasmo-flex plasmo-items-center plasmo-gap-1.5 plasmo-mb-1">
-          <Flame className="plasmo-h-4 plasmo-w-4 plasmo-text-orange-500" />
-          <span className="plasmo-text-xs plasmo-font-medium plasmo-text-orange-600">Streak</span>
+    <Card className="bg-orange-50 border-orange-100 shadow-none p-3">
+      <div className="flex flex-col items-start">
+        <div className="flex items-center gap-1.5 mb-1">
+          <Flame className="h-4 w-4 text-orange-500" />
+          <span className="text-xs font-medium text-orange-600">Streak</span>
         </div>
-        <div className="plasmo-text-lg plasmo-font-bold plasmo-text-gray-900">3 Days</div>
+        <div className="text-lg font-bold text-gray-900">3 Days</div>
       </div>
     </Card>
   );

@@ -54,46 +54,46 @@ export const RepoPrompt = () => {
   };
 
   return (
-    <div className="plasmo-p-5 plasmo-h-full plasmo-flex plasmo-flex-col plasmo-justify-center plasmo-text-center plasmo-space-y-6">
+    <div className="p-5 h-full flex flex-col justify-center text-center space-y-6">
       <div>
-        <h2 className="plasmo-text-2xl plasmo-font-bold plasmo-text-gray-900">Link Repository</h2>
-        <p className="plasmo-text-gray-500 plasmo-mt-2">
+        <h2 className="text-2xl font-bold text-gray-900">Link Repository</h2>
+        <p className="text-gray-500 mt-2">
           Connect a GitHub repository to start syncing your LeetCode solutions.
         </p>
       </div>
 
       {!viewState.showInput ? (
         <Button
-          className="plasmo-w-full plasmo-bg-[#24292f] plasmo-text-white plasmo-py-6 plasmo-rounded-full plasmo-flex plasmo-items-center plasmo-justify-center plasmo-gap-x-2"
+          className="w-full bg-[#24292f] text-white py-6 rounded-full flex items-center justify-center gap-x-2"
           onClick={() => updateState({ showInput: true })}
         >
-          <IoGitNetwork className="plasmo-h-4 plasmo-w-4" />
+          <IoGitNetwork className="h-4 w-4" />
           Connect Repository
         </Button>
       ) : (
-        <div className="plasmo-space-y-3 plasmo-text-left">
-          <div className="plasmo-flex plasmo-gap-2">
+        <div className="space-y-3 text-left">
+          <div className="flex gap-2">
             <Input
               type="text"
               value={viewState.input}
               onChange={(e) => updateState({ input: e.target.value })}
               placeholder="repository-name"
-              className="plasmo-flex-1 plasmo-h-12 plasmo-w-full plasmo-rounded-md plasmo-border plasmo-bg-white plasmo-px-4 plasmo-text-base plasmo-shadow-sm focus:plasmo-ring-0 focus-visible:plasmo-ring-0 focus-visible:plasmo-outline-none"
+              className="flex-1 h-12 w-full rounded-md border bg-white px-4 text-base shadow-sm focus:ring-0 focus-visible:ring-0 focus-visible:outline-none"
               autoFocus
             />
           </div>
           {viewState.error && (
-            <p className="plasmo-text-xs plasmo-text-red-500 plasmo-font-medium plasmo-ml-1">
+            <p className="text-xs text-red-500 font-medium ml-1">
               {viewState.error}
             </p>
           )}
           <Button
-            className="plasmo-w-full plasmo-bg-[#24292f] plasmo-text-white plasmo-py-6 plasmo-rounded-full plasmo-flex plasmo-items-center plasmo-justify-center plasmo-gap-x-2"
+            className="w-full bg-[#24292f] text-white py-6 rounded-full flex items-center justify-center gap-x-2"
             onClick={handleLinkRepo}
             disabled={viewState.isLinking}
           >
             {viewState.isLinking ? (
-              <Spinner className="plasmo-h-4 plasmo-w-4 plasmo-text-white" />
+              <Spinner className="h-4 w-4 text-white" />
             ) : (
               "Link Repository"
             )}

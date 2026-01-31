@@ -10,28 +10,28 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant = "default", size = "default", ...props }, ref) => {
     const variants = {
-      default: "plasmo-bg-primary plasmo-text-primary-foreground plasmo-hover:plasmo-bg-primary/90",
+      default: "bg-primary text-primary-foreground hover:bg-primary/90",
       destructive:
-        "plasmo-bg-destructive plasmo-text-destructive-foreground plasmo-hover:plasmo-bg-destructive/90",
+        "bg-destructive text-destructive-foreground hover:bg-destructive/90",
       outline:
-        "plasmo-border plasmo-border-input plasmo-bg-background plasmo-hover:plasmo-bg-accent plasmo-hover:plasmo-text-accent-foreground",
+        "border border-input bg-background hover:bg-accent hover:text-accent-foreground",
       secondary:
-        "plasmo-bg-secondary plasmo-text-secondary-foreground plasmo-hover:plasmo-bg-secondary/80",
-      ghost: "plasmo-hover:plasmo-bg-accent plasmo-hover:plasmo-text-accent-foreground",
-      link: "plasmo-text-primary plasmo-underline-offset-4 plasmo-hover:plasmo-underline",
+        "bg-secondary text-secondary-foreground hover:bg-secondary/80",
+      ghost: "hover:bg-accent hover:text-accent-foreground",
+      link: "text-primary underline-offset-4 hover:underline",
     };
 
     const sizes = {
-      default: "plasmo-h-10 plasmo-px-4 plasmo-py-2",
-      sm: "plasmo-h-9 plasmo-rounded-md plasmo-px-3",
-      lg: "plasmo-h-11 plasmo-rounded-md plasmo-px-8",
-      icon: "plasmo-h-10 plasmo-w-10",
+      default: "h-10 px-4 py-2",
+      sm: "h-9 rounded-md px-3",
+      lg: "h-11 rounded-md px-8",
+      icon: "h-10 w-10",
     };
 
     return (
       <button
         className={cn(
-          "plasmo-inline-flex plasmo-items-center plasmo-justify-center plasmo-whitespace-nowrap plasmo-rounded-md plasmo-text-sm plasmo-font-medium plasmo-ring-offset-background plasmo-transition-colors plasmo-focus-visible:plasmo-outline-none plasmo-focus-visible:plasmo-ring-2 plasmo-focus-visible:plasmo-ring-ring plasmo-focus-visible:plasmo-ring-offset-2 plasmo-disabled:plasmo-pointer-events-none plasmo-disabled:plasmo-opacity-50",
+          "inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
           variants[variant],
           sizes[size],
           className

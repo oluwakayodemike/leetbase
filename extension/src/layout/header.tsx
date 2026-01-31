@@ -13,17 +13,17 @@ interface HeaderProps {
 export const Header = ({ view, onViewChange }: HeaderProps) => {
   if (view === "settings") {
     return (
-      <header className="plasmo-flex plasmo-items-center plasmo-justify-between plasmo-h-14 plasmo-px-4 plasmo-border-b plasmo-border-border plasmo-bg-background/95 plasmo-backdrop-blur plasmo-supports-[backdrop-filter]:plasmo-bg-background/60 plasmo-flex-shrink-0">
-        <div className="plasmo-flex plasmo-items-center plasmo-gap-2">
+      <header className="flex items-center justify-between h-14 px-4 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 flex-shrink-0">
+        <div className="flex items-center gap-2">
           <Button
             variant="ghost"
             size="icon"
-            className="plasmo-h-8 plasmo-w-8"
+            className="h-8 w-8"
             onClick={() => onViewChange("home")}
           >
-            <ArrowLeft className="plasmo-h-4 plasmo-w-4" />
+            <ArrowLeft className="h-4 w-4" />
           </Button>
-          <h1 className="plasmo-font-bold plasmo-text-lg plasmo-tracking-tight">Settings</h1>
+          <h1 className="font-bold text-lg tracking-tight">Settings</h1>
         </div>
       </header>
     );
@@ -32,19 +32,19 @@ export const Header = ({ view, onViewChange }: HeaderProps) => {
   const { isAuthenticated } = useAuth();
 
   return (
-    <header className="plasmo-flex plasmo-items-center plasmo-justify-between plasmo-h-14 plasmo-px-4 plasmo-border-b plasmo-border-border plasmo-bg-background/95 plasmo-backdrop-blur plasmo-supports-[backdrop-filter]:plasmo-bg-background/60 plasmo-flex-shrink-0">
-      <div className="plasmo-flex plasmo-items-center plasmo-gap-1">
-        <img src={Logo} alt="Logo" className="plasmo-size-5" />
-        <h1 className="plasmo-font-bold plasmo-text-lg plasmo-tracking-tight">LeetBase</h1>
+    <header className="flex items-center justify-between h-14 px-4 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 flex-shrink-0">
+      <div className="flex items-center gap-1">
+        <img src={Logo} alt="Logo" className="size-5" />
+        <h1 className="font-bold text-lg tracking-tight">LeetBase</h1>
       </div>
       {isAuthenticated && (
         <Button
           variant="ghost"
           size="icon"
-          className="plasmo-h-8 plasmo-w-8"
+          className="h-8 w-8"
           onClick={() => onViewChange("settings")}
         >
-          <Settings className="plasmo-h-4 plasmo-w-4" />
+          <Settings className="h-4 w-4" />
         </Button>
       )}
     </header>

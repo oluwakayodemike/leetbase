@@ -8,31 +8,31 @@ export const StatsOverview: React.FC = () => {
   const { stats, isLoading } = useStats();
 
   return (
-    <Card className="plasmo-bg-gray-50 plasmo-border-gray-200 plasmo-shadow-none">
-      <div className="plasmo-p-3">
-        <div className="plasmo-grid plasmo-grid-cols-3 plasmo-gap-4">
-          <div className="plasmo-flex plasmo-flex-col plasmo-items-center plasmo-justify-between plasmo-h-16">
-            <div className="plasmo-text-xs plasmo-font-medium plasmo-text-green-600">Easy</div>
-            <div className="plasmo-flex-1 plasmo-flex plasmo-items-center plasmo-justify-center">
-              <div className="plasmo-text-2xl plasmo-font-bold plasmo-text-gray-900 font-poppins plasmo-leading-none">
+    <Card className="bg-gray-50 border-gray-200 shadow-none">
+      <div className="p-3">
+        <div className="grid grid-cols-3 gap-4">
+          <div className="flex flex-col items-center justify-between h-16">
+            <div className="text-xs font-medium text-green-600">Easy</div>
+            <div className="flex-1 flex items-center justify-center">
+              <div className="text-2xl font-bold text-gray-900 font-poppins leading-none">
                 {isLoading ? <Skeleton className="h-8 w-12" /> : stats.easy}
               </div>
             </div>
           </div>
 
-          <div className="plasmo-flex plasmo-flex-col plasmo-items-center plasmo-justify-between plasmo-h-16">
-            <div className="plasmo-text-xs plasmo-font-medium plasmo-text-yellow-600">Medium</div>
-            <div className="plasmo-flex-1 plasmo-flex plasmo-items-center plasmo-justify-center">
-              <div className="plasmo-text-2xl plasmo-font-bold plasmo-text-gray-900 font-poppins plasmo-leading-none">
+          <div className="flex flex-col items-center justify-between h-16">
+            <div className="text-xs font-medium text-yellow-600">Medium</div>
+            <div className="flex-1 flex items-center justify-center">
+              <div className="text-2xl font-bold text-gray-900 font-poppins leading-none">
                 {isLoading ? <Skeleton className="h-8 w-12" /> : stats.medium}
               </div>
             </div>
           </div>
 
-          <div className="plasmo-flex plasmo-flex-col plasmo-items-center plasmo-justify-between plasmo-h-16">
-            <div className="plasmo-text-xs plasmo-font-medium plasmo-text-red-600">Hard</div>
-            <div className="plasmo-flex-1 plasmo-flex plasmo-items-center plasmo-justify-center">
-              <div className="plasmo-text-2xl plasmo-font-bold plasmo-text-gray-900 font-poppins plasmo-leading-none">
+          <div className="flex flex-col items-center justify-between h-16">
+            <div className="text-xs font-medium text-red-600">Hard</div>
+            <div className="flex-1 flex items-center justify-center">
+              <div className="text-2xl font-bold text-gray-900 font-poppins leading-none">
                 {isLoading ? <Skeleton className="h-8 w-12" /> : stats.hard}
               </div>
             </div>

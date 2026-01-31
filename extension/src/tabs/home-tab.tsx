@@ -27,7 +27,7 @@ export const HomeTab: React.FC = () => {
   }
 
   return (
-    <div className="plasmo-p-5 plasmo-space-y-6">
+    <div className="p-5 space-y-6">
       <StatsOverview />
       <StreakCard />
       <RecentActivity />

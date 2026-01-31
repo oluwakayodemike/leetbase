@@ -1,6 +1,11 @@
 import { Storage } from "@plasmohq/storage";
 import type { LeetCodeProblem, Submission } from "~types/leetcode";
-import type { SettingsStorage, UserStorage } from "~types/storage";
+import {
+  DEFAULT_STATS,
+  type SettingsStorage,
+  type StatsStorage,
+  type UserStorage,
+} from "~types/storage";
 
 import { AUTH_PAGES } from "~constants/auth";
 import { CHROME_EVENTS } from "~constants/events";
@@ -35,9 +40,68 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     });
 
     return true;
+  } else if (message.type === CHROME_EVENTS.FETCH_YOUTUBE_ID) {
+    fetchYoutubeVideos(message.query)
+      .then((videos) => sendResponse({ videos }))
+      .catch((err) => sendResponse({ error: err.message }));
+    return true;
   }
   return true;
 });
+
+async function fetchYoutubeVideos(query: string): Promise<any[]> {
+  try {
+    const res = await fetch(
+      `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`
+    );
+    const text = await res.text();
+
+    // Extract ytInitialData with a more permissive regex
+    const match = text.match(/ytInitialData\s*=\s*({[\s\S]*?});/);
+    if (!match || !match[1]) return [];
+
+    const data = JSON.parse(match[1]);
+
+    // Safety navigation to find video items
+    const sections =
+      data.contents?.twoColumnSearchResultsRenderer?.primaryContents?.sectionListRenderer?.contents;
+
+    if (!Array.isArray(sections)) return [];
+
+    let results: any[] = [];
+
+    // Iterate through sections to find the one with video results
+    for (const section of sections) {
+      if (section.itemSectionRenderer?.contents) {
+        const items = section.itemSectionRenderer.contents;
+
+        const validVideos = items
+          .filter((item: any) => item.videoRenderer && item.videoRenderer.videoId)
+          .map((item: any) => {
+            const v = item.videoRenderer;
+            return {
+              id: v.videoId,
+              title: v.title?.runs?.[0]?.text || "Video Solution",
+              thumbnail:
+                v.thumbnail?.thumbnails?.[0]?.url ||
+                `https://i.ytimg.com/vi/${v.videoId}/mqdefault.jpg`,
+              channel: v.ownerText?.runs?.[0]?.text || "Channel",
+            };
+          });
+
+        if (validVideos.length > 0) {
+          results = validVideos;
+          break; // Found the main results
+        }
+      }
+    }
+
+    return results.slice(0, 10);
+  } catch (error) {
+    console.error("Failed to fetch YouTube videos:", error);
+    return [];
+  }
+}
 
 async function handleAuthCode(code: string, tabId?: number) {
   try {
@@ -89,7 +153,7 @@ async function handleSubmitToGithub(payload: { submission: Submission; problem: 
   let folderPathParts: string[] = [];
 
   if (settings.groupByDifficulty) {
-    const difficulty = problem.difficulty || "Unknown";
+    const difficulty = problem.difficulty?.toLowerCase() || "unknown";
     folderPathParts.push(difficulty);
   }
 
@@ -175,6 +239,27 @@ async function handleSubmitToGithub(payload: { submission: Submission; problem: 
       }
     }
   }
+
+  // Update Stats
+  const currentStats = (await storage.get<StatsStorage>(STORAGE_KEYS.STATS)) || DEFAULT_STATS;
+  const newStats = { ...currentStats };
+  newStats.solved += 1;
+  const diff = problem.difficulty?.toLowerCase();
+
+  if (diff === "easy") newStats.easy += 1;
+  else if (diff === "medium") newStats.medium += 1;
+  else if (diff === "hard") newStats.hard += 1;
+
+  await storage.set(STORAGE_KEYS.STATS, newStats);
+
+  // Update Repository README
+  await GitHubService.updateReadme(
+    user.token,
+    user.username,
+    settings.connectedRepo,
+    problem,
+    filePath
+  );
 
   return { success: true };
 }

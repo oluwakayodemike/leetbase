@@ -41,7 +41,8 @@
       "webNavigation"
     ],
     "host_permissions": [
-      "https://*/*"
+      "https://*/*",
+      "https://www.youtube.com/*"
     ]
   }
 }

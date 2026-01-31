@@ -2,6 +2,7 @@ import axios from "axios";
 
 import { GITHUB_CONFIG } from "~config";
 import type { GitHubTokenResponse, GitHubUser } from "~types/github";
+import type { LeetCodeProblem, Submission } from "~types/leetcode";
 
 export const GitHubService = {
   getAuthUrl: async () => {
@@ -91,28 +92,34 @@ export const GitHubService = {
         // Github API returns content as base64 with newlines usually
         if (data.content && data.encoding === "base64") {
           // Clean newlines from GitHub response before decoding
-          existingContent = decodeURIComponent(escape(atob(data.content.replace(/\n/g, ""))));
+          // Using a UTF-8 aware decode
+          existingContent = new TextDecoder().decode(
+            Uint8Array.from(atob(data.content.replace(/\n/g, "")), (c) => c.charCodeAt(0))
+          );
         }
       } catch (error) {
-        // Ignored: File does not exist
+        // Ignored: File does not exist yet
       }
 
       // Check if content is actually different to avoid empty commits
       if (existingContent && existingContent === content) {
-        // Content is identical, skip update
         return;
       }
 
       // 2. Create or Update file
-      // Use btoa with unicode support hack
-      const contentEncoded = btoa(unescape(encodeURIComponent(content)));
+      // Robust UTF-8ToBase64
+      const contentEncoded = btoa(
+        new TextEncoder()
+          .encode(content)
+          .reduce((data, byte) => data + String.fromCharCode(byte), "")
+      );
 
       await axios.put(
         `https://api.github.com/repos/${owner}/${repo}/contents/${path}`,
         {
           message,
           content: contentEncoded,
-          sha,
+          sha, // Include SHA if file existed
         },
         {
           headers: {
@@ -150,6 +157,90 @@ export const GitHubService = {
         return false;
       }
       return false; // Treat other errors as not found or handle strictly if needed
+    }
+  },
+
+  updateReadme: async (
+    accessToken: string,
+    owner: string,
+    repo: string,
+    problem: LeetCodeProblem,
+    solutionPath: string
+  ): Promise<void> => {
+    const readmePath = "README.md";
+    const header =
+      "A collection of LeetCode questions to ace the coding interview! - Created using [LeetBase](https://github.com/Adedoyin-Emmanuel/leetbase)";
+    const tableHeader =
+      "| Number | Title | Difficulty | Category | Solution |\n| --- | --- | --- | --- | --- |";
+
+    try {
+      let sha: string | undefined;
+      let content = "";
+
+      // 1. Get existing readme
+      try {
+        const { data } = await axios.get(
+          `https://api.github.com/repos/${owner}/${repo}/contents/${readmePath}`,
+          {
+            headers: {
+              Authorization: `token ${accessToken}`,
+              Accept: "application/json",
+            },
+          }
+        );
+        sha = data.sha;
+        if (data.content && data.encoding === "base64") {
+          content = decodeURIComponent(escape(atob(data.content.replace(/\n/g, ""))));
+        }
+      } catch (error) {
+        // File doesn't exist, we will create it
+      }
+
+      // 2. Prepare content
+      let newContent = content;
+      if (!newContent.includes("Created using [LeetBase]")) {
+        newContent = `# LeetBase\n\n${header}\n\n${tableHeader}\n` + newContent;
+      } else if (!newContent.includes("| Number |")) {
+        newContent = newContent + `\n\n${tableHeader}\n`;
+      }
+
+      // 3. Format new row
+      // Ensure we don't add duplicate rows for the same problem ID
+      const problemId = problem.id || "0";
+      const problemTitle = `[${problem.title}](${problem.url})`;
+      const solutionLink = `[Code](${solutionPath})`;
+      const difficulty = problem.difficulty;
+      // tags is array, take first or join
+      const category = problem.tags && problem.tags.length > 0 ? problem.tags[0] : "";
+
+      const row = `| ${problemId} | ${problemTitle} | ${difficulty} | ${category} | ${solutionLink} |`;
+
+      // Check if row exists (naive check by problem ID in the table)
+      // This regex looks for a row starting with "| <id> |"
+      const escapedId = problemId.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const rowRegex = new RegExp(`\\|\\s*${escapedId}\\s*\\|.*`, "g");
+
+      if (rowRegex.test(newContent)) {
+        // Replace existing row
+        newContent = newContent.replace(rowRegex, row);
+      } else {
+        // Append to the end of the table (or file)
+        // If content ends with newline, append row.
+        // We assume the table is at the end or we just append to end of file for now to be safe
+        newContent = newContent.trim() + "\n" + row;
+      }
+
+      // 4. Update file
+      await GitHubService.createOrUpdateFile(
+        accessToken,
+        owner,
+        repo,
+        readmePath,
+        newContent,
+        `Update README for ${problem.title}`
+      );
+    } catch (error) {
+      console.error("Failed to update README", error);
     }
   },
 };

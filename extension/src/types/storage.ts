@@ -14,6 +14,13 @@ export interface SettingsStorage {
   connectedRepo: string | null;
 }
 
+export interface StatsStorage {
+  easy: number;
+  medium: number;
+  hard: number;
+  solved: number;
+}
+
 export const DEFAULT_SETTINGS: SettingsStorage = {
   lastSynced: null,
   addComments: true,
@@ -22,4 +29,11 @@ export const DEFAULT_SETTINGS: SettingsStorage = {
   newSolutionsOnly: false,
   groupByDifficulty: false,
   showVideoSolutions: true,
+};
+
+export const DEFAULT_STATS: StatsStorage = {
+  easy: 0,
+  medium: 0,
+  hard: 0,
+  solved: 0,
 };

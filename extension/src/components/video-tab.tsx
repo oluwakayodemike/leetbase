@@ -85,7 +85,7 @@ export const VideoTab: React.FC<VideoTabProps> = ({ problemTitle }) => {
         </div>
 
         <div
-          className="w-full rounded-lg overflow-hidden shadow-sm mb-6 mx-auto bg-black"
+          className="w-full rounded-lg overflow-hidden shadow-sm mb-6 mx-auto"
           style={{ width: "100%", maxWidth: "600px", aspectRatio: "16/9" }}
         >
           {loading ? (

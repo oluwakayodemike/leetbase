@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { Loader } from "lucide-react";
 
-import { Badge } from "~components/badge";
+import { YoutubeSvg } from "./youtube";
 import { Spinner } from "~components/spinner";
 import { CHROME_EVENTS } from "~constants/events";
 
@@ -12,8 +11,8 @@ interface VideoTabProps {
 interface Video {
   id: string;
   title: string;
-  thumbnail: string;
   channel: string;
+  thumbnail: string;
 }
 
 export const VideoTab: React.FC<VideoTabProps> = ({ problemTitle }) => {
@@ -60,22 +59,7 @@ export const VideoTab: React.FC<VideoTabProps> = ({ problemTitle }) => {
       <div className="flex-1 overflow-y-auto p-4 custom-scrollbar">
         <div className="flex items-center justify-between mb-4">
           <div className="text-lg font-medium text-label-1 dark:text-dark-label-1 flex items-center gap-2">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className=""
-              style={{ color: "#FFA116" }}
-            >
-              <path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17" />
-              <path d="m10 15 5-3-5-3z" />
-            </svg>
+            <YoutubeSvg />
             Video Solutions to {problemTitle}
           </div>
         </div>
@@ -104,7 +88,7 @@ export const VideoTab: React.FC<VideoTabProps> = ({ problemTitle }) => {
         <div className="w-full max-w-4xl mx-auto aspect-video rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700 shadow-sm bg-black mb-6">
           {loading ? (
             <div className="w-full h-full flex flex-col items-center justify-center bg-gray-50 dark:bg-[#282828]">
-              <Loader className="w-8 h-8 mb-2 animate-spin " style={{ color: "#FFA116" }} />
+              <Spinner />
               <span className="text-sm text-gray-500 dark:text-gray-400">
                 Finding best solutions...
               </span>

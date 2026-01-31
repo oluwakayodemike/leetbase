@@ -22,17 +22,7 @@ export const VideoTab: React.FC<VideoTabProps> = ({ problemTitle }) => {
   const [loading, setLoading] = useState(false);
   const [activeTag, setActiveTag] = useState("All");
 
-  const tags = [
-    "All",
-    "Python",
-    "Java",
-    "C++",
-    "JavaScript",
-    "Optimal",
-    "NeetCode",
-    "Blind 75",
-    "Explanation",
-  ];
+  const tags = ["All", "C++", "Java", "Python", "Optimal", "NeetCode", "JavaScript", "Explanation"];
 
   useEffect(() => {
     fetchVideos(activeTag);
@@ -80,7 +70,8 @@ export const VideoTab: React.FC<VideoTabProps> = ({ problemTitle }) => {
               strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"
-              className="text-orange-500"
+              className=""
+              style={{ color: "#FFA116" }}
             >
               <path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17" />
               <path d="m10 15 5-3-5-3z" />
@@ -89,16 +80,23 @@ export const VideoTab: React.FC<VideoTabProps> = ({ problemTitle }) => {
           </div>
         </div>
 
-        <div className="flex gap-2 mb-6 overflow-x-auto pb-2 scrollbar-hide">
+        <div className="flex gap-2 mb-6 overflow-x-auto pb-2 scrollbar-hide ">
           {tags.map((tag) => (
-            <Badge
+            <div
               key={tag}
               onClick={() => setActiveTag(tag)}
-              variant={activeTag === tag ? "default" : "secondary"}
-              className="cursor-pointer whitespace-nowrap"
+              style={{
+                borderColor: activeTag === tag ? "#FFA116" : "",
+                color: activeTag === tag ? "#FFA116" : "",
+              }}
+              className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium cursor-pointer whitespace-nowrap transition-colors ${
+                activeTag === tag
+                  ? "border-[#FFA116] bg-transparent text-[#FFA116] shadow-sm"
+                  : "border-gray-300 bg-transparent text-gray-600 dark:border-gray-600 dark:text-gray-300 hover:border-gray-400"
+              }`}
             >
               {tag}
-            </Badge>
+            </div>
           ))}
         </div>
 
@@ -106,7 +104,7 @@ export const VideoTab: React.FC<VideoTabProps> = ({ problemTitle }) => {
         <div className="w-full max-w-4xl mx-auto aspect-video rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700 shadow-sm bg-black mb-6">
           {loading ? (
             <div className="w-full h-full flex flex-col items-center justify-center bg-gray-50 dark:bg-[#282828]">
-              <Loader className="w-8 h-8 text-orange-500 mb-2 animate-spin " />
+              <Loader className="w-8 h-8 mb-2 animate-spin " style={{ color: "#FFA116" }} />
               <span className="text-sm text-gray-500 dark:text-gray-400">
                 Finding best solutions...
               </span>

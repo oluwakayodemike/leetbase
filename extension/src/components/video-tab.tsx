@@ -55,11 +55,8 @@ export const VideoTab: React.FC<VideoTabProps> = ({ problemTitle }) => {
   };
 
   return (
-    <div
-      className="flex flex-col w-full bg-layer-1 dark:bg-dark-layer-1"
-      style={{ height: "100vh", overflow: "hidden" }}
-    >
-      <div className="flex-1 p-4 custom-scrollbar" style={{ overflowY: "auto", height: "100%" }}>
+    <div className="flex flex-col w-full h-full bg-layer-1 dark:bg-dark-layer-1 overflow-y-auto custom-scrollbar p-4">
+      <div className="flex-1 pb-20 w-full max-w-[800px] mx-auto">
         <div className="flex items-center justify-between mb-4">
           <div className="text-lg font-medium text-label-1 dark:text-dark-label-1 flex items-center gap-2">
             <YoutubeSvg />
@@ -88,11 +85,11 @@ export const VideoTab: React.FC<VideoTabProps> = ({ problemTitle }) => {
         </div>
 
         <div
-          className="w-full rounded-lg overflow-hidden shadow-sm bg-black mb-6"
+          className="w-full rounded-lg overflow-hidden shadow-sm mb-6 mx-auto bg-black"
           style={{ width: "100%", maxWidth: "600px", aspectRatio: "16/9" }}
         >
           {loading ? (
-            <div className="flex flex-col items-center justify-center bg-gray-50 dark:bg-[#282828]">
+            <div className="flex flex-col items-center justify-center">
               <Spinner />
               <span className="text-sm text-gray-500 dark:text-gray-400 py-1">
                 Finding best solutions...
@@ -120,7 +117,7 @@ export const VideoTab: React.FC<VideoTabProps> = ({ problemTitle }) => {
         </div>
 
         {!loading && videos.length > 0 && (
-          <div className="max-w-4xl mx-auto">
+          <div className="w-full max-w-[600px] mx-auto">
             <h3 className="text-sm font-semibold text-gray-500 mb-3 uppercase tracking-wide">
               More Solutions
             </h3>
@@ -132,8 +129,8 @@ export const VideoTab: React.FC<VideoTabProps> = ({ problemTitle }) => {
                   style={{ width: "fit-content", maxWidth: "100%" }}
                   className={`flex gap-3 p-2 rounded-lg cursor-pointer transition-colors ${
                     currentVideo?.id === video.id
-                      ? "bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800"
-                      : "hover:bg-gray-50 dark:hover:bg-gray-800 border border-transparent"
+                      ? "bg-orange-50 dark:bg-orange-900/20"
+                      : "hover:bg-gray-50 dark:hover:bg-gray-800"
                   }`}
                 >
                   <div className="w-32 flex-shrink-0 aspect-video rounded-md overflow-hidden bg-gray-200 relative group-hover:shadow-sm transition-shadow">

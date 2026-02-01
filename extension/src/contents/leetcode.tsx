@@ -29,6 +29,10 @@ export default function LeetCodeListener() {
         const overlay = document.getElementById("leetbase-video-overlay");
         if (overlay) {
           overlay.style.display = "block";
+          // Update position
+          if ((overlay as any)._updatePosition) {
+            (overlay as any)._updatePosition();
+          }
         }
 
         videoTab.classList.remove("flexlayout__tab_button--unselected");
@@ -208,9 +212,10 @@ export default function LeetCodeListener() {
       tabBtn.setAttribute("data-label", "Video Solutions");
     }
 
-    let tabSet = document
-      .querySelector("#description_tabbar_outer")
-      ?.closest(".flexlayout__tabset") as HTMLElement;
+    // Find the tabset container (the description tabset)
+    let tabSet = document.querySelector(
+      "#description_tabbar_outer"
+    )?.closest(".flexlayout__tabset") as HTMLElement;
 
     if (!tabSet && tabContainer) {
       tabSet = tabContainer.closest(".flexlayout__tabset") as HTMLElement;
@@ -218,29 +223,53 @@ export default function LeetCodeListener() {
 
     if (!tabSet) return;
 
+    // Create overlay at body level, not inside flexlayout
     let overlay = document.getElementById("leetbase-video-overlay");
 
     if (!overlay) {
       overlay = document.createElement("div");
       overlay.id = "leetbase-video-overlay";
-      overlay.style.cssText = `
-             position: absolute; 
-             top: 40px; 
-             left: 0; 
-             right: 0; 
-             bottom: 0; 
-             z-index: 100;
-             display: none; 
-             overflow: hidden;
-             border-radius: 0 0 8px 8px;
-             background-color: var(--layer-1, white); 
-           `;
-      overlay.className = "bg-layer-1 dark:bg-dark-layer-1 bg-white dark:bg-[#282828]"; // Standard LeetCode dark background
-
-      if (getComputedStyle(tabSet).position === "static") {
-        tabSet.style.position = "relative";
+      
+      document.body.appendChild(overlay);
+      
+      // Update position and styles from tabSet
+      const updatePosition = () => {
+        if (!overlay || !tabSet) return;
+        
+        const rect = tabSet.getBoundingClientRect();
+        const computedStyle = window.getComputedStyle(tabSet);
+        
+        // Copy background and color styles from tabSet
+        overlay.style.backgroundColor = computedStyle.backgroundColor || "#ffffff";
+        overlay.style.color = computedStyle.color || "#000000";
+        
+        // Position overlay
+        overlay.style.position = "fixed";
+        overlay.style.top = `${rect.top + 36}px`; // 36px for tab bar
+        overlay.style.left = `${rect.left}px`;
+        overlay.style.width = `${rect.width}px`;
+        overlay.style.height = `${rect.height - 36}px`;
+        overlay.style.zIndex = "1000";
+        overlay.style.display = overlay.style.display || "none";
+        overlay.style.overflowY = "auto";
+        overlay.style.overflowX = "hidden";
+        overlay.style.borderRadius = "0 0 8px 8px";
+      };
+      
+      // Update on window resize and scroll
+      window.addEventListener('resize', updatePosition);
+      window.addEventListener('scroll', updatePosition, true);
+      
+      // Store update function
+      (overlay as any)._updatePosition = updatePosition;
+      
+      // Initial style setup
+      updatePosition();
+    } else {
+      // Update existing overlay position
+      if ((overlay as any)._updatePosition) {
+        (overlay as any)._updatePosition();
       }
-      tabSet.appendChild(overlay);
     }
 
     const match = window.location.pathname.match(/\/problems\/([^/]+)/);
@@ -262,7 +291,9 @@ export default function LeetCodeListener() {
       let reactContainer = overlay.querySelector(".react-root");
       if (!reactContainer) {
         reactContainer = document.createElement("div");
-        reactContainer.className = "react-root h-full w-full";
+        reactContainer.className = "react-root";
+        (reactContainer as HTMLElement).style.width = "100%";
+        (reactContainer as HTMLElement).style.height = "100%";
         overlay.appendChild(reactContainer);
       }
 

@@ -117,8 +117,8 @@ export const VideoTab: React.FC<VideoTabProps> = ({ problemTitle }) => {
         </div>
 
         {!loading && videos.length > 0 && (
-          <div className="w-full max-w-[600px] mx-auto">
-            <h3 className="text-sm font-semibold text-gray-500 mb-3 uppercase tracking-wide">
+          <div className="w-full max-w-[600px] h-full  mx-auto">
+            <h3 className="text-sm font-semibold text-orange-500 mb-3 uppercase tracking-wide">
               More Solutions
             </h3>
             <div className="flex flex-col gap-2 items-start">

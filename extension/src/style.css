@@ -54,3 +54,7 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: #a3a3a3;
 }
+
+.flexlayout__layout {
+  overflow-y: auto !important;
+}

@@ -63,21 +63,14 @@ export const Toast = ({ message, type, visible, onClose }: ToastProps) => {
   return (
     <div className="fixed top-4 right-4 z-[9999] animate-in fade-in slide-in-from-top-2">
       <div
-        className={`${bgColors[type]} text-white px-4 py-3 rounded-lg shadow-lg flex items-center gap-3 min-w-[300px]`}
+        style={{ borderRadius: "6px" }}
+        className={`${bgColors[type]} text-white px-4 py-3 shadow-lg flex items-center gap-3 min-w-[300px]`}
       >
         {icons[type]}
         <span className="text-sm font-medium">{message}</span>
         {type !== "loading" && (
-          <button
-            onClick={onClose}
-            className="ml-auto text-white/80 hover:text-white"
-          >
-            <svg
-              className="w-4 h-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
+          <button onClick={onClose} className="ml-auto text-white/80 hover:text-white">
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"

@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
+import { useQuery } from "@tanstack/react-query";
 
 import { Button } from "./buttton";
 import { Skeleton } from "./skleton";
@@ -20,23 +21,12 @@ const getTimeAgo = (timestamp: string) => {
 };
 
 export const RecentActivity: React.FC = () => {
-  const [submissions, setSubmissions] = useState<RecentSubmission[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    const fetchRecentActivity = async () => {
-      try {
-        const data = await LeetCodeAPIService.getRecentSubmissions(undefined, 3);
-        setSubmissions(data);
-      } catch (error) {
-        console.error("Failed to fetch recent activity:", error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchRecentActivity();
-  }, []);
+  const { data: submissions = [], isLoading } = useQuery({
+    queryKey: ["leetcode-recent-activity"],
+    queryFn: async () => {
+      return await LeetCodeAPIService.getRecentSubmissions(undefined, 3);
+    },
+  });
 
   return (
     <div className="space-y-3">
@@ -46,7 +36,7 @@ export const RecentActivity: React.FC = () => {
         </h2>
         <Button
           variant="ghost"
-          className="h-auto p-0 text-xs text-primary "
+          className="h-auto p-0 text-xs text-primary hover:bg-gray-100 px-2 py-1 rounded-md transition-colors"
         >
           View All
         </Button>

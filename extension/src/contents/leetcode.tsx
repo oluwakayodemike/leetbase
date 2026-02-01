@@ -61,6 +61,15 @@ export default function LeetCodeListener() {
 
     document.addEventListener("mousedown", handleGlobalInteraction, true);
 
+    // Listen for storage changes to update video tab visibility
+    const handleStorageChange = (changes: any, areaName: string) => {
+      if (areaName === "local" && changes[STORAGE_KEYS.SETTINGS]) {
+        injectVideoTab();
+      }
+    };
+
+    chrome.storage.onChanged.addListener(handleStorageChange);
+
     const init = async () => {
       const observer = new MutationObserver((mutations) => {
         injectManualSyncButton();
@@ -94,6 +103,7 @@ export default function LeetCodeListener() {
 
     return () => {
       document.removeEventListener("mousedown", handleGlobalInteraction, true);
+      chrome.storage.onChanged.removeListener(handleStorageChange);
     };
   }, []);
 

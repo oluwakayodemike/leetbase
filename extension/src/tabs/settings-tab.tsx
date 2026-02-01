@@ -21,6 +21,22 @@ export const SettingsTab = ({ onUnlink }: { onUnlink: () => void }) => {
   const [syncProgress, setSyncProgress] = useState<any>(null);
   const [isUnlinking, setIsUnlinking] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+
+  // Wait for settings to load before rendering
+  React.useEffect(() => {
+    if (settings) {
+      setIsLoading(false);
+    }
+  }, [settings]);
+
+  if (isLoading) {
+    return (
+      <div className="p-5 flex items-center justify-center h-full">
+        <Spinner />
+      </div>
+    );
+  }
 
   const handleLinkRepo = async () => {
     if (!repoInput) {

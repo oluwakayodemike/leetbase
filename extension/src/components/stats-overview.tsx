@@ -9,7 +9,7 @@ export const StatsOverview: React.FC = () => {
 
   if (isLoading) {
     return (
-      <Card className="bg-gray-50 border-gray-200 shadow-none">
+      <div className="bg-gray-50 border border-gray-200 rounded-lg shadow-sm">
         <div className="p-3">
           <div className="grid grid-cols-3 gap-4">
             <div className="flex flex-col items-center justify-between h-16">
@@ -26,7 +26,7 @@ export const StatsOverview: React.FC = () => {
             </div>
           </div>
         </div>
-      </Card>
+      </div>
     );
   }
 

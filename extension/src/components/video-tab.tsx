@@ -20,19 +20,37 @@ export const VideoTab: React.FC<VideoTabProps> = ({ problemTitle }) => {
   const [activeTag, setActiveTag] = useState("All");
   const [videos, setVideos] = useState<Video[]>([]);
   const [currentVideo, setCurrentVideo] = useState<Video | null>(null);
+  const [currentProblem, setCurrentProblem] = useState(problemTitle);
 
   const tags = ["All", "C++", "Java", "Python", "Optimal", "NeetCode", "JavaScript", "Explanation"];
 
   useEffect(() => {
+    const checkForProblemChange = setInterval(() => {
+      const match = window.location.pathname.match(/\/problems\/([^/]+)/);
+      if (match) {
+        const newProblemSlug = match[1];
+        const newTitle = document.title.split(" - ")[0].trim();
+        
+        if (newTitle && newTitle !== "LeetCode" && newTitle !== currentProblem) {
+          setCurrentProblem(newTitle);
+          setActiveTag("All");
+        }
+      }
+    }, 1000);
+
+    return () => clearInterval(checkForProblemChange);
+  }, [currentProblem]);
+
+  useEffect(() => {
     fetchVideos(activeTag);
-  }, [problemTitle, activeTag]);
+  }, [currentProblem, activeTag]);
 
   const fetchVideos = async (tag: string) => {
     setLoading(true);
     setVideos([]);
     setCurrentVideo(null);
 
-    let q = `LeetCode ${problemTitle} solution`;
+    let q = `LeetCode ${currentProblem} solution`;
     if (tag !== "All") {
       q += ` ${tag}`;
     }
@@ -60,7 +78,7 @@ export const VideoTab: React.FC<VideoTabProps> = ({ problemTitle }) => {
         <div className="flex items-center justify-between mb-4">
           <div className="text-lg font-medium text-label-1 dark:text-dark-label-1 flex items-center gap-2">
             <YoutubeSvg />
-            Video Solutions to {problemTitle}
+            Video Solutions to {currentProblem}
           </div>
         </div>
 

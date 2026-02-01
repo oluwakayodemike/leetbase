@@ -1,16 +1,12 @@
 import { Storage } from "@plasmohq/storage";
-import type { LeetCodeProblem, Submission } from "~types/leetcode";
-import {
-  DEFAULT_STATS,
-  type SettingsStorage,
-  type StatsStorage,
-  type UserStorage,
-} from "~types/storage";
 
 import { AUTH_PAGES } from "~constants/auth";
 import { CHROME_EVENTS } from "~constants/events";
 import { STORAGE_KEYS } from "~constants/storage";
 import { GitHubService } from "~services/github-service";
+import { GitHubFileService } from "~services/github-file.service";
+import { SyncHistoryService } from "~services/sync-history.service";
+import type { SettingsStorage, UserStorage } from "~types/storage";
 
 const storage = new Storage({
   area: "local",
@@ -21,6 +17,11 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     handleAuthCode(message.code, sender?.tab?.id);
   } else if (message.type === CHROME_EVENTS.SUBMIT_TO_GITHUB) {
     handleSubmitToGithub(message.payload)
+      .then((res) => sendResponse(res))
+      .catch((err) => sendResponse({ error: err.message }));
+    return true;
+  } else if (message.type === CHROME_EVENTS.SYNC_HISTORY) {
+    handleSyncHistory(message.onProgress)
       .then((res) => sendResponse(res))
       .catch((err) => sendResponse({ error: err.message }));
     return true;
@@ -129,7 +130,7 @@ async function handleAuthCode(code: string, tabId?: number) {
   }
 }
 
-async function handleSubmitToGithub(payload: { submission: Submission; problem: LeetCodeProblem }) {
+async function handleSubmitToGithub(payload: { submission: any; problem: any }) {
   const user = await storage.get<UserStorage>(STORAGE_KEYS.USER);
   const settings = await storage.get<SettingsStorage>(STORAGE_KEYS.SETTINGS);
 
@@ -142,151 +143,46 @@ async function handleSubmitToGithub(payload: { submission: Submission; problem: 
   }
 
   const { submission, problem } = payload;
-  const ext = getExtension(submission.language);
 
-  let cleanSlug = problem.slug || "unknown-problem";
-  cleanSlug = cleanSlug.replace(/[^a-zA-Z0-9\-_]/g, "");
-
-  const problemId = problem.id?.padStart(4, "0") || "0000";
-  const folderName = `${problemId}-${cleanSlug}`;
-
-  let folderPathParts: string[] = [];
-
-  if (settings.groupByDifficulty) {
-    const difficulty = problem.difficulty?.toLowerCase() || "unknown";
-    folderPathParts.push(difficulty);
-  }
-
-  folderPathParts.push(folderName);
-
-  const folderPath = folderPathParts.join("/");
-
-  let filename = `${cleanSlug}.${ext}`;
-  const baseFilePath = `${folderPath}/${filename}`;
-
-  if (settings.syncMultiple) {
-    const baseFileExists = await GitHubService.checkFileExists(
-      user.token,
-      user.username,
-      settings.connectedRepo,
-      baseFilePath
-    );
-
-    if (baseFileExists) {
-      const ts =
-        typeof submission.timestamp === "string"
-          ? parseInt(submission.timestamp)
-          : submission.timestamp;
-      const date = new Date(ts);
-      const timestampStr =
-        date.getFullYear() +
-        ("0" + (date.getMonth() + 1)).slice(-2) +
-        ("0" + date.getDate()).slice(-2) +
-        "_" +
-        ("0" + date.getHours()).slice(-2) +
-        ("0" + date.getMinutes()).slice(-2) +
-        ("0" + date.getSeconds()).slice(-2);
-
-      filename = `${cleanSlug}-${timestampStr}.${ext}`;
-    }
-  }
-
-  const readmeName = "README.md";
-  const filePath = `${folderPath}/${filename}`;
-  const readmePath = `${folderPath}/${readmeName}`;
-
-  const commitMessage = `Solve ${problem.title}`;
-
-  await GitHubService.createOrUpdateFile(
-    user.token,
-    user.username,
-    settings.connectedRepo,
-    filePath,
-    submission.code,
-    commitMessage
-  );
-
-  if (problem.description) {
-    const readmeExists = await GitHubService.checkFileExists(
-      user.token,
-      user.username,
-      settings.connectedRepo,
-      readmePath
-    );
-
-    if (!readmeExists) {
-      let hintsSection = "";
-
-      if (problem.hints && problem.hints.length > 0) {
-        hintsSection = `\n\n<h3>Hints</h3>\n${problem.hints.map((h) => `- ${h}`).join("\n")}`;
-      }
-
-      const readmeTitle =
-        problem.id && problem.id !== "0" ? `${problem.id}. ${problem.title}` : problem.title;
-      const readmeContent = `<h2><a href="${problem.url}">${readmeTitle}</a></h2><h3>${problem.difficulty}</h3><hr>${problem.description}${hintsSection}`;
-
-      try {
-        await GitHubService.createOrUpdateFile(
-          user.token,
-          user.username,
-          settings.connectedRepo,
-          readmePath,
-          readmeContent,
-          `Add README for ${problem.title}`
-        );
-      } catch (err) {
-        console.warn("Failed to upload README:", err);
-      }
-    }
-  }
-
-  // Update Stats
-  const currentStats = (await storage.get<StatsStorage>(STORAGE_KEYS.STATS)) || DEFAULT_STATS;
-  const newStats = { ...currentStats };
-  newStats.solved += 1;
-  const diff = problem.difficulty?.toLowerCase();
-
-  if (diff === "easy") newStats.easy += 1;
-  else if (diff === "medium") newStats.medium += 1;
-  else if (diff === "hard") newStats.hard += 1;
-
-  await storage.set(STORAGE_KEYS.STATS, newStats);
-
-  // Update Repository README
-  await GitHubService.updateReadme(
+  await GitHubFileService.syncSubmissionToGitHub(
     user.token,
     user.username,
     settings.connectedRepo,
     problem,
-    filePath
+    submission,
+    {
+      groupByDifficulty: settings.groupByDifficulty,
+      syncMultiple: settings.syncMultiple,
+    }
   );
 
   return { success: true };
 }
 
-function getExtension(language: string): string {
-  const map: Record<string, string> = {
-    c: "c",
-    cpp: "cpp",
-    rust: "rs",
-    php: "php",
-    ruby: "rb",
-    python3: "py",
-    java: "java",
-    python: "py",
-    kotlin: "kt",
-    csharp: "cs",
-    dart: "dart",
-    golang: "go",
-    elixir: "ex",
-    racket: "rkt",
-    erlang: "erl",
-    scala: "scala",
-    swift: "swift",
-    javascript: "js",
-    typescript: "ts",
-  };
-  return map[language?.toLowerCase()] || "txt";
+async function handleSyncHistory(onProgress?: (progress: any) => void) {
+  const user = await storage.get<UserStorage>(STORAGE_KEYS.USER);
+  const settings = await storage.get<SettingsStorage>(STORAGE_KEYS.SETTINGS);
+
+  if (!user?.token || !user?.username) {
+    throw new Error("You must be logged in to sync history.");
+  }
+
+  if (!settings?.connectedRepo) {
+    throw new Error("Please link a repository in settings first.");
+  }
+
+  const result = await SyncHistoryService.syncAllSolvedProblems(
+    user.token,
+    user.username,
+    settings.connectedRepo,
+    {
+      groupByDifficulty: settings.groupByDifficulty,
+      syncMultiple: settings.syncMultiple,
+    },
+    onProgress
+  );
+
+  return result;
 }
 
 export {};

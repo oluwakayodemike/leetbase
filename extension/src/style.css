@@ -58,3 +58,12 @@ body {
 .flexlayout__layout {
   overflow-y: auto !important;
 }
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}

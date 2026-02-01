@@ -8,6 +8,7 @@ import { Switch } from "~components/switch";
 import { Button } from "~components/buttton";
 import { Spinner } from "~components/spinner";
 import { useSettings } from "~hooks/use-settings";
+import { CHROME_EVENTS } from "~constants/events";
 
 export const SettingsTab = ({ onUnlink }: { onUnlink: () => void }) => {
   const { user, token, logout } = useAuth();
@@ -17,6 +18,7 @@ export const SettingsTab = ({ onUnlink }: { onUnlink: () => void }) => {
   const [repoError, setRepoError] = useState("");
   const [isLinking, setIsLinking] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
+  const [syncProgress, setSyncProgress] = useState<any>(null);
   const [isUnlinking, setIsUnlinking] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
@@ -62,12 +64,28 @@ export const SettingsTab = ({ onUnlink }: { onUnlink: () => void }) => {
     }, 500);
   };
 
-  const handleSync = () => {
+  const handleSync = async () => {
     setIsSyncing(true);
-    setTimeout(() => {
+    setSyncProgress({ total: 0, synced: 0, failed: 0, current: "Initializing..." });
+
+    try {
+      const response = await chrome.runtime.sendMessage({
+        type: CHROME_EVENTS.SYNC_HISTORY,
+      });
+
+      if (response.error) {
+        toast.error(`Sync failed: ${response.error}`);
+      } else {
+        toast.success(
+          `Sync completed! ${response.success} problems synced, ${response.failed} failed`
+        );
+      }
+    } catch (error) {
+      toast.error("Failed to sync history");
+    } finally {
       setIsSyncing(false);
-      toast.success("Sync history completed");
-    }, 2000);
+      setSyncProgress(null);
+    }
   };
 
   const handleLogout = async () => {
@@ -235,6 +253,17 @@ export const SettingsTab = ({ onUnlink }: { onUnlink: () => void }) => {
                   <span className="text-xs text-muted-foreground mt-0.5">
                     Sync your previous LeetCode submissions
                   </span>
+                  {syncProgress && (
+                    <div className="mt-2 text-xs text-muted-foreground">
+                      <div className="mb-1">
+                        Syncing: {syncProgress.synced}/{syncProgress.total}
+                        {syncProgress.failed > 0 && ` (${syncProgress.failed} failed)`}
+                      </div>
+                      <div className="text-[10px] truncate">
+                        Current: {syncProgress.current}
+                      </div>
+                    </div>
+                  )}
                   <span className="text-[10px] text-muted-foreground mt-1.5 font-mono">
                     Last synced:{" "}
                     {settings.lastSynced ? new Date(settings.lastSynced).toLocaleString() : "Never"}
@@ -245,13 +274,17 @@ export const SettingsTab = ({ onUnlink }: { onUnlink: () => void }) => {
                   onClick={handleSync}
                   disabled={isSyncing || !settings.connectedRepo}
                   className="w-20 h-7 text-xs rounded-lg border-primary/20 text-primary hover:bg-primary/5 flex gap-2 shrink-0"
+                  style={{ 
+                    backgroundColor: isSyncing ? "transparent" : "", 
+                    color: isSyncing ? "#0ea5e9" : "" 
+                  }}
                 >
                   {isSyncing ? (
                     <Spinner className="h-3 w-3 text-primary" />
                   ) : (
                     <>
                       <RefreshCw className="h-3 w-3" />
-                      Sync Now
+                      Sync
                     </>
                   )}
                 </Button>

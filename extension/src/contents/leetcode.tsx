@@ -1,9 +1,11 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import ReactDOM from "react-dom/client";
 import type { PlasmoCSConfig } from "plasmo";
 
 import { VideoTab } from "~components/video-tab";
+import { CommentModal } from "~components/comment-modal";
 import { CHROME_EVENTS } from "~constants/events";
+import { STORAGE_KEYS } from "~constants/storage";
 import { LeetCodeDOMService } from "~services/leetcode-dom";
 
 export const config: PlasmoCSConfig = {
@@ -96,18 +98,68 @@ export default function LeetCodeListener() {
   }, []);
 
   const handleSubmit = async () => {
-    const submissionId = await LeetCodeDOMService.waitForSubmissionResult();
+    hideSyncButton();
+    
+    const submissionResultSelector = 'span[data-e2e-locator="submission-result"]';
+    
+    const waitForElement = (selector: string, timeout = 30000) => {
+      return new Promise<HTMLElement | null>((resolve) => {
+        if (document.querySelector(selector)) {
+          return resolve(document.querySelector(selector) as HTMLElement);
+        }
 
-    if (submissionId) {
-      await syncSubmission(submissionId);
+        const observer = new MutationObserver(() => {
+          if (document.querySelector(selector)) {
+            observer.disconnect();
+            resolve(document.querySelector(selector) as HTMLElement);
+          }
+        });
+
+        observer.observe(document.body, {
+          childList: true,
+          subtree: true,
+        });
+
+        setTimeout(() => {
+          observer.disconnect();
+          resolve(null);
+        }, timeout);
+      });
+    };
+
+    const resultElement = await waitForElement(submissionResultSelector);
+    
+    if (resultElement && resultElement.textContent === "Accepted") {
+      const result = await chrome.storage.local.get(STORAGE_KEYS.SETTINGS);
+      const settings = result?.[STORAGE_KEYS.SETTINGS];
+      const addComments = settings?.addComments ?? false;
+      
+      let userComment = "";
+      if (addComments) {
+        const problemTitle = document.title.split(" - ")[0] || "Problem";
+        userComment = await showCommentModal(problemTitle);
+      }
+      
+      showSyncButton();
+      
+      const submissionId = await LeetCodeDOMService.waitForSubmissionResult();
+      if (submissionId) {
+        await syncSubmission(submissionId, userComment);
+      }
     }
   };
 
-  const syncSubmission = async (submissionId: string) => {
+  const syncSubmission = async (submissionId: string, userComment?: string) => {
     const data = await LeetCodeDOMService.fetchSubmissionData(submissionId);
 
     if (data) {
-      const { problem, submission } = data;
+      let { problem, submission } = data;
+      
+      if (userComment && userComment.trim()) {
+        const commentLines = userComment.split("\n").map(line => `// ${line}`).join("\n");
+        submission.code = `${commentLines}\n\n${submission.code}`;
+      }
+      
       try {
         await chrome.runtime.sendMessage({
           type: CHROME_EVENTS.SUBMIT_TO_GITHUB,
@@ -116,12 +168,60 @@ export default function LeetCodeListener() {
       } catch (e) {
         console.error("LeetBase: Sync failed", e);
       }
-    } else {
-      console.log("LeetBase: Failed to fetch submission details.");
+    }
+  };
+
+  const showCommentModal = (problemTitle: string): Promise<string> => {
+    return new Promise((resolve) => {
+      const modalContainer = document.createElement("div");
+      modalContainer.id = "leetbase-comment-modal";
+      document.body.appendChild(modalContainer);
+
+      const root = ReactDOM.createRoot(modalContainer);
+      
+      const handleSave = (comment: string) => {
+        root.unmount();
+        modalContainer.remove();
+        resolve(comment);
+      };
+
+      const handleClose = () => {
+        root.unmount();
+        modalContainer.remove();
+        resolve("");
+      };
+
+      root.render(
+        <CommentModal
+          isOpen={true}
+          onClose={handleClose}
+          onSave={handleSave}
+          problemTitle={problemTitle}
+        />
+      );
+    });
+  };
+
+  const showSyncButton = () => {
+    const btn = document.querySelector(".leetbase-sync-btn") as HTMLElement;
+    if (btn) {
+      btn.style.display = "flex";
+    }
+  };
+
+  const hideSyncButton = () => {
+    const btn = document.querySelector(".leetbase-sync-btn") as HTMLElement;
+    if (btn) {
+      btn.style.display = "none";
     }
   };
 
   const injectManualSyncButton = () => {
+    const url = window.location.href;
+    const isSubmissionPage = url.includes("/submissions/");
+    
+    if (!isSubmissionPage) return;
+
     const submitBtn = document.querySelector('[data-e2e-locator="console-submit-button"]');
     if (!submitBtn) return;
 
@@ -135,14 +235,31 @@ export default function LeetCodeListener() {
     if (container && !container.querySelector(".leetbase-sync-btn")) {
       const wrapper = document.createElement("div");
       wrapper.className = "leetbase-sync-btn relative flex items-center ml-2";
+      wrapper.style.display = "none";
 
       const btn = document.createElement("button");
-      btn.className =
-        "font-medium items-center whitespace-nowrap focus:outline-none inline-flex rounded px-3 py-1.5 bg-orange-500 hover:bg-orange-600 text-white gap-2 transition-colors";
+      btn.style.backgroundColor = "#0ea5e9";
+      btn.style.borderRadius = "6px";
+      btn.style.color = "#ffffff";
+      btn.style.fontWeight = "500";
+      btn.style.padding = "6px 12px";
+      btn.style.display = "inline-flex";
+      btn.style.alignItems = "center";
+      btn.style.gap = "8px";
+      btn.style.border = "none";
+      btn.style.cursor = "pointer";
+      btn.style.transition = "all 0.2s";
       btn.innerHTML = `
           <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-          <span class="text-sm">Sync</span>
+          <span style="font-size: 14px;">Sync solution to Github</span>
         `;
+      
+      btn.onmouseover = () => {
+        btn.style.backgroundColor = "#0284c7";
+      };
+      btn.onmouseout = () => {
+        btn.style.backgroundColor = "#0ea5e9";
+      };
 
       btn.onclick = async (e) => {
         e.preventDefault();
@@ -153,21 +270,18 @@ export default function LeetCodeListener() {
 
         if (match && match[1]) {
           const originalContent = btn.innerHTML;
-          btn.innerHTML = `<span class="animate-spin">↻</span> Syncing...`;
+          btn.innerHTML = `<span style="display:inline-block;animation:spin 1s linear infinite;">↻</span> <span>Syncing...</span>`;
           btn.disabled = true;
+          btn.style.opacity = "0.7";
 
           await syncSubmission(match[1]);
 
-          btn.innerHTML = `✓ Synced`;
+          btn.innerHTML = `<span>✓ Synced</span>`;
           setTimeout(() => {
             btn.innerHTML = originalContent;
             btn.disabled = false;
+            btn.style.opacity = "1";
           }, 2000);
-        } else {
-          const originalContent = btn.innerHTML;
-          btn.innerHTML = "Latest?";
-          setTimeout(() => (btn.innerHTML = originalContent), 1500);
-          console.warn("LeetBase: No submission ID found in URL to sync.");
         }
       };
 
@@ -176,7 +290,19 @@ export default function LeetCodeListener() {
     }
   };
 
-  const injectVideoTab = () => {
+  const injectVideoTab = async () => {
+    const result = await chrome.storage.local.get(STORAGE_KEYS.SETTINGS);
+    const settings = result?.[STORAGE_KEYS.SETTINGS];
+    const showVideoSolutions = settings?.showVideoSolutions ?? true;
+    
+    if (!showVideoSolutions) {
+      const existingTab = document.querySelector(".leetbase-video-tab");
+      const existingOverlay = document.getElementById("leetbase-video-overlay");
+      if (existingTab) existingTab.remove();
+      if (existingOverlay) existingOverlay.remove();
+      return;
+    }
+
     const tabContainer = document.querySelector(
       "#description_tabbar_outer .flexlayout__tabset_tabbar_inner_tab_container"
     );

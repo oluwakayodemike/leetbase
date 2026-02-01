@@ -28,6 +28,13 @@ export const RecentActivity: React.FC = () => {
     },
   });
 
+  const handleViewAll = async () => {
+    const username = await LeetCodeAPIService.detectUsername();
+    if (username) {
+      chrome.tabs.create({ url: `https://leetcode.com/${username}` });
+    }
+  };
+
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
@@ -37,6 +44,7 @@ export const RecentActivity: React.FC = () => {
         <Button
           variant="ghost"
           className="h-auto p-0 text-xs text-primary hover:bg-gray-100 px-2 py-1 rounded-md transition-colors"
+          onClick={handleViewAll}
         >
           View All
         </Button>

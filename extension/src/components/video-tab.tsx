@@ -16,10 +16,10 @@ interface Video {
 }
 
 export const VideoTab: React.FC<VideoTabProps> = ({ problemTitle }) => {
-  const [videos, setVideos] = useState<Video[]>([]);
-  const [currentVideo, setCurrentVideo] = useState<Video | null>(null);
   const [loading, setLoading] = useState(false);
   const [activeTag, setActiveTag] = useState("All");
+  const [videos, setVideos] = useState<Video[]>([]);
+  const [currentVideo, setCurrentVideo] = useState<Video | null>(null);
 
   const tags = ["All", "C++", "Java", "Python", "Optimal", "NeetCode", "JavaScript", "Explanation"];
 
@@ -111,7 +111,7 @@ export const VideoTab: React.FC<VideoTabProps> = ({ problemTitle }) => {
             </div>
           ) : (
             <div className="w-full h-full flex flex-col items-center justify-center text-gray-400 p-4 text-center bg-gray-50 dark:bg-[#282828]">
-              <p className="mb-2">No videos found.</p>
+              <p className="mb-2">Oh sugar. No videos found.</p>
             </div>
           )}
         </div>

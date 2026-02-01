@@ -218,7 +218,7 @@ async function handleSubmitToGithub(payload: { submission: Submission; problem: 
       let hintsSection = "";
 
       if (problem.hints && problem.hints.length > 0) {
-        hintsSection = `\n\n## Hints\n${problem.hints.map((h) => `- ${h}`).join("\n")}`;
+        hintsSection = `\n\n<h3>Hints</h3>\n${problem.hints.map((h) => `- ${h}`).join("\n")}`;
       }
 
       const readmeTitle =

@@ -9,7 +9,7 @@ export function useStats() {
     queryFn: async () => {
       const data = await LeetCodeAPIService.getUserStats();
       if (!data) return DEFAULT_STATS;
-      
+
       return {
         easy: data.easy,
         medium: data.medium,

@@ -75,12 +75,7 @@ export class GitHubFileService {
     );
 
     if (problem.description) {
-      const readmeExists = await GitHubService.checkFileExists(
-        token,
-        username,
-        repo,
-        readmePath
-      );
+      const readmeExists = await GitHubService.checkFileExists(token, username, repo, readmePath);
 
       if (!readmeExists) {
         let hintsSection = "";
@@ -108,13 +103,7 @@ export class GitHubFileService {
       }
     }
 
-    await GitHubService.updateReadme(
-      token,
-      username,
-      repo,
-      problem,
-      filePath
-    );
+    await GitHubService.updateReadme(token, username, repo, problem, filePath);
   }
 
   static getExtension(language: string): string {

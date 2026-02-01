@@ -1,4 +1,5 @@
 import { CHROME_EVENTS } from "~constants/events";
+import { IndexedDBService } from "./indexdb.service";
 import type { LeetCodeProblem, Submission } from "~types/leetcode";
 
 export const LeetCodeDOMService = {
@@ -77,10 +78,25 @@ export const LeetCodeDOMService = {
         url: `https://leetcode.com/problems/${details.question.titleSlug}/`,
       };
 
+      // Try to get code from IndexedDB first (for free users)
+      let code = details.code;
+      const localCode = await IndexedDBService.getSubmissionCode(
+        details.question.questionFrontendId,
+        submissionId,
+        details.lang.name.toLowerCase()
+      );
+
+      if (localCode) {
+        code = localCode;
+        console.log("LeetBase: Using code from IndexedDB");
+      } else {
+        console.log("LeetBase: Using code from API");
+      }
+
       const submission: Submission = {
-        code: details.code,
+        code: code,
         status: "Accepted",
-        language: details.lang.name,
+        language: IndexedDBService.getLanguageFromKey(details.lang.name),
         timestamp: details.timestamp * 1000,
         problemId: details.question.questionFrontendId,
       };

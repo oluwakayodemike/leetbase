@@ -30,7 +30,7 @@ export const VideoTab: React.FC<VideoTabProps> = ({ problemTitle }) => {
       if (match) {
         const newProblemSlug = match[1];
         const newTitle = document.title.split(" - ")[0].trim();
-        
+
         if (newTitle && newTitle !== "LeetCode" && newTitle !== currentProblem) {
           setCurrentProblem(newTitle);
           setActiveTag("All");

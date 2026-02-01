@@ -171,6 +171,14 @@ async function handleSyncHistory(onProgress?: (progress: any) => void) {
     throw new Error("Please link a repository in settings first.");
   }
 
+  // Send progress updates to popup
+  const progressCallback = (progress: any) => {
+    chrome.runtime.sendMessage({
+      type: "SYNC_PROGRESS",
+      progress,
+    });
+  };
+
   const result = await SyncHistoryService.syncAllSolvedProblems(
     user.token,
     user.username,
@@ -179,7 +187,7 @@ async function handleSyncHistory(onProgress?: (progress: any) => void) {
       groupByDifficulty: settings.groupByDifficulty,
       syncMultiple: settings.syncMultiple,
     },
-    onProgress
+    progressCallback
   );
 
   return result;

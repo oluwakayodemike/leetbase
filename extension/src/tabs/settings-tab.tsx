@@ -84,19 +84,43 @@ export const SettingsTab = ({ onUnlink }: { onUnlink: () => void }) => {
     setIsSyncing(true);
     setSyncProgress({ total: 0, synced: 0, failed: 0, current: "Initializing..." });
 
+    // Show initial toast
+    const syncToast = toast.loading("Sync in progress... 0/0", {
+      duration: Infinity,
+    });
+
+    // Listen for progress updates from background
+    const progressListener = (message: any) => {
+      if (message.type === "SYNC_PROGRESS") {
+        setSyncProgress(message.progress);
+        toast.loading(
+          `Syncing: ${message.progress.current} (${message.progress.synced}/${message.progress.total})`,
+          { id: syncToast }
+        );
+      }
+    };
+
+    chrome.runtime.onMessage.addListener(progressListener);
+
     try {
       const response = await chrome.runtime.sendMessage({
         type: CHROME_EVENTS.SYNC_HISTORY,
       });
 
+      chrome.runtime.onMessage.removeListener(progressListener);
+      toast.dismiss(syncToast);
+
       if (response.error) {
         toast.error(`Sync failed: ${response.error}`);
       } else {
         toast.success(
-          `Sync completed! ${response.success} problems synced, ${response.failed} failed`
+          `Sync completed! ${response.success} problems synced${response.failed > 0 ? `, ${response.failed} failed` : ""}`
         );
+        updateSetting("lastSynced", Date.now());
       }
     } catch (error) {
+      chrome.runtime.onMessage.removeListener(progressListener);
+      toast.dismiss(syncToast);
       toast.error("Failed to sync history");
     } finally {
       setIsSyncing(false);
@@ -129,9 +153,7 @@ export const SettingsTab = ({ onUnlink }: { onUnlink: () => void }) => {
           </div>
 
           <div className="flex items-center justify-between">
-            <span className="font-medium text-sm max-w-[80%]">
-              Sync multiple submissions
-            </span>
+            <span className="font-medium text-sm max-w-[80%]">Sync multiple submissions</span>
             <Switch
               checked={settings.syncMultiple}
               onCheckedChange={(val) => updateSetting("syncMultiple", val)}
@@ -170,9 +192,7 @@ export const SettingsTab = ({ onUnlink }: { onUnlink: () => void }) => {
           </div>
 
           <div className="mt-3 bg-secondary/50 p-3 rounded-lg border border-dashed border-border">
-            <div className="text-xs text-muted-foreground mb-2">
-              File Path Preview:
-            </div>
+            <div className="text-xs text-muted-foreground mb-2">File Path Preview:</div>
 
             <div className="font-mono text-xs text-foreground flex flex-col gap-1">
               {settings.groupByDifficulty ? (
@@ -252,11 +272,7 @@ export const SettingsTab = ({ onUnlink }: { onUnlink: () => void }) => {
                     disabled={isUnlinking}
                     className="w-20 h-7 text-xs rounded-lg border-destructive/20 text-destructive hover:bg-destructive/5 shrink-0"
                   >
-                    {isUnlinking ? (
-                      <Spinner className="h-3 w-3 text-destructive" />
-                    ) : (
-                      "Unlink"
-                    )}
+                    {isUnlinking ? <Spinner className="h-3 w-3 text-destructive" /> : "Unlink"}
                   </Button>
                 </div>
               )}
@@ -275,9 +291,7 @@ export const SettingsTab = ({ onUnlink }: { onUnlink: () => void }) => {
                         Syncing: {syncProgress.synced}/{syncProgress.total}
                         {syncProgress.failed > 0 && ` (${syncProgress.failed} failed)`}
                       </div>
-                      <div className="text-[10px] truncate">
-                        Current: {syncProgress.current}
-                      </div>
+                      <div className="text-[10px] truncate">Current: {syncProgress.current}</div>
                     </div>
                   )}
                   <span className="text-[10px] text-muted-foreground mt-1.5 font-mono">
@@ -290,9 +304,9 @@ export const SettingsTab = ({ onUnlink }: { onUnlink: () => void }) => {
                   onClick={handleSync}
                   disabled={isSyncing || !settings.connectedRepo}
                   className="w-20 h-7 text-xs rounded-lg border-primary/20 text-primary hover:bg-primary/5 flex gap-2 shrink-0"
-                  style={{ 
-                    backgroundColor: isSyncing ? "transparent" : "", 
-                    color: isSyncing ? "#0ea5e9" : "" 
+                  style={{
+                    backgroundColor: isSyncing ? "transparent" : "",
+                    color: isSyncing ? "#0ea5e9" : "",
                   }}
                 >
                   {isSyncing ? (
@@ -311,9 +325,7 @@ export const SettingsTab = ({ onUnlink }: { onUnlink: () => void }) => {
               <div className="flex items-center justify-between">
                 <div className="flex flex-col flex-1 mr-4">
                   <span className="font-medium text-sm">User</span>
-                  <span className="text-xs text-muted-foreground mt-0.5">
-                    {user}
-                  </span>
+                  <span className="text-xs text-muted-foreground mt-0.5">{user}</span>
                 </div>
                 <Button
                   variant="outline"
@@ -321,11 +333,7 @@ export const SettingsTab = ({ onUnlink }: { onUnlink: () => void }) => {
                   disabled={isLoggingOut}
                   className="w-20 h-7 text-xs rounded-md border-destructive/20 text-destructive hover:bg-destructive/5 shrink-0"
                 >
-                  {isLoggingOut ? (
-                    <Spinner className="h-3 w-3 text-destructive" />
-                  ) : (
-                    "Logout"
-                  )}
+                  {isLoggingOut ? <Spinner className="h-3 w-3 text-destructive" /> : "Logout"}
                 </Button>
               </div>
             </div>

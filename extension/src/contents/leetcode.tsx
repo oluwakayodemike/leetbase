@@ -7,6 +7,7 @@ import { CommentModal } from "~components/comment-modal";
 import { CHROME_EVENTS } from "~constants/events";
 import { STORAGE_KEYS } from "~constants/storage";
 import { LeetCodeDOMService } from "~services/leetcode-dom";
+import { IndexedDBService } from "~services/indexdb.service";
 
 export const config: PlasmoCSConfig = {
   matches: ["https://leetcode.com/*"],
@@ -15,6 +16,38 @@ export const config: PlasmoCSConfig = {
 
 export default function LeetCodeListener() {
   useEffect(() => {
+    // Listen for IndexedDB read requests from background
+    chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+      if (message.type === "READ_INDEXEDDB") {
+        (async () => {
+          try {
+            const submissions = await IndexedDBService.getAllLocalSubmissions();
+            sendResponse({ success: true, submissions });
+          } catch (error) {
+            sendResponse({ success: false, error: error.message });
+          }
+        })();
+        return true; // Keep channel open for async response
+      }
+
+      if (message.type === "GET_SUBMISSION_CODE") {
+        (async () => {
+          try {
+            const { problemId, submissionId, language } = message;
+            const code = await IndexedDBService.getSubmissionCode(
+              problemId,
+              submissionId,
+              language
+            );
+            sendResponse({ success: true, code });
+          } catch (error) {
+            sendResponse({ success: false, error: error.message });
+          }
+        })();
+        return true;
+      }
+    });
+
     const handleGlobalInteraction = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
 
@@ -109,9 +142,9 @@ export default function LeetCodeListener() {
 
   const handleSubmit = async () => {
     hideSyncButton();
-    
+
     const submissionResultSelector = 'span[data-e2e-locator="submission-result"]';
-    
+
     const waitForElement = (selector: string, timeout = 30000) => {
       return new Promise<HTMLElement | null>((resolve) => {
         if (document.querySelector(selector)) {
@@ -138,20 +171,20 @@ export default function LeetCodeListener() {
     };
 
     const resultElement = await waitForElement(submissionResultSelector);
-    
+
     if (resultElement && resultElement.textContent === "Accepted") {
       const result = await chrome.storage.local.get(STORAGE_KEYS.SETTINGS);
       const settings = result?.[STORAGE_KEYS.SETTINGS];
       const addComments = settings?.addComments ?? false;
-      
+
       let userComment = "";
       if (addComments) {
         const problemTitle = document.title.split(" - ")[0] || "Problem";
         userComment = await showCommentModal(problemTitle);
       }
-      
+
       showSyncButton();
-      
+
       const submissionId = await LeetCodeDOMService.waitForSubmissionResult();
       if (submissionId) {
         await syncSubmission(submissionId, userComment);
@@ -164,12 +197,15 @@ export default function LeetCodeListener() {
 
     if (data) {
       let { problem, submission } = data;
-      
+
       if (userComment && userComment.trim()) {
-        const commentLines = userComment.split("\n").map(line => `// ${line}`).join("\n");
+        const commentLines = userComment
+          .split("\n")
+          .map((line) => `// ${line}`)
+          .join("\n");
         submission.code = `${commentLines}\n\n${submission.code}`;
       }
-      
+
       try {
         await chrome.runtime.sendMessage({
           type: CHROME_EVENTS.SUBMIT_TO_GITHUB,
@@ -188,7 +224,7 @@ export default function LeetCodeListener() {
       document.body.appendChild(modalContainer);
 
       const root = ReactDOM.createRoot(modalContainer);
-      
+
       const handleSave = (comment: string) => {
         root.unmount();
         modalContainer.remove();
@@ -229,7 +265,7 @@ export default function LeetCodeListener() {
   const injectManualSyncButton = () => {
     const url = window.location.href;
     const isSubmissionPage = url.includes("/submissions/");
-    
+
     if (!isSubmissionPage) return;
 
     const submitBtn = document.querySelector('[data-e2e-locator="console-submit-button"]');
@@ -263,7 +299,7 @@ export default function LeetCodeListener() {
           <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
           <span style="font-size: 14px;">Sync solution to Github</span>
         `;
-      
+
       btn.onmouseover = () => {
         btn.style.backgroundColor = "#0284c7";
       };
@@ -304,7 +340,7 @@ export default function LeetCodeListener() {
     const result = await chrome.storage.local.get(STORAGE_KEYS.SETTINGS);
     const settings = result?.[STORAGE_KEYS.SETTINGS];
     const showVideoSolutions = settings?.showVideoSolutions ?? true;
-    
+
     if (!showVideoSolutions) {
       const existingTab = document.querySelector(".leetbase-video-tab");
       const existingOverlay = document.getElementById("leetbase-video-overlay");

@@ -127,7 +127,7 @@ export class LeetCodeAPIService {
       username = await this.detectUsername();
       if (!username) return null;
     }
-    
+
     try {
       const query = `
         query getUserProfile($username: String!) {
@@ -165,12 +165,15 @@ export class LeetCodeAPIService {
     }
   }
 
-  static async getRecentSubmissions(username?: string, limit: number = 10): Promise<RecentSubmission[]> {
+  static async getRecentSubmissions(
+    username?: string,
+    limit: number = 10
+  ): Promise<RecentSubmission[]> {
     if (!username) {
       username = await this.detectUsername();
       if (!username) return [];
     }
-    
+
     try {
       const query = `
         query getRecentSubmissions($username: String!, $limit: Int) {
@@ -204,7 +207,7 @@ export class LeetCodeAPIService {
       const results: RecentSubmission[] = [];
       for (const sub of submissions) {
         const difficulty = await this.getProblemDifficulty(sub.titleSlug);
-        
+
         results.push({
           title: sub.title,
           titleSlug: sub.titleSlug,
@@ -249,6 +252,124 @@ export class LeetCodeAPIService {
       return data.data?.question?.difficulty || null;
     } catch (error) {
       console.error("Failed to fetch problem difficulty:", error);
+      return null;
+    }
+  }
+
+  static async getAllSubmissions(username?: string): Promise<string[]> {
+    if (!username) {
+      username = await this.detectUsername();
+      if (!username) return [];
+    }
+
+    try {
+      // Get list of all accepted problems first
+      const acSubmissions = await this.getRecentSubmissions(username, 9999);
+
+      // Extract unique submission IDs
+      const submissionIds = new Set<string>();
+
+      for (const sub of acSubmissions) {
+        // We'll need to fetch submissions for each problem
+        // For now, just use the recent submissions approach
+        // The actual submission ID is not directly available, we need to fetch them per problem
+      }
+
+      // Alternative: Use the user's solved problems and fetch submissions for each
+      const statsQuery = `
+        query getUserProfile($username: String!) {
+          matchedUser(username: $username) {
+            submitStats {
+              acSubmissionNum {
+                difficulty
+                count
+              }
+            }
+          }
+        }
+      `;
+
+      const statsResponse = await fetch(this.GRAPHQL_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+        body: JSON.stringify({
+          query: statsQuery,
+          variables: { username },
+        }),
+      });
+
+      if (!statsResponse.ok) return [];
+
+      const statsData = await statsResponse.json();
+      const acSubmissionNum = statsData.data?.matchedUser?.submitStats?.acSubmissionNum || [];
+
+      // Get total count of solved problems
+      const totalSolved = acSubmissionNum.reduce((sum: number, item: any) => sum + item.count, 0);
+
+      console.log(`Total solved problems: ${totalSolved}`);
+
+      // Now fetch all recent submissions with a high limit
+      const recentSubs = await this.getRecentSubmissions(username, Math.min(totalSolved * 2, 9999));
+
+      // Return the submission IDs (we'll use the titleSlug as identifier)
+      return recentSubs.map((sub) => sub.titleSlug);
+    } catch (error) {
+      console.error("Failed to fetch all submissions:", error);
+      return [];
+    }
+  }
+
+  static async getSubmissionDetails(submissionId: string): Promise<any | null> {
+    try {
+      const query = `
+        query submissionDetails($submissionId: Int!) {
+          submissionDetails(submissionId: $submissionId) {
+            code
+            timestamp
+            statusCode
+            runtime
+            memory
+            lang {
+              name
+              verboseName
+            }
+            question {
+              questionId
+              questionFrontendId
+              title
+              titleSlug
+              content
+              difficulty
+              topicTags {
+                name
+              }
+              hints
+            }
+          }
+        }
+      `;
+
+      const response = await fetch(this.GRAPHQL_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+        body: JSON.stringify({
+          query,
+          variables: { submissionId: parseInt(submissionId) },
+        }),
+      });
+
+      if (!response.ok) return null;
+
+      const data = await response.json();
+      return data.data?.submissionDetails || null;
+    } catch (error) {
+      console.error("Failed to fetch submission details:", error);
       return null;
     }
   }

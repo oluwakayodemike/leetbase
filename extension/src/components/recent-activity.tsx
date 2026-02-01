@@ -9,11 +9,11 @@ const getTimeAgo = (timestamp: string) => {
   const now = Date.now();
   const submittedAt = parseInt(timestamp) * 1000;
   const diff = now - submittedAt;
-  
+
   const minutes = Math.floor(diff / 60000);
   const hours = Math.floor(diff / 3600000);
   const days = Math.floor(diff / 86400000);
-  
+
   if (days > 0) return `${days}d ago`;
   if (hours > 0) return `${hours}h ago`;
   if (minutes > 0) return `${minutes}m ago`;
@@ -75,16 +75,20 @@ export const RecentActivity: React.FC = () => {
             >
               <div
                 className={`w-1.5 h-1.5 rounded-full mt-1.5 flex-shrink-0 ${
-                  item.difficulty === "Easy" ? "bg-green-500" : item.difficulty === "Medium" ? "bg-yellow-500" : "bg-red-500"
+                  item.difficulty === "Easy"
+                    ? "bg-green-500"
+                    : item.difficulty === "Medium"
+                      ? "bg-yellow-500"
+                      : "bg-red-500"
                 }`}
               />
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-gray-900 truncate">
-                  {item.title}
-                </p>
+                <p className="text-sm font-medium text-gray-900 truncate">{item.title}</p>
                 <span className="text-[10px] text-gray-500">{item.lang}</span>
               </div>
-              <span className="text-[10px] text-gray-400 whitespace-nowrap flex-shrink-0">{getTimeAgo(item.timestamp)}</span>
+              <span className="text-[10px] text-gray-400 whitespace-nowrap flex-shrink-0">
+                {getTimeAgo(item.timestamp)}
+              </span>
             </div>
           ))
         )}

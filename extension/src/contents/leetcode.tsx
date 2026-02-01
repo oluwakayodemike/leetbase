@@ -1,6 +1,6 @@
-import type { PlasmoCSConfig } from "plasmo";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import ReactDOM from "react-dom/client";
+import type { PlasmoCSConfig } from "plasmo";
 
 import { VideoTab } from "~components/video-tab";
 import { CHROME_EVENTS } from "~constants/events";
@@ -12,8 +12,6 @@ export const config: PlasmoCSConfig = {
 };
 
 export default function LeetCodeListener() {
-  const [isListening, setIsListening] = useState(false);
-
   useEffect(() => {
     const handleGlobalInteraction = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
@@ -212,10 +210,20 @@ export default function LeetCodeListener() {
       tabBtn.setAttribute("data-label", "Video Solutions");
     }
 
-    // Find the tabset container (the description tabset)
-    let tabSet = document.querySelector(
-      "#description_tabbar_outer"
-    )?.closest(".flexlayout__tabset") as HTMLElement;
+    /**
+     * OVERLAY LOGIC
+     *
+     * For some weird reasons, maybe not weird but Leetcode's flexlayout prevents vertical scroll.
+     *
+     * So we need to force an overlay at body level to bypass this limitation.
+     *
+     * We need to find the tabset container to position our overlay correctly.
+     *
+     *
+     */
+    let tabSet = document
+      .querySelector("#description_tabbar_outer")
+      ?.closest(".flexlayout__tabset") as HTMLElement;
 
     if (!tabSet && tabContainer) {
       tabSet = tabContainer.closest(".flexlayout__tabset") as HTMLElement;
@@ -229,23 +237,33 @@ export default function LeetCodeListener() {
     if (!overlay) {
       overlay = document.createElement("div");
       overlay.id = "leetbase-video-overlay";
-      
+
       document.body.appendChild(overlay);
-      
-      // Update position and styles from tabSet
+
+      /**
+       * Utility function to update position and styles from Tabset
+       *
+       */
       const updatePosition = () => {
         if (!overlay || !tabSet) return;
-        
+
         const rect = tabSet.getBoundingClientRect();
         const computedStyle = window.getComputedStyle(tabSet);
-        
-        // Copy background and color styles from tabSet
+
+        /**
+         * We then copy some styles from tabSet to overlay
+         *
+         * This will help make the UI look like it's part of the tabset from Leetcode
+         *
+         * And also help with handling dark mode and light respectively. I don't to do much
+         *
+         * styles on my end here. Good stuff
+         */
         overlay.style.backgroundColor = computedStyle.backgroundColor || "#ffffff";
         overlay.style.color = computedStyle.color || "#000000";
-        
-        // Position overlay
+
         overlay.style.position = "fixed";
-        overlay.style.top = `${rect.top + 36}px`; // 36px for tab bar
+        overlay.style.top = `${rect.top + 36}px`;
         overlay.style.left = `${rect.left}px`;
         overlay.style.width = `${rect.width}px`;
         overlay.style.height = `${rect.height - 36}px`;
@@ -255,14 +273,20 @@ export default function LeetCodeListener() {
         overlay.style.overflowX = "hidden";
         overlay.style.borderRadius = "0 0 8px 8px";
       };
-      
-      // Update on window resize and scroll
-      window.addEventListener('resize', updatePosition);
-      window.addEventListener('scroll', updatePosition, true);
-      
+
+      /**
+       * Finally, we update this on window resize and scroll
+       *
+       * Leetcode's Tabset content resizes.
+       *
+       * This will make the overlay resize if the user adjusts the Tab content.
+       */
+      window.addEventListener("resize", updatePosition);
+      window.addEventListener("scroll", updatePosition, true);
+
       // Store update function
       (overlay as any)._updatePosition = updatePosition;
-      
+
       // Initial style setup
       updatePosition();
     } else {

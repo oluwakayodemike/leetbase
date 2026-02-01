@@ -222,11 +222,11 @@ export class LeetCodeAPIService {
 
       // Get list of solved problem IDs from submissions
       const solvedProblemIds = new Set<string>();
-      
+
       for (const difficultyGroup of acSubmissions) {
         const submissions = difficultyGroup.submissions || [];
         console.log(`📝 Found ${submissions.length} ${difficultyGroup.difficulty} problems`);
-        
+
         for (const submissionId of submissions) {
           solvedProblemIds.add(submissionId.toString());
         }

@@ -27,6 +27,7 @@ export interface SyncStateStorage {
   synced: number;
   total: number;
   failed: number;
+  startedAt: number; // Timestamp when sync started
 }
 
 export const DEFAULT_SETTINGS: SettingsStorage = {

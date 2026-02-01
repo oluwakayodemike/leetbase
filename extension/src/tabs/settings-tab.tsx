@@ -33,6 +33,36 @@ export const SettingsTab = ({
   const [isUnlinking, setIsUnlinking] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [isStopping, setIsStopping] = useState(false);
+
+  // Check for ongoing sync on mount
+  React.useEffect(() => {
+    const checkSync = async () => {
+      const state = await storage.get<SyncStateStorage>(STORAGE_KEYS.SYNC_STATE);
+      if (state?.isSyncing) {
+        // Check if sync state is stale (older than 5 minutes)
+        const now = Date.now();
+        const STALE_THRESHOLD = 5 * 60 * 1000; // 5 minutes
+
+        if (state.startedAt && now - state.startedAt > STALE_THRESHOLD) {
+          // Sync is stale, clear it and notify user
+          console.warn("Detected stale sync state, clearing...");
+          await storage.remove(STORAGE_KEYS.SYNC_STATE);
+          toast.error("Previous sync was interrupted. Please try again.");
+        } else {
+          // Valid ongoing sync
+          setIsSyncing(true);
+          setSyncProgress({
+            current: state.current,
+            synced: state.synced,
+            total: state.total,
+            failed: state.failed,
+          });
+        }
+      }
+    };
+    checkSync();
+  }, []);
 
   // Wait for settings to load before rendering
   React.useEffect(() => {
@@ -91,6 +121,22 @@ export const SettingsTab = ({
     }, 500);
   };
 
+  const handleStopSync = async () => {
+    setIsStopping(true);
+    try {
+      await chrome.runtime.sendMessage({ type: CHROME_EVENTS.STOP_SYNC });
+      await storage.remove(STORAGE_KEYS.SYNC_STATE);
+      setIsSyncing(false);
+      setSyncProgress(null);
+      toast.success("Sync stopped");
+      onViewChange("home");
+    } catch (error) {
+      toast.error("Failed to stop sync");
+    } finally {
+      setIsStopping(false);
+    }
+  };
+
   const handleSync = async () => {
     setIsSyncing(true);
     setSyncProgress({ total: 0, synced: 0, failed: 0, current: "Initializing..." });
@@ -102,6 +148,7 @@ export const SettingsTab = ({
       synced: 0,
       total: 0,
       failed: 0,
+      startedAt: Date.now(),
     };
     await storage.set(STORAGE_KEYS.SYNC_STATE, initialState);
 
@@ -319,16 +366,18 @@ export const SettingsTab = ({
                 </div>
                 <Button
                   variant="outline"
-                  onClick={handleSync}
-                  disabled={isSyncing || !settings.connectedRepo}
-                  className="w-20 h-7 text-xs rounded-lg border-primary/20 text-primary hover:bg-primary/5 flex gap-2 shrink-0"
-                  style={{
-                    backgroundColor: isSyncing ? "transparent" : "",
-                    color: isSyncing ? "#0ea5e9" : "",
-                  }}
+                  onClick={isSyncing ? handleStopSync : handleSync}
+                  disabled={(isSyncing && isStopping) || (!isSyncing && !settings.connectedRepo)}
+                  className={`h-7 text-xs rounded-lg flex gap-2 shrink-0 ${
+                    isSyncing
+                      ? "w-24 border-red-500/20 text-red-600 hover:bg-red-500/5"
+                      : "w-20 border-primary/20 text-primary hover:bg-primary/5"
+                  }`}
                 >
-                  {isSyncing ? (
-                    <Spinner className="h-3 w-3 text-primary" />
+                  {isStopping ? (
+                    <Spinner className="h-3 w-3" />
+                  ) : isSyncing ? (
+                    "Stop Sync"
                   ) : (
                     <>
                       <RefreshCw className="h-3 w-3" />

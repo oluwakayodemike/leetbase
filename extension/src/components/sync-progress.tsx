@@ -22,11 +22,10 @@ export const SyncProgressComponent: React.FC<SyncProgressProps> = ({
     <div className="p-5 space-y-6">
       <div className="text-center space-y-2">
         <div className="flex items-center justify-center gap-2">
-          <RefreshCw className="w-5 h-5 text-blue-500 animate-spin" />
           <h2 className="text-lg font-bold text-foreground">Syncing to GitHub</h2>
         </div>
         <p className="text-xs text-muted-foreground">
-          Please keep this window open while syncing...
+          You can close this popup. Sync will continue in the background.
         </p>
       </div>
 
@@ -71,10 +70,10 @@ export const SyncProgressComponent: React.FC<SyncProgressProps> = ({
         </div>
       </div>
 
-      <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
+      <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
         <div className="flex items-start gap-2">
           <svg
-            className="w-4 h-4 text-yellow-600 mt-0.5 shrink-0"
+            className="w-4 h-4 text-blue-600 mt-0.5 shrink-0"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -83,12 +82,16 @@ export const SyncProgressComponent: React.FC<SyncProgressProps> = ({
               strokeLinecap="round"
               strokeLinejoin="round"
               strokeWidth={2}
-              d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+              d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
             />
           </svg>
-          <p className="text-xs text-yellow-800">
-            Don't close this popup until syncing is complete. You can minimize the browser window.
-          </p>
+          <div className="space-y-1">
+            <p className="text-xs text-blue-900 font-medium">ℹ️ Syncing in Progress</p>
+            <p className="text-xs text-blue-800">
+              Fetching your submissions from LeetCode and syncing them to GitHub. This may take a
+              few minutes depending on how many problems you've solved.
+            </p>
+          </div>
         </div>
       </div>
     </div>

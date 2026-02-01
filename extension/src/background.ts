@@ -25,6 +25,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       .then((res) => sendResponse(res))
       .catch((err) => sendResponse({ error: err.message }));
     return true;
+  } else if (message.type === CHROME_EVENTS.STOP_SYNC) {
+    handleStopSync();
+    sendResponse({ success: true });
+    return true;
   } else if (message.type === CHROME_EVENTS.LEETCODE_SUBMISSION) {
     const listener = (details: chrome.webNavigation.WebNavigationTransitionCallbackDetails) => {
       /* This matches /submissions/12345/ or /submissions/detail/12345 */
@@ -159,7 +163,17 @@ async function handleSubmitToGithub(payload: { submission: any; problem: any }) 
   return { success: true };
 }
 
+// Track sync cancellation
+let syncCancelled = false;
+
+async function handleStopSync() {
+  syncCancelled = true;
+  await storage.remove(STORAGE_KEYS.SYNC_STATE);
+  chrome.runtime.sendMessage({ type: "SYNC_COMPLETE" });
+}
+
 async function handleSyncHistory(onProgress?: (progress: any) => void) {
+  syncCancelled = false; // Reset flag
   const user = await storage.get<UserStorage>(STORAGE_KEYS.USER);
   const settings = await storage.get<SettingsStorage>(STORAGE_KEYS.SETTINGS);
 
@@ -173,6 +187,13 @@ async function handleSyncHistory(onProgress?: (progress: any) => void) {
 
   // Send progress updates to popup and save to storage
   const progressCallback = async (progress: any) => {
+    if (syncCancelled) {
+      throw new Error("Sync cancelled by user");
+    }
+
+    // Get existing state to preserve startedAt timestamp
+    const existingState = await storage.get<any>(STORAGE_KEYS.SYNC_STATE);
+
     // Save to storage
     await storage.set(STORAGE_KEYS.SYNC_STATE, {
       isSyncing: true,
@@ -180,6 +201,7 @@ async function handleSyncHistory(onProgress?: (progress: any) => void) {
       synced: progress.synced,
       total: progress.total,
       failed: progress.failed,
+      startedAt: existingState?.startedAt || Date.now(),
     });
 
     // Send message to popup
@@ -213,6 +235,12 @@ async function handleSyncHistory(onProgress?: (progress: any) => void) {
   } catch (error) {
     // Clear sync state on error
     await storage.remove(STORAGE_KEYS.SYNC_STATE);
+
+    // Send error message
+    chrome.runtime.sendMessage({
+      type: "SYNC_ERROR",
+    });
+
     throw error;
   }
 }

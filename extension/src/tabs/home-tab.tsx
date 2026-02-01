@@ -25,7 +25,18 @@ export const HomeTab: React.FC = () => {
     const checkSyncState = async () => {
       const state = await storage.get<SyncStateStorage>(STORAGE_KEYS.SYNC_STATE);
       if (state?.isSyncing) {
-        setSyncState(state);
+        // Check if sync state is stale (older than 5 minutes)
+        const now = Date.now();
+        const STALE_THRESHOLD = 5 * 60 * 1000; // 5 minutes
+
+        if (state.startedAt && now - state.startedAt > STALE_THRESHOLD) {
+          // Sync is stale, clear it
+          console.warn("Detected stale sync state, clearing...");
+          await storage.remove(STORAGE_KEYS.SYNC_STATE);
+          // Don't set sync state, let it show regular stats
+        } else {
+          setSyncState(state);
+        }
       }
     };
     checkSyncState();
@@ -39,9 +50,13 @@ export const HomeTab: React.FC = () => {
           synced: message.progress.synced,
           total: message.progress.total,
           failed: message.progress.failed,
+          startedAt: Date.now(), // Add timestamp for stale detection
         });
-      } else if (message.type === "SYNC_COMPLETE") {
+      } else if (message.type === "SYNC_COMPLETE" || message.type === "SYNC_ERROR") {
+        // Clear sync state and show stats immediately
+        console.log("Sync completed or error, clearing state and showing stats");
         setSyncState(null);
+        storage.remove(STORAGE_KEYS.SYNC_STATE);
       }
     };
 

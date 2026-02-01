@@ -21,6 +21,14 @@ export interface StatsStorage {
   solved: number;
 }
 
+export interface SyncStateStorage {
+  isSyncing: boolean;
+  current: string;
+  synced: number;
+  total: number;
+  failed: number;
+}
+
 export const DEFAULT_SETTINGS: SettingsStorage = {
   lastSynced: null,
   addComments: true,

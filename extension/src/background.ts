@@ -171,26 +171,50 @@ async function handleSyncHistory(onProgress?: (progress: any) => void) {
     throw new Error("Please link a repository in settings first.");
   }
 
-  // Send progress updates to popup
-  const progressCallback = (progress: any) => {
+  // Send progress updates to popup and save to storage
+  const progressCallback = async (progress: any) => {
+    // Save to storage
+    await storage.set(STORAGE_KEYS.SYNC_STATE, {
+      isSyncing: true,
+      current: progress.current,
+      synced: progress.synced,
+      total: progress.total,
+      failed: progress.failed,
+    });
+
+    // Send message to popup
     chrome.runtime.sendMessage({
       type: "SYNC_PROGRESS",
       progress,
     });
   };
 
-  const result = await SyncHistoryService.syncAllSolvedProblems(
-    user.token,
-    user.username,
-    settings.connectedRepo,
-    {
-      groupByDifficulty: settings.groupByDifficulty,
-      syncMultiple: settings.syncMultiple,
-    },
-    progressCallback
-  );
+  try {
+    const result = await SyncHistoryService.syncAllSolvedProblems(
+      user.token,
+      user.username,
+      settings.connectedRepo,
+      {
+        groupByDifficulty: settings.groupByDifficulty,
+        syncMultiple: settings.syncMultiple,
+      },
+      progressCallback
+    );
 
-  return result;
+    // Clear sync state from storage when done
+    await storage.remove(STORAGE_KEYS.SYNC_STATE);
+
+    // Send completion message
+    chrome.runtime.sendMessage({
+      type: "SYNC_COMPLETE",
+    });
+
+    return result;
+  } catch (error) {
+    // Clear sync state on error
+    await storage.remove(STORAGE_KEYS.SYNC_STATE);
+    throw error;
+  }
 }
 
 export {};

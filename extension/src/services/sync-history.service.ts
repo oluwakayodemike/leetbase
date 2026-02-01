@@ -1,6 +1,5 @@
 import { LeetCodeAPIService } from "./leetcode-api.service";
 import { GitHubFileService } from "./github-file.service";
-import { IndexedDBService } from "./indexdb.service";
 import type { LeetCodeProblem, Submission } from "~types/leetcode";
 
 interface SyncProgress {
@@ -12,7 +11,7 @@ interface SyncProgress {
 
 export class SyncHistoryService {
   private static readonly RATE_LIMIT_DELAY = 1000;
-  private static readonly BATCH_SIZE = 3;
+  private static readonly SUBMISSION_DELAY = 800;
 
   static async syncAllSolvedProblems(
     token: string,
@@ -27,28 +26,22 @@ export class SyncHistoryService {
         throw new Error("Could not detect LeetCode username");
       }
 
-      // First, get all local submissions from IndexedDB (if available)
-      const localSubmissions = await IndexedDBService.getAllLocalSubmissions();
-      console.log(`Found ${localSubmissions.length} local submissions in IndexedDB`);
-
-      // Create a map of local code by problemId_language
-      const localCodeMap = new Map<string, string>();
-      localSubmissions.forEach((sub) => {
-        const key = `${sub.problemId}_${sub.language.toLowerCase()}`;
-        localCodeMap.set(key, sub.code);
-      });
-
-      // Get ALL problem slugs from LeetCode API
-      const allProblemSlugs = await LeetCodeAPIService.getAllSubmissions(leetcodeUsername);
-
-      if (allProblemSlugs.length === 0) {
-        throw new Error("No submissions found");
+      console.log("🌐 Fetching your solved problems from LeetCode API...");
+      console.log("⚠️ Note: This feature requires LeetCode Premium to access submission code.");
+      
+      // Get all solved problem slugs from the API
+      const problemSlugs = await LeetCodeAPIService.getAllSubmissions(leetcodeUsername);
+      
+      if (problemSlugs.length === 0) {
+        throw new Error(
+          "No solved problems found. Please solve and submit problems on LeetCode first, or ensure you're logged in."
+        );
       }
 
-      console.log(`Found ${allProblemSlugs.length} total problems from LeetCode`);
+      console.log(`✅ Found ${problemSlugs.length} solved problems on LeetCode`);
 
       const progress: SyncProgress = {
-        total: allProblemSlugs.length,
+        total: problemSlugs.length,
         synced: 0,
         failed: 0,
         current: "Fetching submissions...",
@@ -57,45 +50,62 @@ export class SyncHistoryService {
       if (onProgress) onProgress({ ...progress });
 
       // Process each problem
-      for (let i = 0; i < allProblemSlugs.length; i++) {
-        const titleSlug = allProblemSlugs[i];
+      for (let i = 0; i < problemSlugs.length; i++) {
+        const slug = problemSlugs[i];
+        console.log(`\n📝 Processing problem ${i + 1}/${problemSlugs.length}: ${slug}`);
 
         try {
-          // Get all submissions for this problem
-          const submissions = await this.getSubmissionsForProblem(titleSlug, localCodeMap);
-
-          if (submissions.length === 0) {
+          // Fetch problem details
+          const problemDetails = await LeetCodeAPIService.getProblemBySlug(slug);
+          
+          if (!problemDetails) {
+            console.warn(`  ⚠️ Could not fetch details for ${slug}`);
             progress.failed++;
             continue;
           }
 
-          const latest = submissions[0];
-          progress.current = latest.question.title;
+          progress.current = problemDetails.title;
+          console.log(`  ✓ Problem: ${problemDetails.title}`);
           if (onProgress) onProgress({ ...progress });
 
           const problem: LeetCodeProblem = {
-            id: latest.question.questionFrontendId,
-            title: latest.question.title,
-            slug: latest.question.titleSlug,
-            difficulty: latest.question.difficulty,
-            tags: latest.question.topicTags?.map((t: any) => t.name) || [],
-            description: latest.question.content,
-            hints: latest.question.hints || [],
+            id: problemDetails.questionFrontendId,
+            title: problemDetails.title,
+            slug: problemDetails.titleSlug,
+            difficulty: problemDetails.difficulty,
+            tags: problemDetails.topicTags?.map((t: any) => t.name) || [],
+            description: problemDetails.content,
+            hints: problemDetails.hints || [],
             images: [],
-            url: `https://leetcode.com/problems/${latest.question.titleSlug}/`,
+            url: `https://leetcode.com/problems/${problemDetails.titleSlug}/`,
           };
+
+          // Fetch submissions for this problem from LeetCode API
+          console.log(`  📥 Fetching submissions from LeetCode API...`);
+          const submissions = await this.getSubmissionsForProblem(slug);
+
+          if (submissions.length === 0) {
+            console.warn(`  ⚠️ No submissions with code found for ${slug}`);
+            console.warn(`  💡 Make sure you have LeetCode Premium to access submission code.`);
+            progress.failed++;
+            continue;
+          }
+
+          console.log(`  Found ${submissions.length} submission(s) with code`);
 
           // Sync each language version if syncMultiple is enabled
           if (settings.syncMultiple) {
+            console.log(`  Syncing ${submissions.length} language version(s)...`);
             for (const sub of submissions) {
               const submission: Submission = {
                 code: sub.code,
-                language: IndexedDBService.getLanguageFromKey(sub.lang.name),
+                language: sub.lang.name,
                 status: "Accepted",
                 timestamp: parseInt(sub.timestamp) * 1000,
-                problemId: latest.question.questionFrontendId,
+                problemId: problemDetails.questionFrontendId,
               };
 
+              console.log(`    → Syncing ${sub.lang.name} (${sub.code.length} chars)`);
               await GitHubFileService.syncSubmissionToGitHub(
                 token,
                 username,
@@ -106,15 +116,17 @@ export class SyncHistoryService {
               );
             }
           } else {
-            // Only sync the latest submission
+            // Only sync the most recent submission
+            const sub = submissions[0];
             const submission: Submission = {
-              code: latest.code,
-              language: IndexedDBService.getLanguageFromKey(latest.lang.name),
+              code: sub.code,
+              language: sub.lang.name,
               status: "Accepted",
-              timestamp: parseInt(latest.timestamp) * 1000,
-              problemId: latest.question.questionFrontendId,
+              timestamp: parseInt(sub.timestamp) * 1000,
+              problemId: problemDetails.questionFrontendId,
             };
 
+            console.log(`    → Syncing ${sub.lang.name} (${sub.code.length} chars)`);
             await GitHubFileService.syncSubmissionToGitHub(
               token,
               username,
@@ -126,14 +138,15 @@ export class SyncHistoryService {
           }
 
           progress.synced++;
+          console.log(`  ✅ Successfully synced ${slug}`);
           if (onProgress) onProgress({ ...progress });
         } catch (error) {
-          console.error(`Failed to sync ${titleSlug}:`, error);
+          console.error(`  ❌ Failed to sync ${slug}:`, error);
           progress.failed++;
           if (onProgress) onProgress({ ...progress });
         }
 
-        if (i + 1 < allProblemSlugs.length) {
+        if (i + 1 < problemSlugs.length) {
           await this.delay(this.RATE_LIMIT_DELAY);
         }
       }
@@ -148,55 +161,74 @@ export class SyncHistoryService {
     }
   }
 
-  // Helper method to get submissions for a specific problem
-  private static async getSubmissionsForProblem(
-    titleSlug: string,
-    localCodeMap: Map<string, string>
-  ): Promise<any[]> {
+  // Helper method to get submissions for a specific problem from LeetCode API
+  private static async getSubmissionsForProblem(titleSlug: string): Promise<any[]> {
     try {
       await this.delay(500);
 
-      // Fetch submissions for this problem
-      const query = `
-        query submissionList($questionSlug: String!, $limit: Int!, $offset: Int!) {
-          questionSubmissionList(
-            questionSlug: $questionSlug
-            limit: $limit
-            offset: $offset
-          ) {
-            submissions {
-              id
-              statusDisplay
-              lang
-              timestamp
+      // Fetch all submissions in batches
+      let allSubmissions: any[] = [];
+      let offset = 0;
+      const limit = 20;
+      let hasMore = true;
+
+      while (hasMore) {
+        const query = `
+          query submissionList($questionSlug: String!, $limit: Int!, $offset: Int!) {
+            questionSubmissionList(
+              questionSlug: $questionSlug
+              limit: $limit
+              offset: $offset
+            ) {
+              submissions {
+                id
+                statusDisplay
+                lang
+                timestamp
+              }
             }
           }
-        }
-      `;
+        `;
 
-      const response = await fetch("https://leetcode.com/graphql", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        credentials: "include",
-        body: JSON.stringify({
-          query,
-          variables: {
-            questionSlug: titleSlug,
-            limit: 20,
-            offset: 0,
+        const response = await fetch("https://leetcode.com/graphql", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
           },
-        }),
-      });
+          credentials: "include",
+          body: JSON.stringify({
+            query,
+            variables: {
+              questionSlug: titleSlug,
+              limit,
+              offset,
+            },
+          }),
+        });
 
-      if (!response.ok) return [];
+        if (!response.ok) break;
 
-      const data = await response.json();
-      const submissions = data.data?.questionSubmissionList?.submissions || [];
+        const data = await response.json();
+        const submissions = data.data?.questionSubmissionList?.submissions || [];
+
+        if (submissions.length === 0) {
+          hasMore = false;
+        } else {
+          allSubmissions = allSubmissions.concat(submissions);
+          offset += limit;
+
+          // If we got less than limit, we've reached the end
+          if (submissions.length < limit) {
+            hasMore = false;
+          } else {
+            // Add delay between batch fetches
+            await this.delay(300);
+          }
+        }
+      }
 
       // Filter for accepted submissions
-      const acceptedSubmissions = submissions.filter(
+      const acceptedSubmissions = allSubmissions.filter(
         (sub: any) => sub.statusDisplay === "Accepted"
       );
 
@@ -215,25 +247,19 @@ export class SyncHistoryService {
         }
       }
 
-      // Fetch details for each language
+      // Fetch full details (including code) for each language
       const detailedSubmissions = [];
 
       for (const sub of submissionsByLang.values()) {
-        await this.delay(800);
+        await this.delay(this.SUBMISSION_DELAY);
 
         const details = await LeetCodeAPIService.getSubmissionDetails(sub.id);
 
         if (details && details.statusCode === 10) {
-          // Try to get code from IndexedDB first
-          const localKey = `${details.question.questionFrontendId}_${details.lang.name.toLowerCase()}`;
-          const localCode = localCodeMap.get(localKey);
-
-          if (localCode) {
-            details.code = localCode;
-            console.log(`Using local code for ${details.question.title} (${details.lang.name})`);
-          } else if (!details.code || details.code.trim() === "") {
-            console.log(`No code available for ${details.question.title} (${details.lang.name})`);
-            continue; // Skip if no code available
+          // Check if code is available (requires LeetCode Premium)
+          if (!details.code || details.code.trim() === "") {
+            console.log(`  ⚠️ No code available for ${sub.lang} submission (Premium required)`);
+            continue;
           }
 
           detailedSubmissions.push(details);

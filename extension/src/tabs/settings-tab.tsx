@@ -2,15 +2,26 @@ import toast from "react-hot-toast";
 import React, { useState } from "react";
 import { SiTypescript } from "react-icons/si";
 import { Folder, RefreshCw } from "lucide-react";
+import { Storage } from "@plasmohq/storage";
 
 import { useAuth } from "~hooks/use-auth";
 import { Switch } from "~components/switch";
 import { Button } from "~components/buttton";
 import { Spinner } from "~components/spinner";
+import { STORAGE_KEYS } from "~constants/storage";
 import { useSettings } from "~hooks/use-settings";
 import { CHROME_EVENTS } from "~constants/events";
+import type { SyncStateStorage } from "~types/storage";
 
-export const SettingsTab = ({ onUnlink }: { onUnlink: () => void }) => {
+const storage = new Storage({ area: "local" });
+
+export const SettingsTab = ({
+  onUnlink,
+  onViewChange,
+}: {
+  onUnlink: () => void;
+  onViewChange: (view: "home" | "settings") => void;
+}) => {
   const { user, token, logout } = useAuth();
   const { settings, updateSetting } = useSettings();
 
@@ -84,19 +95,23 @@ export const SettingsTab = ({ onUnlink }: { onUnlink: () => void }) => {
     setIsSyncing(true);
     setSyncProgress({ total: 0, synced: 0, failed: 0, current: "Initializing..." });
 
-    // Show initial toast
-    const syncToast = toast.loading("Sync in progress... 0/0", {
-      duration: Infinity,
-    });
+    // Save initial sync state to storage
+    const initialState: SyncStateStorage = {
+      isSyncing: true,
+      current: "Initializing...",
+      synced: 0,
+      total: 0,
+      failed: 0,
+    };
+    await storage.set(STORAGE_KEYS.SYNC_STATE, initialState);
+
+    // Navigate to home page to show sync progress
+    onViewChange("home");
 
     // Listen for progress updates from background
     const progressListener = (message: any) => {
       if (message.type === "SYNC_PROGRESS") {
         setSyncProgress(message.progress);
-        toast.loading(
-          `Syncing: ${message.progress.current} (${message.progress.synced}/${message.progress.total})`,
-          { id: syncToast }
-        );
       }
     };
 
@@ -108,7 +123,9 @@ export const SettingsTab = ({ onUnlink }: { onUnlink: () => void }) => {
       });
 
       chrome.runtime.onMessage.removeListener(progressListener);
-      toast.dismiss(syncToast);
+
+      // Clear sync state from storage
+      await storage.remove(STORAGE_KEYS.SYNC_STATE);
 
       if (response.error) {
         toast.error(`Sync failed: ${response.error}`);
@@ -116,11 +133,12 @@ export const SettingsTab = ({ onUnlink }: { onUnlink: () => void }) => {
         toast.success(
           `Sync completed! ${response.success} problems synced${response.failed > 0 ? `, ${response.failed} failed` : ""}`
         );
-        updateSetting("lastSynced", Date.now());
+        // Update lastSynced after successful sync
+        await updateSetting("lastSynced", Date.now());
       }
     } catch (error) {
       chrome.runtime.onMessage.removeListener(progressListener);
-      toast.dismiss(syncToast);
+      await storage.remove(STORAGE_KEYS.SYNC_STATE);
       toast.error("Failed to sync history");
     } finally {
       setIsSyncing(false);

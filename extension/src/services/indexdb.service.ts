@@ -69,21 +69,40 @@ export class IndexedDBService {
           transaction.oncomplete = () => {
             const submissions: LocalSubmission[] = [];
 
+            console.log(`📊 Processing ${keys.length} IndexedDB entries...`);
+
             for (let i = 0; i < keys.length; i++) {
               const key = keys[i] as string;
               const code = codes[i];
 
-              if (key && code) {
+              // Skip entries with -updated-time suffix (these are timestamps)
+              if (key && key.includes("-updated-time")) {
+                console.log(`  ⏭️  Skipping timestamp entry: ${key}`);
+                continue;
+              }
+
+              // Only process if key and code exist, and code is a string (not a number/timestamp)
+              if (key && code && typeof code === "string") {
                 const parsed = this.parseKey(key);
                 if (parsed) {
+                  console.log(
+                    `  ✅ Parsed key "${key}" -> Problem ID: ${parsed.problemId}, Language: ${parsed.language}`
+                  );
                   submissions.push({
                     ...parsed,
                     code,
                   });
+                } else {
+                  console.warn(`  ⚠️  Failed to parse key: ${key}`);
                 }
+              } else if (key) {
+                console.log(`  ⏭️  Skipping non-code entry: ${key} (type: ${typeof code})`);
               }
             }
 
+            console.log(
+              `✅ Successfully parsed ${submissions.length} valid submissions from IndexedDB`
+            );
             db.close();
             resolve(submissions);
           };
@@ -120,7 +139,13 @@ export class IndexedDBService {
       });
 
       if (response?.success) {
-        return response.submissions || [];
+        const submissions = response.submissions || [];
+
+        // Filter out -updated-time entries and non-string values
+        return submissions.filter((sub: LocalSubmission) => {
+          const key = `${sub.problemId}_${sub.submissionId}_${sub.language}`;
+          return !key.includes("-updated-time") && typeof sub.code === "string";
+        });
       }
 
       return [];
@@ -228,27 +253,27 @@ export class IndexedDBService {
   static getLanguageFromKey(language: string): string {
     // Map IndexedDB language keys to proper language names
     const languageMap: { [key: string]: string } = {
-      javascript: "JavaScript",
-      python3: "Python3",
-      python: "Python",
-      java: "Java",
-      cpp: "C++",
-      c: "C",
-      csharp: "C#",
-      typescript: "TypeScript",
-      php: "PHP",
-      swift: "Swift",
-      kotlin: "Kotlin",
-      dart: "Dart",
-      golang: "Go",
-      ruby: "Ruby",
-      scala: "Scala",
-      rust: "Rust",
-      racket: "Racket",
-      erlang: "Erlang",
-      elixir: "Elixir",
+      javascript: "javascript",
+      python3: "python3",
+      python: "python",
+      java: "java",
+      cpp: "cpp",
+      c: "c",
+      csharp: "csharp",
+      typescript: "typescript",
+      php: "php",
+      swift: "swift",
+      kotlin: "kotlin",
+      dart: "dart",
+      golang: "golang",
+      ruby: "ruby",
+      scala: "scala",
+      rust: "rust",
+      racket: "racket",
+      erlang: "erlang",
+      elixir: "elixir",
     };
 
-    return languageMap[language.toLowerCase()] || language;
+    return languageMap[language.toLowerCase()] || language.toLowerCase();
   }
 }

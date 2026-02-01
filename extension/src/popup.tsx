@@ -34,11 +34,15 @@ function IndexPopup() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <Toaster position="top-center" />
       <div className="w-[360px] h-[500px] flex flex-col bg-background font-sans subpixel-antialiased text-foreground">
         <Header view={view} onViewChange={setView} />
         <main className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-200 scrollbar-track-transparent">
-          <Toaster />
-          {view === "home" ? <HomeTab /> : <SettingsTab onUnlink={() => setView("home")} />}
+          {view === "home" ? (
+            <HomeTab />
+          ) : (
+            <SettingsTab onUnlink={() => setView("home")} onViewChange={setView} />
+          )}
         </main>
         <Footer />
       </div>

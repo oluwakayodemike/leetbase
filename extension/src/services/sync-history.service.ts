@@ -391,9 +391,10 @@ export class SyncHistoryService {
 
   // Normalize LeetCode language names to match extension mapping
   private static normalizeLanguage(langName: string): string {
-    const normalized = langName.toLowerCase().replace(/[\s\+#]/g, "");
-
-    // Map common variations
+    // Handle special cases before normalization
+    const lowerLangName = langName.toLowerCase();
+    
+    // Map common variations directly
     const languageMap: Record<string, string> = {
       c: "c",
       "c++": "cpp",
@@ -419,6 +420,13 @@ export class SyncHistoryService {
       elixir: "elixir",
     };
 
+    // Check direct mapping first
+    if (languageMap[lowerLangName]) {
+      return languageMap[lowerLangName];
+    }
+
+    // Try normalized version (remove spaces, +, #)
+    const normalized = lowerLangName.replace(/[\s\+#]/g, "");
     return languageMap[normalized] || normalized;
   }
 }

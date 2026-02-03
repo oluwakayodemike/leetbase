@@ -172,7 +172,8 @@ export default function LeetCodeListener() {
 
     const resultElement = await waitForElement(submissionResultSelector);
 
-    if (resultElement && resultElement.textContent === "Accepted") {
+    // Only sync if submission was accepted (not Wrong Answer, Time Limit Exceeded, etc.)
+    if (resultElement && resultElement.textContent?.trim() === "Accepted") {
       const result = await chrome.storage.local.get(STORAGE_KEYS.SETTINGS);
       const settings = result?.[STORAGE_KEYS.SETTINGS];
       const addComments = settings?.addComments ?? false;

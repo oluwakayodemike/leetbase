@@ -110,6 +110,7 @@ export class GitHubFileService {
     const map: Record<string, string> = {
       c: "c",
       cpp: "cpp",
+      "c++": "cpp",
       rust: "rs",
       php: "php",
       ruby: "rb",
@@ -118,7 +119,9 @@ export class GitHubFileService {
       python: "py",
       kotlin: "kt",
       csharp: "cs",
+      "c#": "cs",
       dart: "dart",
+      go: "go",
       golang: "go",
       elixir: "ex",
       racket: "rkt",

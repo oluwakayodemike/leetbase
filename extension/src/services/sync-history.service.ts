@@ -393,7 +393,7 @@ export class SyncHistoryService {
   private static normalizeLanguage(langName: string): string {
     // Handle special cases before normalization
     const lowerLangName = langName.toLowerCase();
-    
+
     // Map common variations directly
     const languageMap: Record<string, string> = {
       c: "c",

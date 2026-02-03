@@ -96,15 +96,18 @@ export class SyncHistoryService {
           if (settings.syncMultiple) {
             for (const lang in submissions) {
               const sub = submissions[lang];
+              const normalizedLang = this.normalizeLanguage(sub.langName || lang);
               const submission: Submission = {
                 code: sub.code,
-                language: sub.langName || lang,
+                language: normalizedLang,
                 status: "Accepted",
                 timestamp: parseInt(sub.timestamp) * 1000,
                 problemId: problemDetails.questionFrontendId,
               };
 
-              console.log(`    → Syncing ${sub.langName} (${sub.code.length} chars)`);
+              console.log(
+                `    → Syncing ${sub.langName} as ${normalizedLang} (${sub.code.length} chars)`
+              );
               await GitHubFileService.syncSubmissionToGitHub(
                 token,
                 username,
@@ -118,15 +121,18 @@ export class SyncHistoryService {
             // Only sync the first submission (most recent)
             const firstLang = Object.keys(submissions)[0];
             const sub = submissions[firstLang];
+            const normalizedLang = this.normalizeLanguage(sub.langName || firstLang);
             const submission: Submission = {
               code: sub.code,
-              language: sub.langName || firstLang,
+              language: normalizedLang,
               status: "Accepted",
               timestamp: parseInt(sub.timestamp) * 1000,
               problemId: problemDetails.questionFrontendId,
             };
 
-            console.log(`    → Syncing ${sub.langName} (${sub.code.length} chars)`);
+            console.log(
+              `    → Syncing ${sub.langName} as ${normalizedLang} (${sub.code.length} chars)`
+            );
             await GitHubFileService.syncSubmissionToGitHub(
               token,
               username,
@@ -381,5 +387,38 @@ export class SyncHistoryService {
 
   private static delay(ms: number): Promise<void> {
     return new Promise((resolve) => setTimeout(resolve, ms));
+  }
+
+  // Normalize LeetCode language names to match extension mapping
+  private static normalizeLanguage(langName: string): string {
+    const normalized = langName.toLowerCase().replace(/[\s\+#]/g, "");
+
+    // Map common variations
+    const languageMap: Record<string, string> = {
+      c: "c",
+      "c++": "cpp",
+      cpp: "cpp",
+      "c#": "csharp",
+      csharp: "csharp",
+      java: "java",
+      python: "python",
+      python3: "python3",
+      javascript: "javascript",
+      typescript: "typescript",
+      php: "php",
+      swift: "swift",
+      kotlin: "kotlin",
+      dart: "dart",
+      go: "golang",
+      golang: "golang",
+      ruby: "ruby",
+      scala: "scala",
+      rust: "rust",
+      racket: "racket",
+      erlang: "erlang",
+      elixir: "elixir",
+    };
+
+    return languageMap[normalized] || normalized;
   }
 }

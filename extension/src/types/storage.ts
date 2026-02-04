@@ -16,18 +16,18 @@ export interface SettingsStorage {
 
 export interface StatsStorage {
   easy: number;
-  medium: number;
   hard: number;
   solved: number;
+  medium: number;
 }
 
 export interface SyncStateStorage {
-  isSyncing: boolean;
-  current: string;
-  synced: number;
   total: number;
+  synced: number;
   failed: number;
-  startedAt: number; // Timestamp when sync started
+  current: string;
+  startedAt: number;
+  isSyncing: boolean;
 }
 
 export const DEFAULT_SETTINGS: SettingsStorage = {
@@ -42,7 +42,7 @@ export const DEFAULT_SETTINGS: SettingsStorage = {
 
 export const DEFAULT_STATS: StatsStorage = {
   easy: 0,
-  medium: 0,
   hard: 0,
+  medium: 0,
   solved: 0,
 };

@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 
-import { DEFAULT_STATS, type StatsStorage } from "~types/storage";
+import { DEFAULT_STATS } from "~types/storage";
 import { LeetCodeAPIService } from "~services/leetcode-api.service";
 
 export function useStats() {

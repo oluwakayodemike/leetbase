@@ -18,7 +18,7 @@ export const Header = ({ view, onViewChange }: HeaderProps) => {
           <Button
             variant="ghost"
             size="icon"
-            className="h-8 w-8 rounded-md hover:bg-gray-100"
+            className="h-8 w-8 rounded-lg hover:bg-gray-50"
             onClick={() => onViewChange("home")}
           >
             <ArrowLeft className="h-4 w-4" />
@@ -41,7 +41,7 @@ export const Header = ({ view, onViewChange }: HeaderProps) => {
         <Button
           variant="ghost"
           size="icon"
-          className="h-8 w-8 rounded-md hover:bg-gray-100"
+          className="h-8 w-8 rounded-lg hover:bg-gray-50"
           onClick={() => onViewChange("settings")}
         >
           <Settings className="h-4 w-4" />

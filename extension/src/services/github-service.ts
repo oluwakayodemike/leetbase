@@ -1,8 +1,8 @@
 import axios from "axios";
 
 import { GITHUB_CONFIG } from "~config";
+import type { LeetCodeProblem } from "~types/leetcode";
 import type { GitHubTokenResponse, GitHubUser } from "~types/github";
-import type { LeetCodeProblem, Submission } from "~types/leetcode";
 
 export const GitHubService = {
   getAuthUrl: async () => {
@@ -74,7 +74,6 @@ export const GitHubService = {
     message: string
   ): Promise<void> => {
     try {
-      // 1. Check if file exists to get SHA and current content
       let sha: string | undefined;
       let existingContent: string | undefined;
 
@@ -89,25 +88,17 @@ export const GitHubService = {
           }
         );
         sha = data.sha;
-        // Github API returns content as base64 with newlines usually
         if (data.content && data.encoding === "base64") {
-          // Clean newlines from GitHub response before decoding
-          // Using a UTF-8 aware decode
           existingContent = new TextDecoder().decode(
             Uint8Array.from(atob(data.content.replace(/\n/g, "")), (c) => c.charCodeAt(0))
           );
         }
-      } catch (error) {
-        // Ignored: File does not exist yet
-      }
+      } catch (error) {}
 
-      // Check if content is actually different to avoid empty commits
       if (existingContent && existingContent === content) {
         return;
       }
 
-      // 2. Create or Update file
-      // Robust UTF-8ToBase64
       const contentEncoded = btoa(
         new TextEncoder()
           .encode(content)
@@ -119,7 +110,7 @@ export const GitHubService = {
         {
           message,
           content: contentEncoded,
-          sha, // Include SHA if file existed
+          sha,
         },
         {
           headers: {
@@ -156,7 +147,7 @@ export const GitHubService = {
       if (axios.isAxiosError(error) && error.response?.status === 404) {
         return false;
       }
-      return false; // Treat other errors as not found or handle strictly if needed
+      return false;
     }
   },
 
@@ -177,7 +168,6 @@ export const GitHubService = {
       let sha: string | undefined;
       let content = "";
 
-      // 1. Get existing readme
       try {
         const { data } = await axios.get(
           `https://api.github.com/repos/${owner}/${repo}/contents/${readmePath}`,
@@ -192,11 +182,8 @@ export const GitHubService = {
         if (data.content && data.encoding === "base64") {
           content = decodeURIComponent(escape(atob(data.content.replace(/\n/g, ""))));
         }
-      } catch (error) {
-        // File doesn't exist, we will create it
-      }
+      } catch (error) {}
 
-      // 2. Prepare content
       let newContent = content;
       if (!newContent.includes("Created using [LeetBase]")) {
         newContent = `# LeetBase\n\n${header}\n\n${tableHeader}\n` + newContent;
@@ -204,33 +191,23 @@ export const GitHubService = {
         newContent = newContent + `\n\n${tableHeader}\n`;
       }
 
-      // 3. Format new row
-      // Ensure we don't add duplicate rows for the same problem ID
       const problemId = problem.id || "0";
       const problemTitle = `[${problem.title}](${problem.url})`;
       const solutionLink = `[Code](${solutionPath})`;
       const difficulty = problem.difficulty;
-      // tags is array, take first or join
       const category = problem.tags && problem.tags.length > 0 ? problem.tags[0] : "";
 
       const row = `| ${problemId} | ${problemTitle} | ${difficulty} | ${category} | ${solutionLink} |`;
 
-      // Check if row exists (naive check by problem ID in the table)
-      // This regex looks for a row starting with "| <id> |"
       const escapedId = problemId.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       const rowRegex = new RegExp(`\\|\\s*${escapedId}\\s*\\|.*`, "g");
 
       if (rowRegex.test(newContent)) {
-        // Replace existing row
         newContent = newContent.replace(rowRegex, row);
       } else {
-        // Append to the end of the table (or file)
-        // If content ends with newline, append row.
-        // We assume the table is at the end or we just append to end of file for now to be safe
         newContent = newContent.trim() + "\n" + row;
       }
 
-      // 4. Update file
       await GitHubService.createOrUpdateFile(
         accessToken,
         owner,

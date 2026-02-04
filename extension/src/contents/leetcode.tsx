@@ -7,7 +7,6 @@ import { CommentModal } from "~components/comment-modal";
 import { CHROME_EVENTS } from "~constants/events";
 import { STORAGE_KEYS } from "~constants/storage";
 import { LeetCodeDOMService } from "~services/leetcode-dom";
-import { IndexedDBService } from "~services/indexdb.service";
 
 export const config: PlasmoCSConfig = {
   matches: ["https://leetcode.com/*"],
@@ -16,38 +15,6 @@ export const config: PlasmoCSConfig = {
 
 export default function LeetCodeListener() {
   useEffect(() => {
-    // Listen for IndexedDB read requests from background
-    chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-      if (message.type === "READ_INDEXEDDB") {
-        (async () => {
-          try {
-            const submissions = await IndexedDBService.getAllLocalSubmissions();
-            sendResponse({ success: true, submissions });
-          } catch (error) {
-            sendResponse({ success: false, error: error.message });
-          }
-        })();
-        return true; // Keep channel open for async response
-      }
-
-      if (message.type === "GET_SUBMISSION_CODE") {
-        (async () => {
-          try {
-            const { problemId, submissionId, language } = message;
-            const code = await IndexedDBService.getSubmissionCode(
-              problemId,
-              submissionId,
-              language
-            );
-            sendResponse({ success: true, code });
-          } catch (error) {
-            sendResponse({ success: false, error: error.message });
-          }
-        })();
-        return true;
-      }
-    });
-
     const handleGlobalInteraction = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
 
@@ -62,7 +29,6 @@ export default function LeetCodeListener() {
         const overlay = document.getElementById("leetbase-video-overlay");
         if (overlay) {
           overlay.style.display = "block";
-          // Update position
           if ((overlay as any)._updatePosition) {
             (overlay as any)._updatePosition();
           }
@@ -94,7 +60,6 @@ export default function LeetCodeListener() {
 
     document.addEventListener("mousedown", handleGlobalInteraction, true);
 
-    // Listen for storage changes to update video tab visibility
     const handleStorageChange = (changes: any, areaName: string) => {
       if (areaName === "local" && changes[STORAGE_KEYS.SETTINGS]) {
         injectVideoTab();

@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { DEFAULT_STATS } from "~types/storage";
-import { LeetCodeAPIService } from "~services/leetcode-api.service";
+import { LeetCodeAPIService } from "~services/leetcode-api-service";
 
 export function useStats() {
   const { data: stats = DEFAULT_STATS, isLoading } = useQuery({

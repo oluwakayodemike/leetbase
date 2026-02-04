@@ -7,9 +7,7 @@ export const AuthPrompt = ({ handleAuth }: { handleAuth: () => void }) => {
     <div className="p-5 h-full flex flex-col justify-center text-center space-y-6">
       <div>
         <h2 className="text-2xl font-bold text-gray-900">Welcome Leetcoder</h2>
-        <p className="text-gray-500 mt-2">
-          Let's get you started, first authenticate with Github.
-        </p>
+        <p className="text-gray-500 mt-2">Let's get you started, first authenticate with Github.</p>
       </div>
 
       <Button

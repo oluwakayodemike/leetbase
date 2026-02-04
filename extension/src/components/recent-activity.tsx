@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { Button } from "./buttton";
 import { Skeleton } from "./skleton";
-import { LeetCodeAPIService, type RecentSubmission } from "~services/leetcode-api.service";
+import { LeetCodeAPIService, type RecentSubmission } from "~services/leetcode-api-service";
 
 const getTimeAgo = (timestamp: string) => {
   const now = Date.now();

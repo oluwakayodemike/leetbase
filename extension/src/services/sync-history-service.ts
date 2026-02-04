@@ -1,5 +1,5 @@
-import { GitHubFileService } from "./github-file.service";
-import { LeetCodeAPIService } from "./leetcode-api.service";
+import { GitHubFileService } from "./github-file-service";
+import { LeetCodeAPIService } from "./leetcode-api-service";
 import type { LeetCodeProblem, Submission } from "~types/leetcode";
 
 interface SyncProgress {

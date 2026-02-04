@@ -9,7 +9,6 @@ export const LeetCodeDOMService = {
       });
       return response?.submissionId || null;
     } catch (error) {
-      console.error("Failed to wait for submission result:", error);
       return null;
     }
   },

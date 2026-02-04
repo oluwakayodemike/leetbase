@@ -1,12 +1,13 @@
 import toast from "react-hot-toast";
 import React, { useState } from "react";
+import { Storage } from "@plasmohq/storage";
 import { SiTypescript } from "react-icons/si";
 import { Folder, RefreshCw } from "lucide-react";
-import { Storage } from "@plasmohq/storage";
 
 import { useAuth } from "~hooks/use-auth";
 import { Switch } from "~components/switch";
 import { Button } from "~components/buttton";
+import { SYNC_EVENTS } from "~constants/sync";
 import { Spinner } from "~components/spinner";
 import { STORAGE_KEYS } from "~constants/storage";
 import { useSettings } from "~hooks/use-settings";
@@ -35,22 +36,16 @@ export const SettingsTab = ({
   const [isLoading, setIsLoading] = useState(true);
   const [isStopping, setIsStopping] = useState(false);
 
-  // Check for ongoing sync on mount
   React.useEffect(() => {
     const checkSync = async () => {
       const state = await storage.get<SyncStateStorage>(STORAGE_KEYS.SYNC_STATE);
       if (state?.isSyncing) {
-        // Check if sync state is stale (older than 5 minutes)
         const now = Date.now();
         const STALE_THRESHOLD = 5 * 60 * 1000; // 5 minutes
 
         if (state.startedAt && now - state.startedAt > STALE_THRESHOLD) {
-          // Sync is stale, clear it and notify user
-          console.warn("Detected stale sync state, clearing...");
           await storage.remove(STORAGE_KEYS.SYNC_STATE);
-          toast.error("Previous sync was interrupted. Please try again.");
         } else {
-          // Valid ongoing sync
           setIsSyncing(true);
           setSyncProgress({
             current: state.current,
@@ -64,7 +59,6 @@ export const SettingsTab = ({
     checkSync();
   }, []);
 
-  // Wait for settings to load before rendering
   React.useEffect(() => {
     if (settings) {
       setIsLoading(false);
@@ -112,7 +106,6 @@ export const SettingsTab = ({
 
   const handleUnlink = () => {
     setIsUnlinking(true);
-    // Simulate delay or immediate
     setTimeout(() => {
       updateSetting("connectedRepo", null);
       setIsUnlinking(false);
@@ -141,7 +134,6 @@ export const SettingsTab = ({
     setIsSyncing(true);
     setSyncProgress({ total: 0, synced: 0, failed: 0, current: "Initializing..." });
 
-    // Save initial sync state to storage
     const initialState: SyncStateStorage = {
       isSyncing: true,
       current: "Initializing...",
@@ -152,12 +144,10 @@ export const SettingsTab = ({
     };
     await storage.set(STORAGE_KEYS.SYNC_STATE, initialState);
 
-    // Navigate to home page to show sync progress
     onViewChange("home");
 
-    // Listen for progress updates from background
     const progressListener = (message: any) => {
-      if (message.type === "SYNC_PROGRESS") {
+      if (message.type === SYNC_EVENTS.SYNC_PROGRESS) {
         setSyncProgress(message.progress);
       }
     };
@@ -171,7 +161,6 @@ export const SettingsTab = ({
 
       chrome.runtime.onMessage.removeListener(progressListener);
 
-      // Clear sync state from storage
       await storage.remove(STORAGE_KEYS.SYNC_STATE);
 
       if (response.error) {
@@ -180,7 +169,6 @@ export const SettingsTab = ({
         toast.success(
           `Sync completed! ${response.success} problems synced${response.failed > 0 ? `, ${response.failed} failed` : ""}`
         );
-        // Update lastSynced after successful sync
         await updateSetting("lastSynced", Date.now());
       }
     } catch (error) {
@@ -202,12 +190,10 @@ export const SettingsTab = ({
 
   return (
     <div className="p-5 space-y-8 pb-20">
-      {/* Sync Options & Structure sections remain same */}
       <div className="space-y-4">
         <h2 className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
           Sync Options
         </h2>
-        {/* ... (keep existing sync options) */}
         <div className="space-y-4 bg-card p-4 rounded-xl border border-border">
           <div className="flex items-center justify-between">
             <span className="font-medium text-sm">Submit only new solutions</span>
@@ -299,7 +285,6 @@ export const SettingsTab = ({
 
         {!user ? null : (
           <div className="space-y-3">
-            {/* Repo Linking Section */}
             <div className="bg-card p-4 rounded-xl border border-border">
               {!settings.connectedRepo ? (
                 <div className="space-y-3">

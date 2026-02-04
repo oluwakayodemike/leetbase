@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { Card } from "./card";
 import { Skeleton } from "./skleton";
-import { LeetCodeAPIService } from "~services/leetcode-api.service";
+import { LeetCodeAPIService } from "~services/leetcode-api-service";
 
 export const StreakCard: React.FC = () => {
   const { data: streak = 0, isLoading } = useQuery({

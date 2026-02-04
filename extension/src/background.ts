@@ -4,8 +4,8 @@ import { AUTH_PAGES } from "~constants/auth";
 import { CHROME_EVENTS } from "~constants/events";
 import { STORAGE_KEYS } from "~constants/storage";
 import { GitHubService } from "~services/github-service";
-import { GitHubFileService } from "~services/github-file.service";
-import { SyncHistoryService } from "~services/sync-history.service";
+import { GitHubFileService } from "~services/github-file-service";
+import { SyncHistoryService } from "~services/sync-history-service";
 import type { SettingsStorage, UserStorage } from "~types/storage";
 
 const storage = new Storage({

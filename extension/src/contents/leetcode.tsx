@@ -3,9 +3,10 @@ import ReactDOM from "react-dom/client";
 import type { PlasmoCSConfig } from "plasmo";
 
 import { VideoTab } from "~components/video-tab";
-import { CommentModal } from "~components/comment-modal";
+import { useSettings } from "~hooks/use-settings";
 import { CHROME_EVENTS } from "~constants/events";
 import { STORAGE_KEYS } from "~constants/storage";
+import { CommentModal } from "~components/comment-modal";
 import { LeetCodeDOMService } from "~services/leetcode-dom";
 
 export const config: PlasmoCSConfig = {
@@ -14,6 +15,8 @@ export const config: PlasmoCSConfig = {
 };
 
 export default function LeetCodeListener() {
+  const { settings, isLoading } = useSettings();
+
   useEffect(() => {
     const handleGlobalInteraction = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
@@ -103,7 +106,7 @@ export default function LeetCodeListener() {
       document.removeEventListener("mousedown", handleGlobalInteraction, true);
       chrome.storage.onChanged.removeListener(handleStorageChange);
     };
-  }, []);
+  }, [isLoading, settings]);
 
   const handleSubmit = async () => {
     hideSyncButton();
@@ -303,8 +306,10 @@ export default function LeetCodeListener() {
   };
 
   const injectVideoTab = async () => {
-    const result = await chrome.storage.local.get(STORAGE_KEYS.SETTINGS);
-    const settings = result?.[STORAGE_KEYS.SETTINGS];
+    if (isLoading) {
+      return;
+    }
+
     const showVideoSolutions = settings?.showVideoSolutions ?? true;
 
     if (!showVideoSolutions) {

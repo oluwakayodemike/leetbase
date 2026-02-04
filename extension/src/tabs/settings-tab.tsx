@@ -16,6 +16,17 @@ import type { SyncStateStorage } from "~types/storage";
 
 const storage = new Storage({ area: "local" });
 
+interface SettingsState {
+  repoInput: string;
+  repoError: string;
+  isLinking: boolean;
+  isSyncing: boolean;
+  isStopping: boolean;
+  isUnlinking: boolean;
+  isLoggingOut: boolean;
+  syncProgress: { current: string; synced: number; total: number; failed: number } | null;
+}
+
 export const SettingsTab = ({
   onUnlink,
   onViewChange,
@@ -24,46 +35,44 @@ export const SettingsTab = ({
   onViewChange: (view: "home" | "settings") => void;
 }) => {
   const { user, token, logout } = useAuth();
-  const { settings, updateSetting } = useSettings();
+  const { settings, isLoading, updateSetting } = useSettings();
 
-  const [repoInput, setRepoInput] = useState("");
-  const [repoError, setRepoError] = useState("");
-  const [isLinking, setIsLinking] = useState(false);
-  const [isSyncing, setIsSyncing] = useState(false);
-  const [syncProgress, setSyncProgress] = useState<any>(null);
-  const [isUnlinking, setIsUnlinking] = useState(false);
-  const [isLoggingOut, setIsLoggingOut] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isStopping, setIsStopping] = useState(false);
+  const [state, setState] = useState<SettingsState>({
+    repoInput: "",
+    repoError: "",
+    isLinking: false,
+    isSyncing: false,
+    syncProgress: null,
+    isUnlinking: false,
+    isLoggingOut: false,
+    isStopping: false,
+  });
 
   React.useEffect(() => {
     const checkSync = async () => {
-      const state = await storage.get<SyncStateStorage>(STORAGE_KEYS.SYNC_STATE);
-      if (state?.isSyncing) {
+      const syncState = await storage.get<SyncStateStorage>(STORAGE_KEYS.SYNC_STATE);
+      if (syncState?.isSyncing) {
         const now = Date.now();
         const STALE_THRESHOLD = 5 * 60 * 1000; // 5 minutes
 
-        if (state.startedAt && now - state.startedAt > STALE_THRESHOLD) {
+        if (syncState.startedAt && now - syncState.startedAt > STALE_THRESHOLD) {
           await storage.remove(STORAGE_KEYS.SYNC_STATE);
         } else {
-          setIsSyncing(true);
-          setSyncProgress({
-            current: state.current,
-            synced: state.synced,
-            total: state.total,
-            failed: state.failed,
-          });
+          setState((prev) => ({
+            ...prev,
+            isSyncing: true,
+            syncProgress: {
+              current: syncState.current,
+              synced: syncState.synced,
+              total: syncState.total,
+              failed: syncState.failed,
+            },
+          }));
         }
       }
     };
     checkSync();
   }, []);
-
-  React.useEffect(() => {
-    if (settings) {
-      setIsLoading(false);
-    }
-  }, [settings]);
 
   if (isLoading) {
     return (
@@ -74,15 +83,14 @@ export const SettingsTab = ({
   }
 
   const handleLinkRepo = async () => {
-    if (!repoInput) {
-      setRepoError("Please enter a repository name");
+    if (!state.repoInput) {
+      setState((prev) => ({ ...prev, repoError: "Please enter a repository name" }));
       return;
     }
-    setRepoError("");
-    setIsLinking(true);
+    setState((prev) => ({ ...prev, repoError: "", isLinking: true }));
 
     try {
-      const response = await fetch(`https://api.github.com/repos/${user}/${repoInput}`, {
+      const response = await fetch(`https://api.github.com/repos/${user}/${state.repoInput}`, {
         headers: {
           Authorization: `Bearer ${token}`,
           Accept: "application/vnd.github.v3+json",
@@ -90,49 +98,56 @@ export const SettingsTab = ({
       });
 
       if (response.ok) {
-        updateSetting("connectedRepo", repoInput);
-        setRepoInput("");
+        updateSetting("connectedRepo", state.repoInput);
+        setState((prev) => ({ ...prev, repoInput: "", isLinking: false }));
         toast.success("Repository linked successfully");
       } else {
         const errorData = await response.json();
-        setRepoError(errorData.message || "Failed to link repository");
+        setState((prev) => ({
+          ...prev,
+          repoError: errorData.message || "Failed to link repository",
+          isLinking: false,
+        }));
       }
     } catch (e) {
-      setRepoError("Network error. Please try again.");
-    } finally {
-      setIsLinking(false);
+      setState((prev) => ({
+        ...prev,
+        repoError: "Network error. Please try again.",
+        isLinking: false,
+      }));
     }
   };
 
   const handleUnlink = () => {
-    setIsUnlinking(true);
+    setState((prev) => ({ ...prev, isUnlinking: true }));
     setTimeout(() => {
       updateSetting("connectedRepo", null);
-      setIsUnlinking(false);
+      setState((prev) => ({ ...prev, isUnlinking: false }));
       toast.success("Repository unlinked successfully");
       onUnlink();
     }, 500);
   };
 
   const handleStopSync = async () => {
-    setIsStopping(true);
+    setState((prev) => ({ ...prev, isStopping: true }));
     try {
       await chrome.runtime.sendMessage({ type: CHROME_EVENTS.STOP_SYNC });
       await storage.remove(STORAGE_KEYS.SYNC_STATE);
-      setIsSyncing(false);
-      setSyncProgress(null);
+      setState((prev) => ({ ...prev, isSyncing: false, syncProgress: null, isStopping: false }));
       toast.success("Sync stopped");
       onViewChange("home");
     } catch (error) {
       toast.error("Failed to stop sync");
-    } finally {
-      setIsStopping(false);
+      setState((prev) => ({ ...prev, isStopping: false }));
     }
   };
 
   const handleSync = async () => {
-    setIsSyncing(true);
-    setSyncProgress({ total: 0, synced: 0, failed: 0, current: "Initializing..." });
+    setState((prev) => ({
+      ...prev,
+      isSyncing: true,
+      syncProgress: { total: 0, synced: 0, failed: 0, current: "Initializing..." },
+    }));
 
     const initialState: SyncStateStorage = {
       isSyncing: true,
@@ -148,7 +163,7 @@ export const SettingsTab = ({
 
     const progressListener = (message: any) => {
       if (message.type === SYNC_EVENTS.SYNC_PROGRESS) {
-        setSyncProgress(message.progress);
+        setState((prev) => ({ ...prev, syncProgress: message.progress }));
       }
     };
 
@@ -176,15 +191,14 @@ export const SettingsTab = ({
       await storage.remove(STORAGE_KEYS.SYNC_STATE);
       toast.error("Failed to sync history");
     } finally {
-      setIsSyncing(false);
-      setSyncProgress(null);
+      setState((prev) => ({ ...prev, isSyncing: false, syncProgress: null }));
     }
   };
 
   const handleLogout = async () => {
-    setIsLoggingOut(true);
+    setState((prev) => ({ ...prev, isLoggingOut: true }));
     await logout();
-    setIsLoggingOut(false);
+    setState((prev) => ({ ...prev, isLoggingOut: false }));
     toast.success("Logged out successfully");
   };
 
@@ -297,16 +311,16 @@ export const SettingsTab = ({
                   <div className="flex gap-2">
                     <input
                       type="text"
-                      value={repoInput}
-                      onChange={(e) => setRepoInput(e.target.value)}
+                      value={state.repoInput}
+                      onChange={(e) => setState((prev) => ({ ...prev, repoInput: e.target.value }))}
                       placeholder="repository-name"
                       className="flex-1 h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
                     />
-                    <Button onClick={handleLinkRepo} disabled={isLinking} className="h-9">
-                      {isLinking ? <Spinner className="h-4 w-4" /> : "Link"}
+                    <Button onClick={handleLinkRepo} disabled={state.isLinking} className="h-9">
+                      {state.isLinking ? <Spinner className="h-4 w-4" /> : "Link"}
                     </Button>
                   </div>
-                  {repoError && <p className="text-xs text-red-500">{repoError}</p>}
+                  {state.repoError && <p className="text-xs text-red-500">{state.repoError}</p>}
                 </div>
               ) : (
                 <div className="flex items-center justify-between">
@@ -319,10 +333,10 @@ export const SettingsTab = ({
                   <Button
                     variant="destructive"
                     onClick={handleUnlink}
-                    disabled={isUnlinking}
+                    disabled={state.isUnlinking}
                     className="w-20 h-7 text-xs rounded-lg shrink-0"
                   >
-                    {isUnlinking ? <Spinner className="h-3 w-3" /> : "Unlink"}
+                    {state.isUnlinking ? <Spinner className="h-3 w-3" /> : "Unlink"}
                   </Button>
                 </div>
               )}
@@ -335,13 +349,15 @@ export const SettingsTab = ({
                   <span className="text-xs text-muted-foreground mt-0.5">
                     Sync your previous LeetCode submissions
                   </span>
-                  {syncProgress && (
+                  {state.syncProgress && (
                     <div className="mt-2 text-xs text-muted-foreground">
                       <div className="mb-1">
-                        Syncing: {syncProgress.synced}/{syncProgress.total}
-                        {syncProgress.failed > 0 && ` (${syncProgress.failed} failed)`}
+                        Syncing: {state.syncProgress.synced}/{state.syncProgress.total}
+                        {state.syncProgress.failed > 0 && ` (${state.syncProgress.failed} failed)`}
                       </div>
-                      <div className="text-[10px] truncate">Current: {syncProgress.current}</div>
+                      <div className="text-[10px] truncate">
+                        Current: {state.syncProgress.current}
+                      </div>
                     </div>
                   )}
                   <span className="text-[10px] text-muted-foreground mt-1.5 font-mono">
@@ -350,16 +366,19 @@ export const SettingsTab = ({
                   </span>
                 </div>
                 <Button
-                  variant={isSyncing ? "destructive" : "outline"}
-                  onClick={isSyncing ? handleStopSync : handleSync}
-                  disabled={(isSyncing && isStopping) || (!isSyncing && !settings.connectedRepo)}
+                  variant={state.isSyncing ? "destructive" : "outline"}
+                  onClick={state.isSyncing ? handleStopSync : handleSync}
+                  disabled={
+                    (state.isSyncing && state.isStopping) ||
+                    (!state.isSyncing && !settings.connectedRepo)
+                  }
                   className={`h-7 text-xs rounded-lg flex gap-2 shrink-0 ${
-                    isSyncing ? "w-24" : "w-20"
+                    state.isSyncing ? "w-24" : "w-20"
                   }`}
                 >
-                  {isStopping ? (
+                  {state.isStopping ? (
                     <Spinner className="h-3 w-3" />
-                  ) : isSyncing ? (
+                  ) : state.isSyncing ? (
                     "Stop Sync"
                   ) : (
                     <>
@@ -380,10 +399,10 @@ export const SettingsTab = ({
                 <Button
                   variant="destructive"
                   onClick={handleLogout}
-                  disabled={isLoggingOut}
+                  disabled={state.isLoggingOut}
                   className="w-20 h-7 text-xs rounded-lg shrink-0"
                 >
-                  {isLoggingOut ? <Spinner className="h-3 w-3" /> : "Logout"}
+                  {state.isLoggingOut ? <Spinner className="h-3 w-3" /> : "Logout"}
                 </Button>
               </div>
             </div>

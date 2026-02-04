@@ -93,7 +93,13 @@ export const GitHubService = {
             Uint8Array.from(atob(data.content.replace(/\n/g, "")), (c) => c.charCodeAt(0))
           );
         }
-      } catch (error) {}
+      } catch (error) {
+        if (axios.isAxiosError(error) && error.response?.status !== 404) {
+          throw new Error(
+            `Failed to fetch existing file: ${error.response?.data?.message || error.message}`
+          );
+        }
+      }
 
       if (existingContent && existingContent === content) {
         return;

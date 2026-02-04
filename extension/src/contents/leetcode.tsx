@@ -410,7 +410,7 @@ export default function LeetCodeListener() {
         overlay.style.left = `${rect.left}px`;
         overlay.style.width = `${rect.width}px`;
         overlay.style.height = `${rect.height - 36}px`;
-        overlay.style.zIndex = "1000";
+        overlay.style.zIndex = "1";
         overlay.style.display = overlay.style.display || "none";
         overlay.style.overflowY = "auto";
         overlay.style.overflowX = "hidden";

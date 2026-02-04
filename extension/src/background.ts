@@ -1,12 +1,13 @@
 import { Storage } from "@plasmohq/storage";
 
 import { AUTH_PAGES } from "~constants/auth";
+import { SYNC_EVENTS } from "~constants/sync";
 import { CHROME_EVENTS } from "~constants/events";
 import { STORAGE_KEYS } from "~constants/storage";
 import { GitHubService } from "~services/github-service";
 import { GitHubFileService } from "~services/github-file-service";
-import { SyncHistoryService } from "~services/sync-history-service";
 import type { SettingsStorage, UserStorage } from "~types/storage";
+import { SyncHistoryService } from "~services/sync-history-service";
 
 const storage = new Storage({
   area: "local",
@@ -61,13 +62,11 @@ async function fetchYoutubeVideos(query: string): Promise<any[]> {
     );
     const text = await res.text();
 
-    // Extract ytInitialData with a more permissive regex
     const match = text.match(/ytInitialData\s*=\s*({[\s\S]*?});/);
     if (!match || !match[1]) return [];
 
     const data = JSON.parse(match[1]);
 
-    // Safety navigation to find video items
     const sections =
       data.contents?.twoColumnSearchResultsRenderer?.primaryContents?.sectionListRenderer?.contents;
 
@@ -75,7 +74,6 @@ async function fetchYoutubeVideos(query: string): Promise<any[]> {
 
     let results: any[] = [];
 
-    // Iterate through sections to find the one with video results
     for (const section of sections) {
       if (section.itemSectionRenderer?.contents) {
         const items = section.itemSectionRenderer.contents;
@@ -96,14 +94,13 @@ async function fetchYoutubeVideos(query: string): Promise<any[]> {
 
         if (validVideos.length > 0) {
           results = validVideos;
-          break; // Found the main results
+          break;
         }
       }
     }
 
     return results.slice(0, 10);
   } catch (error) {
-    console.error("Failed to fetch YouTube videos:", error);
     return [];
   }
 }
@@ -163,7 +160,6 @@ async function handleSubmitToGithub(payload: { submission: any; problem: any }) 
   return { success: true };
 }
 
-// Track sync cancellation
 let syncCancelled = false;
 
 async function handleStopSync() {
@@ -173,7 +169,7 @@ async function handleStopSync() {
 }
 
 async function handleSyncHistory(onProgress?: (progress: any) => void) {
-  syncCancelled = false; // Reset flag
+  syncCancelled = false;
   const user = await storage.get<UserStorage>(STORAGE_KEYS.USER);
   const settings = await storage.get<SettingsStorage>(STORAGE_KEYS.SETTINGS);
 
@@ -185,16 +181,13 @@ async function handleSyncHistory(onProgress?: (progress: any) => void) {
     throw new Error("Please link a repository in settings first.");
   }
 
-  // Send progress updates to popup and save to storage
   const progressCallback = async (progress: any) => {
     if (syncCancelled) {
       throw new Error("Sync cancelled by user");
     }
 
-    // Get existing state to preserve startedAt timestamp
     const existingState = await storage.get<any>(STORAGE_KEYS.SYNC_STATE);
 
-    // Save to storage
     await storage.set(STORAGE_KEYS.SYNC_STATE, {
       isSyncing: true,
       current: progress.current,
@@ -204,10 +197,9 @@ async function handleSyncHistory(onProgress?: (progress: any) => void) {
       startedAt: existingState?.startedAt || Date.now(),
     });
 
-    // Send message to popup
     chrome.runtime.sendMessage({
-      type: "SYNC_PROGRESS",
       progress,
+      type: SYNC_EVENTS.SYNC_PROGRESS,
     });
   };
 
@@ -223,22 +215,18 @@ async function handleSyncHistory(onProgress?: (progress: any) => void) {
       progressCallback
     );
 
-    // Clear sync state from storage when done
     await storage.remove(STORAGE_KEYS.SYNC_STATE);
 
-    // Send completion message
     chrome.runtime.sendMessage({
-      type: "SYNC_COMPLETE",
+      type: SYNC_EVENTS.SYNC_COMPLETE,
     });
 
     return result;
   } catch (error) {
-    // Clear sync state on error
     await storage.remove(STORAGE_KEYS.SYNC_STATE);
 
-    // Send error message
     chrome.runtime.sendMessage({
-      type: "SYNC_ERROR",
+      type: SYNC_EVENTS.SYNC_ERROR,
     });
 
     throw error;

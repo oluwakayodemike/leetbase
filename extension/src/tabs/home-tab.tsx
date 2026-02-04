@@ -29,7 +29,7 @@ export const HomeTab: React.FC = () => {
     return <RepoPrompt />;
   }
 
-  if (!isSyncing && !syncState) {
+  if (isSyncing && syncState) {
     return (
       <SyncProgressComponent
         current={syncState.current}

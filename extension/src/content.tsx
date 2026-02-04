@@ -74,7 +74,6 @@ const PlasmoOverlay = () => {
             showToast("Synced to GitHub!", "success");
           }
         } catch (error) {
-          console.error("Sync Error:", error);
           showToast("An error occurred while syncing.", "error");
         }
       }

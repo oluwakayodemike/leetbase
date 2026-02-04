@@ -342,7 +342,7 @@ export default function LeetCodeListener() {
       tabContent.className = "flexlayout__tab_button_content";
       tabContent.innerHTML = `
           <div class="relative flex items-center gap-2 overflow-hidden text-sm capitalize" style="max-width: 150px; cursor: pointer; padding: 0 12px; height: 100%;">
-             <div class="relative text-[14px] leading-[normal] p-[1px] text-orange-500 flex items-center">
+             <div class="relative text-[14px] leading-[normal] p-[1px] text-sd-blue-500 flex items-center">
                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
              </div>
              <div class="font-medium text-gray-600 dark:text-gray-300 whitespace-nowrap" style="line-height: 1;">Video Solutions</div>

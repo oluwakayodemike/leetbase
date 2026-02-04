@@ -29,8 +29,15 @@ export const HomeTab: React.FC = () => {
     return <RepoPrompt />;
   }
 
-  if (!isSyncing && !syncState) {
-    return <SyncProgressComponent current={"asdgadgsd"} synced={20} total={40} failed={0} />;
+  if (isSyncing && syncState) {
+    return (
+      <SyncProgressComponent
+        current={syncState.current}
+        synced={syncState.synced}
+        total={syncState.total}
+        failed={syncState.failed}
+      />
+    );
   }
 
   return (

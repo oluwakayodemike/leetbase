@@ -189,12 +189,12 @@ export const SettingsTab = ({
   };
 
   return (
-    <div className="p-5 space-y-8 pb-20">
+    <div className="p-4 space-y-8 pb-20">
       <div className="space-y-4">
         <h2 className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
           Sync Options
         </h2>
-        <div className="space-y-4 bg-card p-4 rounded-xl border border-border">
+        <div className="space-y-4 p-4 rounded-lg border border-border">
           <div className="flex items-center justify-between">
             <span className="font-medium text-sm">Submit only new solutions</span>
             <Switch
@@ -233,7 +233,7 @@ export const SettingsTab = ({
         <h2 className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
           Structure
         </h2>
-        <div className="space-y-4 bg-card p-4 rounded-xl border border-border">
+        <div className="space-y-4 p-4 rounded-lg border border-border">
           <div className="flex items-center justify-between">
             <span className="font-medium text-sm">Group by Difficulty</span>
             <Switch
@@ -285,7 +285,7 @@ export const SettingsTab = ({
 
         {!user ? null : (
           <div className="space-y-3">
-            <div className="bg-card p-4 rounded-xl border border-border">
+            <div className="p-4 rounded-lg border border-border">
               {!settings.connectedRepo ? (
                 <div className="space-y-3">
                   <div className="flex flex-col">
@@ -317,18 +317,18 @@ export const SettingsTab = ({
                     </span>
                   </div>
                   <Button
-                    variant="outline"
+                    variant="destructive"
                     onClick={handleUnlink}
                     disabled={isUnlinking}
-                    className="w-20 h-7 text-xs rounded-lg border-destructive/20 text-destructive hover:bg-destructive/5 shrink-0"
+                    className="w-20 h-7 text-xs rounded-lg shrink-0"
                   >
-                    {isUnlinking ? <Spinner className="h-3 w-3 text-destructive" /> : "Unlink"}
+                    {isUnlinking ? <Spinner className="h-3 w-3" /> : "Unlink"}
                   </Button>
                 </div>
               )}
             </div>
 
-            <div className="bg-card p-4 rounded-xl border border-border">
+            <div className="p-4 rounded-lg border border-border">
               <div className="flex items-start justify-between">
                 <div className="flex flex-col flex-1 mr-4">
                   <span className="font-medium text-sm">Sync History</span>
@@ -350,13 +350,11 @@ export const SettingsTab = ({
                   </span>
                 </div>
                 <Button
-                  variant="outline"
+                  variant={isSyncing ? "destructive" : "outline"}
                   onClick={isSyncing ? handleStopSync : handleSync}
                   disabled={(isSyncing && isStopping) || (!isSyncing && !settings.connectedRepo)}
                   className={`h-7 text-xs rounded-lg flex gap-2 shrink-0 ${
-                    isSyncing
-                      ? "w-24 border-red-500/20 text-red-600 hover:bg-red-500/5"
-                      : "w-20 border-primary/20 text-primary hover:bg-primary/5"
+                    isSyncing ? "w-24" : "w-20"
                   }`}
                 >
                   {isStopping ? (
@@ -373,19 +371,19 @@ export const SettingsTab = ({
               </div>
             </div>
 
-            <div className="bg-card p-4 rounded-xl border border-border">
+            <div className="p-4 rounded-lg border border-border">
               <div className="flex items-center justify-between">
                 <div className="flex flex-col flex-1 mr-4">
                   <span className="font-medium text-sm">User</span>
                   <span className="text-xs text-muted-foreground mt-0.5">{user}</span>
                 </div>
                 <Button
-                  variant="outline"
+                  variant="destructive"
                   onClick={handleLogout}
                   disabled={isLoggingOut}
-                  className="w-20 h-7 text-xs rounded-md border-destructive/20 text-destructive hover:bg-destructive/5 shrink-0"
+                  className="w-20 h-7 text-xs rounded-lg shrink-0"
                 >
-                  {isLoggingOut ? <Spinner className="h-3 w-3 text-destructive" /> : "Logout"}
+                  {isLoggingOut ? <Spinner className="h-3 w-3" /> : "Logout"}
                 </Button>
               </div>
             </div>

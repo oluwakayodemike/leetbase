@@ -12,7 +12,7 @@ export const SyncProgressComponent: React.FC<SyncProgressProps> = ({
   const progress = total > 0 ? (synced / total) * 100 : 0;
 
   return (
-    <div className="p-3 space-y-6">
+    <div className="p-4 space-y-6">
       <div className="text-center space-y-2">
         <div className="flex items-center justify-center gap-2">
           <h2 className="text-lg font-bold text-foreground">Syncing to GitHub</h2>

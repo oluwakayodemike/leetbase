@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import ReactDOM from "react-dom/client";
 import type { PlasmoCSConfig } from "plasmo";
 

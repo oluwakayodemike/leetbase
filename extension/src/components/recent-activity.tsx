@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { Button } from "./buttton";
 import { Skeleton } from "./skleton";
-import { LeetCodeAPIService, type RecentSubmission } from "~services/leetcode-api-service";
+import { LeetCodeAPIService } from "~services/leetcode-api-service";
 
 const getTimeAgo = (timestamp: string) => {
   const now = Date.now();
@@ -17,6 +17,7 @@ const getTimeAgo = (timestamp: string) => {
   if (days > 0) return `${days}d ago`;
   if (hours > 0) return `${hours}h ago`;
   if (minutes > 0) return `${minutes}m ago`;
+
   return "Just now";
 };
 

@@ -1,18 +1,12 @@
 import React, { useEffect, useState } from "react";
 
 import { YoutubeSvg } from "./youtube";
+import type { Video } from "~types/youtube";
 import { Spinner } from "~components/spinner";
 import { CHROME_EVENTS } from "~constants/events";
 
 interface VideoTabProps {
   problemTitle: string;
-}
-
-interface Video {
-  id: string;
-  title: string;
-  channel: string;
-  thumbnail: string;
 }
 
 export const VideoTab: React.FC<VideoTabProps> = ({ problemTitle }) => {

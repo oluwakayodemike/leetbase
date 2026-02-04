@@ -1,14 +1,7 @@
 import React from "react";
-import { RefreshCw } from "lucide-react";
 
 import { Spinner } from "./spinner";
-
-interface SyncProgressProps {
-  total: number;
-  failed: number;
-  synced: number;
-  current: string;
-}
+import type { SyncProgressProps } from "~types/sync";
 
 export const SyncProgressComponent: React.FC<SyncProgressProps> = ({
   current,

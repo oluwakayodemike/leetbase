@@ -1,8 +1,8 @@
 import React from "react";
 import { Skeleton } from "~components/skleton";
 
-import { useStats } from "~hooks/use-stats";
 import { Card } from "./card";
+import { useStats } from "~hooks/use-stats";
 
 export const StatsOverview: React.FC = () => {
   const { stats, isLoading } = useStats();

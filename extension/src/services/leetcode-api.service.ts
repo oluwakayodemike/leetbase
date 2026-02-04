@@ -1,27 +1,4 @@
-export interface LeetCodeStats {
-  easy: number;
-  hard: number;
-  medium: number;
-  solved: number;
-  totalEasy: number;
-  totalHard: number;
-  totalMedium: number;
-}
-
-export interface LeetCodeStreak {
-  currentStreak: number;
-  longestStreak: number;
-}
-
-export interface RecentSubmission {
-  lang: string;
-  title: string;
-  timestamp: string;
-  titleSlug: string;
-  difficulty: string;
-  statusDisplay: string;
-}
-
+import type { LeetCodeStats, LeetCodeStreak, RecentSubmission } from "~types/leetcode";
 export class LeetCodeAPIService {
   private static readonly GRAPHQL_URL = "https://leetcode.com/graphql";
   private static cachedUsername: string | null = null;

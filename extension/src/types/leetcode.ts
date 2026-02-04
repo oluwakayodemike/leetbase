@@ -24,3 +24,26 @@ export interface Submission {
     | "Output Limit Exceeded";
   timestamp: number;
 }
+export interface LeetCodeStats {
+  easy: number;
+  hard: number;
+  medium: number;
+  solved: number;
+  totalEasy: number;
+  totalHard: number;
+  totalMedium: number;
+}
+
+export interface LeetCodeStreak {
+  currentStreak: number;
+  longestStreak: number;
+}
+
+export interface RecentSubmission {
+  lang: string;
+  title: string;
+  timestamp: string;
+  titleSlug: string;
+  difficulty: string;
+  statusDisplay: string;
+}

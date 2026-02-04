@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Storage } from "@plasmohq/storage";
 
+import { SYNC_EVENTS } from "~constants/sync";
 import { STORAGE_KEYS } from "~constants/storage";
 import type { SyncStateStorage } from "~types/storage";
 
@@ -11,17 +12,14 @@ export function useSync() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // Check if syncing on mount
     const checkSyncState = async () => {
       const state = await storage.get<SyncStateStorage>(STORAGE_KEYS.SYNC_STATE);
 
       if (state?.isSyncing) {
-        // Check if sync state is stale (older than 5 minutes)
         const now = Date.now();
         const STALE_THRESHOLD = 5 * 60 * 1000; // 5 minutes
 
         if (state.startedAt && now - state.startedAt > STALE_THRESHOLD) {
-          // Sync is stale, clear it
           console.warn("Detected stale sync state, clearing...");
           await storage.remove(STORAGE_KEYS.SYNC_STATE);
           setSyncState(null);
@@ -37,9 +35,8 @@ export function useSync() {
 
     checkSyncState();
 
-    // Listen for sync progress updates
     const listener = (message: any) => {
-      if (message.type === "SYNC_PROGRESS") {
+      if (message.type === SYNC_EVENTS.SYNC_PROGRESS) {
         setSyncState({
           isSyncing: true,
           current: message.progress.current,
@@ -48,9 +45,10 @@ export function useSync() {
           failed: message.progress.failed,
           startedAt: message.progress.startedAt || Date.now(),
         });
-      } else if (message.type === "SYNC_COMPLETE" || message.type === "SYNC_ERROR") {
-        // Clear sync state when sync completes
-        console.log("Sync completed or error, clearing state");
+      } else if (
+        message.type === SYNC_EVENTS.SYNC_COMPLETE ||
+        message.type === SYNC_EVENTS.SYNC_ERROR
+      ) {
         setSyncState(null);
         storage.remove(STORAGE_KEYS.SYNC_STATE);
       }

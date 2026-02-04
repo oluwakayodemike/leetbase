@@ -5,5 +5,4 @@ export const STORAGE_KEYS = {
 
   LAST_SYNCED: "leetbase_last_synced_at",
   CONNECTED_REPO: "leetbase_connected_repo",
-  STATS: "leetbase_stats",
 } as const;

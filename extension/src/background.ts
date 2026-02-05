@@ -5,6 +5,7 @@ import { SYNC_EVENTS } from "~constants/sync";
 import { CHROME_EVENTS } from "~constants/events";
 import { STORAGE_KEYS } from "~constants/storage";
 import { GitHubService } from "~services/github-service";
+import { YouTubeService } from "~services/youtube-service";
 import { GitHubFileService } from "~services/github-file-service";
 import type { SettingsStorage, UserStorage } from "~types/storage";
 import { SyncHistoryService } from "~services/sync-history-service";
@@ -47,63 +48,13 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
     return true;
   } else if (message.type === CHROME_EVENTS.FETCH_YOUTUBE_ID) {
-    fetchYoutubeVideos(message.query)
+    YouTubeService.fetchVideos(message.query)
       .then((videos) => sendResponse({ videos }))
       .catch((err) => sendResponse({ error: err.message }));
     return true;
   }
   return true;
 });
-
-async function fetchYoutubeVideos(query: string): Promise<any[]> {
-  try {
-    const res = await fetch(
-      `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`
-    );
-    const text = await res.text();
-
-    const match = text.match(/ytInitialData\s*=\s*({[\s\S]*?});/);
-    if (!match || !match[1]) return [];
-
-    const data = JSON.parse(match[1]);
-
-    const sections =
-      data.contents?.twoColumnSearchResultsRenderer?.primaryContents?.sectionListRenderer?.contents;
-
-    if (!Array.isArray(sections)) return [];
-
-    let results: any[] = [];
-
-    for (const section of sections) {
-      if (section.itemSectionRenderer?.contents) {
-        const items = section.itemSectionRenderer.contents;
-
-        const validVideos = items
-          .filter((item: any) => item.videoRenderer && item.videoRenderer.videoId)
-          .map((item: any) => {
-            const v = item.videoRenderer;
-            return {
-              id: v.videoId,
-              title: v.title?.runs?.[0]?.text || "Video Solution",
-              thumbnail:
-                v.thumbnail?.thumbnails?.[0]?.url ||
-                `https://i.ytimg.com/vi/${v.videoId}/mqdefault.jpg`,
-              channel: v.ownerText?.runs?.[0]?.text || "Channel",
-            };
-          });
-
-        if (validVideos.length > 0) {
-          results = validVideos;
-          break;
-        }
-      }
-    }
-
-    return results.slice(0, 10);
-  } catch (error) {
-    return [];
-  }
-}
 
 async function handleAuthCode(code: string, tabId?: number) {
   try {

@@ -186,6 +186,12 @@ export class UIInjectionService {
         overlay.style.left = `${rect.left}px`;
         overlay.style.width = `${rect.width}px`;
         overlay.style.height = `${rect.height - 36}px`;
+
+        /**
+         * Z-Index note:
+         *
+         * This overlay has a z-index of 1 to ensure the problem model on Leetcode can appear abovve it.
+         */
         overlay.style.zIndex = "1";
         overlay.style.display = overlay.style.display || "none";
         overlay.style.overflowY = "auto";

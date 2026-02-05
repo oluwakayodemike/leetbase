@@ -1,12 +1,11 @@
-import { useEffect } from "react";
 import ReactDOM from "react-dom/client";
+import { useEffect, useRef } from "react";
 import type { PlasmoCSConfig } from "plasmo";
 
 import { VideoTab } from "~components/video-tab";
 import { useSettings } from "~hooks/use-settings";
 import { CHROME_EVENTS } from "~constants/events";
 import { STORAGE_KEYS } from "~constants/storage";
-import { CommentModal } from "~components/comment-modal";
 import { LeetCodeDOMService } from "~services/leetcode-dom";
 
 export const config: PlasmoCSConfig = {
@@ -16,6 +15,11 @@ export const config: PlasmoCSConfig = {
 
 export default function LeetCodeListener() {
   const { settings, isLoading } = useSettings();
+  const settingsRef = useRef(settings);
+
+  useEffect(() => {
+    settingsRef.current = settings;
+  }, [settings]);
 
   useEffect(() => {
     const handleGlobalInteraction = (e: MouseEvent) => {
@@ -142,38 +146,18 @@ export default function LeetCodeListener() {
 
     // Only sync if submission was accepted (not Wrong Answer, Time Limit Exceeded, etc.)
     if (resultElement && resultElement.textContent?.trim() === "Accepted") {
-      const result = await chrome.storage.local.get(STORAGE_KEYS.SETTINGS);
-      const settings = result?.[STORAGE_KEYS.SETTINGS];
-      const addComments = settings?.addComments ?? false;
-
-      let userComment = "";
-      if (addComments) {
-        const problemTitle = document.title.split(" - ")[0] || "Problem";
-        userComment = await showCommentModal(problemTitle);
-      }
-
-      showSyncButton();
-
       const submissionId = await LeetCodeDOMService.waitForSubmissionResult();
       if (submissionId) {
-        await syncSubmission(submissionId, userComment);
+        await syncSubmission(submissionId);
       }
     }
   };
 
-  const syncSubmission = async (submissionId: string, userComment?: string) => {
+  const syncSubmission = async (submissionId: string) => {
     const data = await LeetCodeDOMService.fetchSubmissionData(submissionId);
 
     if (data) {
-      let { problem, submission } = data;
-
-      if (userComment && userComment.trim()) {
-        const commentLines = userComment
-          .split("\n")
-          .map((line) => `// ${line}`)
-          .join("\n");
-        submission.code = `${commentLines}\n\n${submission.code}`;
-      }
+      const { problem, submission } = data;
 
       try {
         await chrome.runtime.sendMessage({
@@ -184,37 +168,6 @@ export default function LeetCodeListener() {
         console.error("LeetBase: Sync failed", e);
       }
     }
-  };
-
-  const showCommentModal = (problemTitle: string): Promise<string> => {
-    return new Promise((resolve) => {
-      const modalContainer = document.createElement("div");
-      modalContainer.id = "leetbase-comment-modal";
-      document.body.appendChild(modalContainer);
-
-      const root = ReactDOM.createRoot(modalContainer);
-
-      const handleSave = (comment: string) => {
-        root.unmount();
-        modalContainer.remove();
-        resolve(comment);
-      };
-
-      const handleClose = () => {
-        root.unmount();
-        modalContainer.remove();
-        resolve("");
-      };
-
-      root.render(
-        <CommentModal
-          isOpen={true}
-          onClose={handleClose}
-          onSave={handleSave}
-          problemTitle={problemTitle}
-        />
-      );
-    });
   };
 
   const showSyncButton = () => {

@@ -9,6 +9,7 @@ import { Switch } from "~components/switch";
 import { Button } from "~components/buttton";
 import { SYNC_EVENTS } from "~constants/sync";
 import { Spinner } from "~components/spinner";
+import { getRelativeTime } from "~lib/utils";
 import { STORAGE_KEYS } from "~constants/storage";
 import { useSettings } from "~hooks/use-settings";
 import { CHROME_EVENTS } from "~constants/events";
@@ -226,14 +227,6 @@ export const SettingsTab = ({
           </div>
 
           <div className="flex items-center justify-between">
-            <span className="font-medium text-sm">Add comments to code</span>
-            <Switch
-              checked={settings.addComments}
-              onCheckedChange={(val) => updateSetting("addComments", val)}
-            />
-          </div>
-
-          <div className="flex items-center justify-between">
             <span className="font-medium text-sm">Show Youtube video solutions</span>
             <Switch
               checked={settings.showVideoSolutions}
@@ -362,7 +355,7 @@ export const SettingsTab = ({
                   )}
                   <span className="text-[10px] text-muted-foreground mt-1.5 font-mono">
                     Last synced:{" "}
-                    {settings.lastSynced ? new Date(settings.lastSynced).toLocaleString() : "Never"}
+                    {settings.lastSynced ? getRelativeTime(settings.lastSynced) : "Never"}
                   </span>
                 </div>
                 <Button

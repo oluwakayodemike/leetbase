@@ -56,7 +56,7 @@ const PlasmoOverlay = () => {
           const data = await LeetCodeDOMService.fetchSubmissionData(submissionId);
 
           if (!data) {
-            throw new Error("Failed to fetch submission details");
+            return;
           }
 
           const { problem, submission } = data;

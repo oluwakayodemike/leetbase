@@ -222,8 +222,6 @@ export const GitHubService = {
         newContent,
         `Update README for ${problem.title}`
       );
-    } catch (error) {
-      console.error("Failed to update README", error);
-    }
+    } catch {}
   },
 };

@@ -1,8 +1,8 @@
 import type { LeetCodeStats, LeetCodeStreak, RecentSubmission } from "~types/leetcode";
 export class LeetCodeAPIService {
-  private static readonly GRAPHQL_URL = "https://leetcode.com/graphql";
   private static cachedUsername: string | null = null;
   private static problemsCache: Map<string, any> | null = null;
+  private static readonly GRAPHQL_URL = "https://leetcode.com/graphql";
 
   private static async getAllProblems(): Promise<Map<string, any>> {
     if (this.problemsCache) {
@@ -57,17 +57,12 @@ export class LeetCodeAPIService {
         });
 
         if (!response.ok) {
-          console.error(`Failed to fetch problems batch at skip=${skip}`);
           break;
         }
 
         const data = await response.json();
         const questions = data.data?.problemsetQuestionList?.questions || [];
         const total = data.data?.problemsetQuestionList?.total || 0;
-
-        console.log(
-          `    📥 Fetched ${questions.length} problems (${skip + questions.length}/${total})...`
-        );
 
         for (const q of questions) {
           this.problemsCache.set(q.questionFrontendId, q);
@@ -85,8 +80,7 @@ export class LeetCodeAPIService {
       }
 
       return this.problemsCache;
-    } catch (error) {
-      console.error("Failed to fetch all problems:", error);
+    } catch {
       return new Map();
     }
   }
@@ -98,7 +92,7 @@ export class LeetCodeAPIService {
       const basicInfo = problems.get(questionId);
 
       if (!basicInfo) {
-        const nearbyKeys = Array.from(problems.keys())
+        Array.from(problems.keys())
           .filter((k) => {
             const keyNum = parseInt(k);
             const targetNum = parseInt(questionId);
@@ -110,7 +104,7 @@ export class LeetCodeAPIService {
       }
 
       return await this.getProblemBySlug(basicInfo.titleSlug);
-    } catch (error) {
+    } catch {
       return null;
     }
   }
@@ -119,7 +113,6 @@ export class LeetCodeAPIService {
     if (!username) {
       username = await this.detectUsername();
       if (!username) {
-        console.error("Could not detect username");
         return new Set();
       }
     }
@@ -159,7 +152,6 @@ export class LeetCodeAPIService {
       });
 
       if (!response.ok) {
-        console.error("Failed to fetch user profile");
         return new Set();
       }
 
@@ -248,7 +240,7 @@ export class LeetCodeAPIService {
       const data = await response.json();
       this.cachedUsername = data.data?.userStatus?.username || null;
       return this.cachedUsername;
-    } catch (error) {
+    } catch {
       return null;
     }
   }
@@ -311,7 +303,7 @@ export class LeetCodeAPIService {
         totalMedium,
         totalHard,
       };
-    } catch (error) {
+    } catch {
       return null;
     }
   }
@@ -353,7 +345,7 @@ export class LeetCodeAPIService {
         currentStreak: streak,
         longestStreak: streak,
       };
-    } catch (error) {
+    } catch {
       return null;
     }
   }
@@ -412,7 +404,7 @@ export class LeetCodeAPIService {
       }
 
       return results;
-    } catch (error) {
+    } catch {
       return [];
     }
   }
@@ -442,7 +434,7 @@ export class LeetCodeAPIService {
 
       const data = await response.json();
       return data.data?.question?.difficulty || null;
-    } catch (error) {
+    } catch {
       return null;
     }
   }
@@ -491,8 +483,7 @@ export class LeetCodeAPIService {
       const uniqueSlugs = [...new Set(recentSubs.map((sub) => sub.titleSlug))];
 
       return uniqueSlugs;
-    } catch (error) {
-      console.error("Failed to fetch all submissions:", error);
+    } catch {
       return [];
     }
   }

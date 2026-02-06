@@ -27,7 +27,7 @@ export function CTA() {
             <Link href="https://chrome.google.com/webstore" target="_blank">
               <Button size="lg" className="h-14 px-8 text-lg gap-2">
                 <Chrome className="w-6 h-6" />
-                Add to Chrome - It's Free
+                Add to Chrome - It&apos;s Free
               </Button>
             </Link>
           </div>

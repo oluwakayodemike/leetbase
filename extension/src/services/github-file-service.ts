@@ -88,7 +88,7 @@ export class GitHubFileService {
         let hintsSection = "";
 
         if (problem.hints && problem.hints.length > 0) {
-          hintsSection = `\n\n<p><strong>Hints<strong></p>\n<ul>\n${problem.hints.map((h) => `<li>${h}</li>`).join("\n")}\n</ul>`;
+          hintsSection = `\n\n<p><strong>Hints</strong></p>\n<ul>\n${problem.hints.map((h) => `<li>${h}</li>`).join("\n")}\n</ul>`;
         }
 
         const readmeTitle =

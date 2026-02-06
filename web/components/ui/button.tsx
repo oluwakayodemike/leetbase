@@ -21,8 +21,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
           {
             "bg-primary text-primary-foreground hover:bg-primary/90":
               variant === "default",
-            "border border-input bg-background hover:bg-accent hover:text-accent-foreground":
-              variant === "outline",
+            "border border-input bg-background": variant === "outline",
             "hover:bg-accent hover:text-accent-foreground": variant === "ghost",
             "text-primary underline-offset-4 hover:underline":
               variant === "link",

@@ -27,21 +27,7 @@ export function Hero() {
             className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-semibold tracking-tight text-foreground max-w-4xl"
           >
             Master LeetCode with{" "}
-            <span className="text-primary relative inline-block">
-              LeetBase
-              <svg
-                className="absolute w-full h-3 -bottom-1 left-0 text-primary/20 -z-10"
-                viewBox="0 0 100 10"
-                preserveAspectRatio="none"
-              >
-                <path
-                  d="M0 5 Q 50 10 100 5"
-                  stroke="currentColor"
-                  strokeWidth="8"
-                  fill="none"
-                />
-              </svg>
-            </span>
+            <span className="text-primary relative inline-block">LeetBase</span>
           </motion.h1>
 
           <motion.p
@@ -61,7 +47,6 @@ export function Hero() {
             transition={{ duration: 0.5, delay: 0.3 }}
             className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto"
           >
-            {/* Mobile: Buttons extend to end of screen (w-full) */}
             <Link
               href="https://chrome.google.com/webstore"
               target="_blank"
@@ -94,7 +79,7 @@ export function Hero() {
                 <Button
                   variant="outline"
                   size="lg"
-                  className="h-12 px-8 text-base gap-2 w-full cursor-pointer border-2 hover:bg-muted font-bold"
+                  className="h-12 px-8 text-base gap-2 w-full cursor-pointer border-2 font-bold"
                 >
                   <Github className="w-5 h-5" />
                   View Source

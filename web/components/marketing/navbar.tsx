@@ -40,17 +40,17 @@ export function Navbar() {
             >
               FAQ
             </Link>
-          </nav>
 
-          <div className="hidden md:flex items-center gap-6">
             <Link
               href="https://github.com/test/leetbase"
               target="_blank"
               className="flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
             >
-              <Star className="h-4 w-4" />
-              <span>Star on GitHub</span>
+              Star on GitHub
             </Link>
+          </nav>
+
+          <div className="hidden md:flex items-center gap-6">
             <Link href="https://chrome.google.com/webstore" target="_blank">
               <Button className="cursor-pointer gap-2">
                 <Chrome className="h-4 w-4" />

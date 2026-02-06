@@ -1,16 +1,16 @@
 "use client";
-
-import { useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
+import Image from "next/image";
+import { useState } from "react";
 import { Menu, X, Star, Chrome } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 
 export function Navbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-[100] w-full border-b border-border/40 bg-background/95 backdrop-blur-lg supports-backdrop-filter:bg-background/60">
+    <header className="sticky top-0 z-100 w-full border-b border-border/40 bg-background/95 backdrop-blur-lg supports-backdrop-filter:bg-background/60">
       <div className="container mx-auto px-4 md:px-8">
         <div className="flex h-16 items-center justify-between relative">
           <div className="flex items-center gap-2">
@@ -54,12 +54,11 @@ export function Navbar() {
             <Link href="https://chrome.google.com/webstore" target="_blank">
               <Button className="cursor-pointer gap-2">
                 <Chrome className="h-4 w-4" />
-                Download Extension
+                Install Extension
               </Button>
             </Link>
           </div>
 
-          {/* Mobile Toggle */}
           <button
             className="md:hidden p-2 text-foreground cursor-pointer"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
@@ -68,7 +67,6 @@ export function Navbar() {
           </button>
         </div>
 
-        {/* Mobile Menu - Inline expansion like inspiration example */}
         {isMobileMenuOpen && (
           <div className="md:hidden py-4 border-t border-border/40">
             <nav className="flex flex-col space-y-4">

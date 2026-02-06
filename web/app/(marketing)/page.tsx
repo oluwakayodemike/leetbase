@@ -1,7 +1,15 @@
-import React from "react";
+import { Hero } from "@/components/marketing/hero";
+import { Features } from "@/components/marketing/features";
+import { FAQSection } from "@/components/marketing/faq-section";
+import { CTA } from "@/components/marketing/cta";
 
-const HomePage = () => {
-  return <div>HomePage</div>;
-};
-
-export default HomePage;
+export default function Home() {
+  return (
+    <>
+      <Hero />
+      <Features />
+      <FAQSection />
+      <CTA />
+    </>
+  );
+}

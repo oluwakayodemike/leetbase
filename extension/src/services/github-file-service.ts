@@ -9,7 +9,7 @@ export class GitHubFileService {
     problem: LeetCodeProblem,
     submission: Submission,
     settings: { groupByDifficulty?: boolean; syncMultiple?: boolean }
-  ): Promise<void> {
+  ): Promise<{ skipped: boolean }> {
     const ext = GitHubFileService.getExtension(submission.language);
 
     let cleanSlug = problem.slug || "unknown-problem";
@@ -31,6 +31,13 @@ export class GitHubFileService {
 
     let filename = `${cleanSlug}.${ext}`;
     const baseFilePath = `${folderPath}/${filename}`;
+
+    if (!settings.syncMultiple) {
+      const fileExists = await GitHubService.checkFileExists(token, username, repo, baseFilePath);
+      if (fileExists) {
+        return { skipped: true };
+      }
+    }
 
     if (settings.syncMultiple) {
       const baseFileExists = await GitHubService.checkFileExists(
@@ -81,7 +88,7 @@ export class GitHubFileService {
         let hintsSection = "";
 
         if (problem.hints && problem.hints.length > 0) {
-          hintsSection = `\n\n<h3>Hints</h3>\n${problem.hints.map((h) => `- ${h}`).join("\n")}`;
+          hintsSection = `\n\n<p><strong>Hints<strong></p>\n<ul>\n${problem.hints.map((h) => `<li>${h}</li>`).join("\n")}\n</ul>`;
         }
 
         const readmeTitle =
@@ -104,6 +111,8 @@ export class GitHubFileService {
     }
 
     await GitHubService.updateReadme(token, username, repo, problem, filePath);
+
+    return { skipped: false };
   }
 
   static getExtension(language: string): string {

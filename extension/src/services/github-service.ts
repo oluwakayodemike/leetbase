@@ -111,13 +111,18 @@ export const GitHubService = {
           .reduce((data, byte) => data + String.fromCharCode(byte), "")
       );
 
+      const requestBody: any = {
+        message,
+        content: contentEncoded,
+      };
+
+      if (sha) {
+        requestBody.sha = sha;
+      }
+
       await axios.put(
         `https://api.github.com/repos/${owner}/${repo}/contents/${path}`,
-        {
-          message,
-          content: contentEncoded,
-          sha,
-        },
+        requestBody,
         {
           headers: {
             Authorization: `token ${accessToken}`,
@@ -207,6 +212,13 @@ export const GitHubService = {
 
       const escapedId = problemId.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       const rowRegex = new RegExp(`\\|\\s*${escapedId}\\s*\\|.*`, "g");
+
+      const existingMatch = newContent.match(rowRegex);
+
+      // Only update if row doesn't exist or content changed
+      if (existingMatch && existingMatch[0] === row) {
+        return; // Row already exists with same content, skip update
+      }
 
       if (rowRegex.test(newContent)) {
         newContent = newContent.replace(rowRegex, row);

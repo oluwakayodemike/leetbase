@@ -1,10 +1,9 @@
+import { useEffect, useState } from "react";
 import type { PlasmoCSConfig } from "plasmo";
-import { useEffect, useRef, useState } from "react";
 
 import { Toast } from "~components/toast";
 import cssText from "data-text:~style.css";
-import { CHROME_EVENTS } from "~constants/events";
-import { LeetCodeDOMService } from "~services/leetcode-dom";
+import { DOM_EVENTS } from "~constants/events";
 
 export const config: PlasmoCSConfig = {
   matches: ["<all_urls>"],
@@ -28,7 +27,6 @@ export const getStyle = (): HTMLStyleElement => {
 };
 
 const PlasmoOverlay = () => {
-  const attachedButtons = useRef(new WeakSet<Element>());
   const [toastState, setToastState] = useState<{
     visible: boolean;
     message: string;
@@ -48,49 +46,15 @@ const PlasmoOverlay = () => {
   };
 
   useEffect(() => {
-    const handleSubmit = async () => {
-      const submissionId = await LeetCodeDOMService.waitForSubmissionResult();
-
-      if (submissionId) {
-        try {
-          const data = await LeetCodeDOMService.fetchSubmissionData(submissionId);
-
-          if (!data) {
-            return;
-          }
-
-          const { problem, submission } = data;
-
-          showToast("Syncing to GitHub...", "loading");
-
-          const response = await chrome.runtime.sendMessage({
-            type: CHROME_EVENTS.SUBMIT_TO_GITHUB,
-            payload: { problem, submission },
-          });
-
-          if (response?.error) {
-            showToast(`Sync failed: ${response.error}`, "error");
-          } else {
-            showToast("Synced to GitHub!", "success");
-          }
-        } catch (error) {
-          showToast("An error occurred while syncing.", "error");
-        }
-      }
+    const handleToastEvent = (event: CustomEvent) => {
+      const { message, toastType } = event.detail;
+      showToast(message, toastType);
     };
 
-    const attachHandler = () => {
-      const submitBtn = document.querySelector('button[data-e2e-locator="console-submit-button"]');
-      if (submitBtn && !attachedButtons.current.has(submitBtn)) {
-        submitBtn.addEventListener("click", handleSubmit);
-        attachedButtons.current.add(submitBtn);
-      }
-    };
-
-    const intervalId = setInterval(attachHandler, 1000);
+    window.addEventListener(DOM_EVENTS.SHOW_TOAST, handleToastEvent as EventListener);
 
     return () => {
-      clearInterval(intervalId);
+      window.removeEventListener(DOM_EVENTS.SHOW_TOAST, handleToastEvent as EventListener);
     };
   }, []);
 

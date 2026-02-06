@@ -6,3 +6,7 @@ export const CHROME_EVENTS = {
   FETCH_YOUTUBE_ID: "FETCH_YOUTUBE_ID",
   LEETCODE_SUBMISSION: "LEETCODE_SUBMISSION",
 } as const;
+
+export const DOM_EVENTS = {
+  SHOW_TOAST: "LEETBASE_SHOW_TOAST",
+} as const;

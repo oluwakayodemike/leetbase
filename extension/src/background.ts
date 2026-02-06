@@ -96,7 +96,7 @@ async function handleSubmitToGithub(payload: { submission: any; problem: any }) 
 
   const { submission, problem } = payload;
 
-  await GitHubFileService.syncSubmissionToGitHub(
+  const result = await GitHubFileService.syncSubmissionToGitHub(
     user.token,
     user.username,
     settings.connectedRepo,
@@ -108,7 +108,7 @@ async function handleSubmitToGithub(payload: { submission: any; problem: any }) 
     }
   );
 
-  return { success: true };
+  return { success: true, skipped: result.skipped };
 }
 
 let syncCancelled = false;

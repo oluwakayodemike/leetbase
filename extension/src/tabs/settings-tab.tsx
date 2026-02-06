@@ -7,9 +7,9 @@ import { Folder, RefreshCw } from "lucide-react";
 import { useAuth } from "~hooks/use-auth";
 import { Switch } from "~components/switch";
 import { Button } from "~components/buttton";
+import { getRelativeTime } from "~lib/utils";
 import { SYNC_EVENTS } from "~constants/sync";
 import { Spinner } from "~components/spinner";
-import { getRelativeTime } from "~lib/utils";
 import { STORAGE_KEYS } from "~constants/storage";
 import { useSettings } from "~hooks/use-settings";
 import { CHROME_EVENTS } from "~constants/events";
@@ -213,8 +213,11 @@ export const SettingsTab = ({
           <div className="flex items-center justify-between">
             <span className="font-medium text-sm">Submit only new solutions</span>
             <Switch
-              checked={settings.newSolutionsOnly}
-              onCheckedChange={(val) => updateSetting("newSolutionsOnly", val)}
+              checked={!settings.syncMultiple}
+              onCheckedChange={(val) => {
+                // When checked (true), set syncMultiple to false
+                updateSetting("syncMultiple", !val);
+              }}
             />
           </div>
 
@@ -222,7 +225,9 @@ export const SettingsTab = ({
             <span className="font-medium text-sm max-w-[80%]">Sync multiple submissions</span>
             <Switch
               checked={settings.syncMultiple}
-              onCheckedChange={(val) => updateSetting("syncMultiple", val)}
+              onCheckedChange={(val) => {
+                updateSetting("syncMultiple", val);
+              }}
             />
           </div>
 

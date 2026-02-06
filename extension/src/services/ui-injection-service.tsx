@@ -8,11 +8,18 @@ export class UIInjectionService {
    * Injects the manual sync button on submission pages
    * @param syncCallback - Callback function to execute when sync button is clicked
    */
-  static injectManualSyncButton(syncCallback: (submissionId: string) => Promise<void>): void {
+  static injectManualSyncButton(syncCallback: (submissionId: string) => Promise<{ skipped?: boolean; error?: string } | null>): void {
     const url = window.location.href;
     const isSubmissionPage = url.includes("/submissions/");
 
-    if (!isSubmissionPage) return;
+    // Remove button if not on submission page
+    if (!isSubmissionPage) {
+      const existingBtn = document.querySelector(".leetbase-sync-btn");
+      if (existingBtn) {
+        existingBtn.remove();
+      }
+      return;
+    }
 
     const submitBtn = document.querySelector('[data-e2e-locator="console-submit-button"]');
     if (!submitBtn) return;
@@ -66,9 +73,16 @@ export class UIInjectionService {
           btn.disabled = true;
           btn.style.opacity = "0.7";
 
-          await syncCallback(match[1]);
+          const result = await syncCallback(match[1]);
 
-          btn.innerHTML = `<span>✓ Synced</span>`;
+          if (result?.error) {
+            btn.innerHTML = `<span>✗ Failed</span>`;
+          } else if (result?.skipped) {
+            btn.innerHTML = `<span>✓ Already synced</span>`;
+          } else {
+            btn.innerHTML = `<span>✓ Synced</span>`;
+          }
+          
           setTimeout(() => {
             btn.innerHTML = originalContent;
             btn.disabled = false;

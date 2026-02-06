@@ -2,10 +2,10 @@ import { useEffect, useRef } from "react";
 import type { PlasmoCSConfig } from "plasmo";
 
 import { waitForElement } from "~lib/dom-utils";
-import { CHROME_EVENTS, DOM_EVENTS } from "~constants/events";
-import { useSettings } from "~hooks/use-settings";
 import { STORAGE_KEYS } from "~constants/storage";
+import { useSettings } from "~hooks/use-settings";
 import { LeetCodeDOMService } from "~services/leetcode-dom";
+import { CHROME_EVENTS, DOM_EVENTS } from "~constants/events";
 import { UIInjectionService } from "~services/ui-injection-service";
 
 export const config: PlasmoCSConfig = {
@@ -115,7 +115,6 @@ export default function LeetCodeListener() {
   }, [isLoading, settings]);
 
   const handleSubmit = async () => {
-    // Prevent concurrent executions
     if (isSyncing.current) {
       return;
     }
@@ -126,26 +125,27 @@ export default function LeetCodeListener() {
     const submissionResultSelector = 'span[data-e2e-locator="submission-result"]';
     const resultElement = await waitForElement(submissionResultSelector);
 
-    // Only sync if submission was accepted (not Wrong Answer, Time Limit Exceeded, etc.)
     if (resultElement && resultElement.textContent?.trim() === "Accepted") {
       UIInjectionService.showSyncButton();
       const submissionId = await LeetCodeDOMService.waitForSubmissionResult();
       if (submissionId) {
-        // Show loading toast
         window.dispatchEvent(
           new CustomEvent(DOM_EVENTS.SHOW_TOAST, {
             detail: { message: "Syncing to GitHub...", toastType: "loading" },
           })
         );
 
-        await syncSubmission(submissionId);
+        await syncSubmission(submissionId, false);
       }
     }
 
     isSyncing.current = false;
   };
 
-  const syncSubmission = async (submissionId: string) => {
+  const syncSubmission = async (
+    submissionId: string,
+    fromManualButton = false
+  ): Promise<{ skipped?: boolean; error?: string } | null> => {
     const data = await LeetCodeDOMService.fetchSubmissionData(submissionId);
 
     if (data) {
@@ -157,38 +157,54 @@ export default function LeetCodeListener() {
           payload: { problem, submission },
         });
 
+        let result: { skipped?: boolean; error?: string } | null = null;
+        let toastMessage = "";
+        let toastType: "success" | "error" = "success";
+
         if (response?.error) {
-          window.dispatchEvent(
-            new CustomEvent(DOM_EVENTS.SHOW_TOAST, {
-              detail: { message: `Sync failed: ${response.error}`, toastType: "error" },
-            })
-          );
+          result = { error: response.error };
+          toastMessage = `Sync failed: ${response.error}`;
+          toastType = "error";
         } else if (response?.skipped) {
-          window.dispatchEvent(
-            new CustomEvent(DOM_EVENTS.SHOW_TOAST, {
-              detail: { message: "Problem already synced!", toastType: "success" },
-            })
-          );
+          result = { skipped: true };
+          toastMessage = "Problem already synced!";
+          toastType = "success";
         } else {
+          result = { skipped: false };
+          toastMessage = "Synced to GitHub!";
+          toastType = "success";
+        }
+
+        /*
+          We should only show toast if not triggered from manual button
+        */
+        if (!fromManualButton && toastMessage) {
           window.dispatchEvent(
             new CustomEvent(DOM_EVENTS.SHOW_TOAST, {
-              detail: { message: "Synced to GitHub!", toastType: "success" },
+              detail: { message: toastMessage, toastType },
             })
           );
         }
+
+        return result;
       } catch (e) {
-        console.error("LeetBase: Sync failed", e);
-        window.dispatchEvent(
-          new CustomEvent(DOM_EVENTS.SHOW_TOAST, {
-            detail: { message: "An error occurred while syncing.", toastType: "error" },
-          })
-        );
+        if (!fromManualButton) {
+          window.dispatchEvent(
+            new CustomEvent(DOM_EVENTS.SHOW_TOAST, {
+              detail: { message: "An error occurred while syncing.", toastType: "error" },
+            })
+          );
+        }
+
+        return { error: "An error occurred while syncing." };
       }
     }
+
+    return null;
   };
 
   const injectManualSyncButton = () => {
-    UIInjectionService.injectManualSyncButton(syncSubmission);
+    UIInjectionService.injectManualSyncButton((submissionId) => syncSubmission(submissionId, true));
   };
 
   const injectVideoTab = async () => {

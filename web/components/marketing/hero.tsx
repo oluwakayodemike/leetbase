@@ -24,7 +24,7 @@ export function Hero() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.1 }}
-            className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-foreground max-w-4xl"
+            className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-semibold tracking-tight text-foreground max-w-4xl"
           >
             Master LeetCode with{" "}
             <span className="text-primary relative inline-block">
@@ -48,7 +48,7 @@ export function Hero() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.2 }}
-            className="text-lg md:text-xl text-muted-foreground max-w-2xl font-sans"
+            className="text-base sm:text-lg md:text-xl text-muted-foreground max-w-2xl font-sans"
           >
             The ultimate companion for competitive programming. Automatically
             sync solutions to GitHub, watch helper videos, and analyze your
@@ -62,8 +62,16 @@ export function Hero() {
             className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto"
           >
             {/* Mobile: Buttons extend to end of screen (w-full) */}
-            <Link href="https://chrome.google.com/webstore" target="_blank" className="w-full sm:w-auto">
-              <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} className="w-full">
+            <Link
+              href="https://chrome.google.com/webstore"
+              target="_blank"
+              className="w-full sm:w-auto"
+            >
+              <motion.div
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                className="w-full"
+              >
                 <Button
                   size="lg"
                   className="h-12 px-8 text-base gap-2 w-full cursor-pointer shadow-lg hover:shadow-xl transition-all font-bold"
@@ -73,8 +81,16 @@ export function Hero() {
                 </Button>
               </motion.div>
             </Link>
-            <Link href="https://github.com/test/leetbase" target="_blank" className="w-full sm:w-auto">
-              <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} className="w-full">
+            <Link
+              href="https://github.com/test/leetbase"
+              target="_blank"
+              className="w-full sm:w-auto"
+            >
+              <motion.div
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                className="w-full"
+              >
                 <Button
                   variant="outline"
                   size="lg"
@@ -90,7 +106,12 @@ export function Hero() {
           <motion.div
             initial={{ opacity: 0, scale: 0.95, y: 40 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.4, type: "spring", bounce: 0.2 }}
+            transition={{
+              duration: 0.8,
+              delay: 0.4,
+              type: "spring",
+              bounce: 0.2,
+            }}
             className="w-full max-w-6xl mt-12 md:mt-16 p-2 rounded-xl bg-white border border-border/50 shadow-2xl ring-1 ring-black/5"
           >
             <div className="w-full aspect-[16/9] bg-background rounded-lg overflow-hidden relative group border border-border/50">

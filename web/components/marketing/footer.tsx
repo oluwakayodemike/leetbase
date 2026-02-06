@@ -9,7 +9,12 @@ export function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           <div className="space-y-4 md:col-span-2">
             <Link href="/" className="flex items-center gap-2">
-              <Image src="/logo.svg" alt="LeetBase Logo" width={32} height={32} />
+              <Image
+                src="/logo.svg"
+                alt="LeetBase Logo"
+                width={32}
+                height={32}
+              />
               <span className="font-baijamjuree text-xl font-bold tracking-tight">
                 LeetBase
               </span>
@@ -21,7 +26,9 @@ export function Footer() {
           </div>
 
           <div>
-            <h3 className="font-baijamjuree font-semibold mb-4 text-sm">Product</h3>
+            <h3 className="font-baijamjuree font-semibold mb-4 text-sm">
+              Product
+            </h3>
             <ul className="space-y-3 text-sm text-muted-foreground">
               <li>
                 <Link
@@ -51,7 +58,9 @@ export function Footer() {
           </div>
 
           <div>
-            <h3 className="font-baijamjuree font-semibold mb-4 text-sm">Community</h3>
+            <h3 className="font-baijamjuree font-semibold mb-4 text-sm">
+              Community
+            </h3>
             <ul className="space-y-3 text-sm text-muted-foreground">
               <li>
                 <Link
@@ -79,9 +88,9 @@ export function Footer() {
             <span>Built with</span>
             <Zap className="w-4 h-4 text-yellow-500 fill-yellow-500" />
             <span>by</span>
-            <Link 
-              href="https://adedoyin.dev" 
-              target="_blank" 
+            <Link
+              href="https://adedoyin.dev"
+              target="_blank"
               className="font-medium text-foreground hover:underline underline-offset-4"
             >
               Adedoyin Emmanuel Adeniyi

@@ -19,9 +19,22 @@
 
 @theme {
   --font-family-sans: var(--font-dmsans), ui-sans-serif, system-ui, sans-serif;
-  --font-family-baijamjuree:
-    var(--font-baijamjuree), ui-sans-serif, system-ui, sans-serif;
+  --font-family-dmsans:
+    var(--font-dmsans), ui-sans-serif, system-ui, sans-serif;
+}
 
+@theme inline {
+  --font-family-sans: var(--font-dmsans), ui-sans-serif, system-ui, sans-serif;
+  --font-family-dmsans:
+    var(--font-dmsans), ui-sans-serif, system-ui, sans-serif;
+
+  --font-sans: DM Sans, sans-serif;
+  --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+  --font-mono: Space Mono, monospace;
+
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --font-serif: var(--font-serif);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
@@ -62,19 +75,9 @@
 body {
   color: var(--foreground);
   background: var(--background);
-  font-family: var(--font-dmsans), Arial, Helvetica, sans-serif;
   background-image: radial-gradient(var(--color-border) 1px, transparent 1px);
   background-size: 24px 24px;
   background-attachment: fixed;
-}
-
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  font-family: var(--font-baijamjuree), Arial, Helvetica, sans-serif;
 }
 
 button {

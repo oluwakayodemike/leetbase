@@ -1,19 +1,10 @@
 import type { Metadata } from "next";
-import { DM_Sans, Bai_Jamjuree } from "next/font/google";
+import { DM_Sans } from "next/font/google";
 import "./globals.css";
 
 const dmSans = DM_Sans({
   subsets: ["latin"],
-  variable: "--font-dmsans",
   weight: ["100", "200", "300", "400", "500", "700"],
-});
-
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-const baiJamjuree = Bai_Jamjuree({
-  subsets: ["latin"],
-  weight: ["200", "300", "400", "500", "600", "700"],
-  variable: "--font-baijamjuree",
-  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -94,11 +85,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body
-        className={`${dmSans.className} ${baiJamjuree.variable} antialiased font-sans`}
-      >
-        {children}
-      </body>
+      <body className={`${dmSans.className} font-sans`}>{children}</body>
     </html>
   );
 }

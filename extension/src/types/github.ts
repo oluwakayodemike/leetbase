@@ -107,3 +107,9 @@ export interface GitHubContent {
   download_url: string;
   type: "file" | "dir";
 }
+
+export interface GitHubFileUpdateRequest {
+  sha?: string;
+  message: string;
+  content: string;
+}

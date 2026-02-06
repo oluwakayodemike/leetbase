@@ -1,5 +1,5 @@
 import { CHROME_EVENTS } from "~constants/events";
-import type { LeetCodeProblem, Submission } from "~types/leetcode";
+import type { LeetCodeProblem, Submission, LeetCodeTopicTag } from "~types/leetcode";
 
 export const LeetCodeDOMService = {
   waitForSubmissionResult: async (): Promise<string | null> => {
@@ -71,7 +71,7 @@ export const LeetCodeDOMService = {
         description: details.question.content,
         id: details.question.questionFrontendId,
         difficulty: details.question.difficulty,
-        tags: details.question.topicTags.map((t: any) => t.name),
+        tags: details.question.topicTags.map((t: LeetCodeTopicTag) => t.name),
         url: `https://leetcode.com/problems/${details.question.titleSlug}/`,
       };
 

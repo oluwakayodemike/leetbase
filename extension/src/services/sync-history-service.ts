@@ -1,12 +1,37 @@
+import type {
+  Submission,
+  LeetCodeProblem,
+  LeetCodeTopicTag,
+  LeetCodeGraphQLError,
+  LeetCodeStatStatusPair,
+  LeetCodeSubmissionDetail,
+} from "~types/leetcode";
 import { GitHubFileService } from "./github-file-service";
 import { LeetCodeAPIService } from "./leetcode-api-service";
-import type { LeetCodeProblem, Submission } from "~types/leetcode";
 
 interface SyncProgress {
   total: number;
   synced: number;
   failed: number;
   current: string;
+}
+
+interface SubmissionTracker {
+  id: string;
+  lang: string;
+  title: string;
+  langName: string;
+  timestamp: number;
+}
+
+interface SubmissionWithCode {
+  lang: string;
+  code?: string;
+  title: string;
+  langName: string;
+  titleSlug: string;
+  timestamp: string;
+  questionId: string;
 }
 
 export class SyncHistoryService {
@@ -60,7 +85,7 @@ export class SyncHistoryService {
             title: problemDetails.title,
             slug: problemDetails.titleSlug,
             difficulty: problemDetails.difficulty,
-            tags: problemDetails.topicTags?.map((t: any) => t.name) || [],
+            tags: problemDetails.topicTags?.map((t: LeetCodeTopicTag) => t.name) || [],
             description: problemDetails.content,
             hints: problemDetails.hints || [],
             images: [],
@@ -139,7 +164,7 @@ export class SyncHistoryService {
     }
   }
 
-  private static async getSolvedProblems(): Promise<any[]> {
+  private static async getSolvedProblems(): Promise<LeetCodeStatStatusPair[]> {
     try {
       const response = await fetch("https://leetcode.com/api/problems/all/", {
         method: "GET",
@@ -157,7 +182,7 @@ export class SyncHistoryService {
       }
 
       const solvedProblems = data.stat_status_pairs.filter(
-        (problem: any) => problem.status === "ac"
+        (problem: LeetCodeStatStatusPair) => problem.status === "ac"
       );
 
       return solvedProblems;
@@ -166,11 +191,13 @@ export class SyncHistoryService {
     }
   }
 
-  private static async getSubmissionsByLanguage(titleSlug: string): Promise<Record<string, any>> {
+  private static async getSubmissionsByLanguage(
+    titleSlug: string
+  ): Promise<Record<string, SubmissionWithCode>> {
     try {
       await this.delay(this.SUBMISSION_DELAY);
 
-      let allSubmissions: any[] = [];
+      let allSubmissions: LeetCodeSubmissionDetail[] = [];
       let offset = 0;
       let hasNext = true;
       let lastKey = null;
@@ -227,7 +254,9 @@ export class SyncHistoryService {
         const data = await response.json();
 
         if (data.errors) {
-          throw new Error(`GraphQL errors: ${data.errors.map((e: any) => e.message).join(", ")}`);
+          throw new Error(
+            `GraphQL errors: ${data.errors.map((e: LeetCodeGraphQLError) => e.message).join(", ")}`
+          );
         }
 
         if (!data.data || !data.data.questionSubmissionList) {
@@ -246,13 +275,15 @@ export class SyncHistoryService {
         }
       }
 
-      const acceptedSubmissions = allSubmissions.filter((sub: any) => sub.status === 10);
+      const acceptedSubmissions = allSubmissions.filter(
+        (sub: LeetCodeSubmissionDetail) => sub.status === 10
+      );
 
       if (acceptedSubmissions.length === 0) {
         return {};
       }
 
-      const submissionsByLang: Record<string, any> = {};
+      const submissionsByLang: Record<string, SubmissionTracker> = {};
 
       for (const submission of acceptedSubmissions) {
         const lang = submission.lang;
@@ -269,7 +300,7 @@ export class SyncHistoryService {
         }
       }
 
-      const result: Record<string, any> = {};
+      const result: Record<string, SubmissionWithCode> = {};
 
       for (const lang in submissionsByLang) {
         await this.delay(this.DETAIL_DELAY);

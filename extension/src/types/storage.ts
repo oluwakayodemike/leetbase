@@ -1,7 +1,9 @@
+import type { GitHubUser } from "./github";
+
 export interface UserStorage {
   token: string | null;
-  userInfo: any | null;
   username: string | null;
+  userInfo: GitHubUser | null;
 }
 
 export interface SettingsStorage {

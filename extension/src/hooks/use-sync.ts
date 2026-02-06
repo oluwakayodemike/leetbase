@@ -4,6 +4,7 @@ import { Storage } from "@plasmohq/storage";
 import { SYNC_EVENTS } from "~constants/sync";
 import { STORAGE_KEYS } from "~constants/storage";
 import type { SyncStateStorage } from "~types/storage";
+import type { ChromeSyncMessage } from "~types/sync";
 
 const storage = new Storage({ area: "local" });
 
@@ -35,7 +36,7 @@ export function useSync() {
 
     checkSyncState();
 
-    const listener = (message: any) => {
+    const listener = (message: ChromeSyncMessage) => {
       if (message.type === SYNC_EVENTS.SYNC_PROGRESS) {
         setSyncState({
           isSyncing: true,

@@ -1,10 +1,18 @@
-import type { LeetCodeStats, LeetCodeStreak, RecentSubmission } from "~types/leetcode";
+import type {
+  LeetCodeStats,
+  LeetCodeStreak,
+  RecentSubmission,
+  LeetCodeProblemDetail,
+  LeetCodeDifficultyCount,
+  LeetCodeProblemBasicInfo,
+} from "~types/leetcode";
+
 export class LeetCodeAPIService {
   private static cachedUsername: string | null = null;
-  private static problemsCache: Map<string, any> | null = null;
+  private static problemsCache: Map<string, LeetCodeProblemBasicInfo> | null = null;
   private static readonly GRAPHQL_URL = "https://leetcode.com/graphql";
 
-  private static async getAllProblems(): Promise<Map<string, any>> {
+  private static async getAllProblems(): Promise<Map<string, LeetCodeProblemBasicInfo>> {
     if (this.problemsCache) {
       return this.problemsCache;
     }
@@ -85,7 +93,7 @@ export class LeetCodeAPIService {
     }
   }
 
-  static async getProblemByQuestionId(questionId: string): Promise<any | null> {
+  static async getProblemByQuestionId(questionId: string): Promise<LeetCodeProblemDetail | null> {
     try {
       const problems = await this.getAllProblems();
 
@@ -174,7 +182,7 @@ export class LeetCodeAPIService {
     }
   }
 
-  static async getProblemBySlug(titleSlug: string): Promise<any | null> {
+  static async getProblemBySlug(titleSlug: string): Promise<LeetCodeProblemDetail | null> {
     try {
       const query = `
         query getQuestionDetail($titleSlug: String!) {
@@ -286,13 +294,19 @@ export class LeetCodeAPIService {
       const allQuestions = data.data?.allQuestionsCount || [];
       const acSubmissions = data.data?.matchedUser?.submitStats?.acSubmissionNum || [];
 
-      const totalEasy = allQuestions.find((q: any) => q.difficulty === "Easy")?.count || 0;
-      const totalMedium = allQuestions.find((q: any) => q.difficulty === "Medium")?.count || 0;
-      const totalHard = allQuestions.find((q: any) => q.difficulty === "Hard")?.count || 0;
+      const totalEasy =
+        allQuestions.find((q: LeetCodeDifficultyCount) => q.difficulty === "Easy")?.count || 0;
+      const totalMedium =
+        allQuestions.find((q: LeetCodeDifficultyCount) => q.difficulty === "Medium")?.count || 0;
+      const totalHard =
+        allQuestions.find((q: LeetCodeDifficultyCount) => q.difficulty === "Hard")?.count || 0;
 
-      const easy = acSubmissions.find((s: any) => s.difficulty === "Easy")?.count || 0;
-      const medium = acSubmissions.find((s: any) => s.difficulty === "Medium")?.count || 0;
-      const hard = acSubmissions.find((s: any) => s.difficulty === "Hard")?.count || 0;
+      const easy =
+        acSubmissions.find((s: LeetCodeDifficultyCount) => s.difficulty === "Easy")?.count || 0;
+      const medium =
+        acSubmissions.find((s: LeetCodeDifficultyCount) => s.difficulty === "Medium")?.count || 0;
+      const hard =
+        acSubmissions.find((s: LeetCodeDifficultyCount) => s.difficulty === "Hard")?.count || 0;
 
       return {
         solved: easy + medium + hard,
@@ -476,7 +490,10 @@ export class LeetCodeAPIService {
       const statsData = await statsResponse.json();
       const acSubmissionNum = statsData.data?.matchedUser?.submitStats?.acSubmissionNum || [];
 
-      const totalSolved = acSubmissionNum.reduce((sum: number, item: any) => sum + item.count, 0);
+      const totalSolved = acSubmissionNum.reduce(
+        (sum: number, item: LeetCodeDifficultyCount) => sum + item.count,
+        0
+      );
 
       const recentSubs = await this.getRecentSubmissions(username, 9999);
 

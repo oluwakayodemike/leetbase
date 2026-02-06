@@ -4,56 +4,68 @@ import { AUTH_PAGES } from "~constants/auth";
 import { SYNC_EVENTS } from "~constants/sync";
 import { CHROME_EVENTS } from "~constants/events";
 import { STORAGE_KEYS } from "~constants/storage";
+import type { SyncProgressProps } from "~types/sync";
 import { GitHubService } from "~services/github-service";
 import { YouTubeService } from "~services/youtube-service";
 import { GitHubFileService } from "~services/github-file-service";
-import type { SettingsStorage, UserStorage } from "~types/storage";
+import type { LeetCodeProblem, Submission } from "~types/leetcode";
 import { SyncHistoryService } from "~services/sync-history-service";
+import type { SettingsStorage, UserStorage, SyncStateStorage } from "~types/storage";
 
 const storage = new Storage({
   area: "local",
 });
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  if (message.type === CHROME_EVENTS.GITHUB_AUTH_CODE) {
-    handleAuthCode(message.code, sender?.tab?.id);
-  } else if (message.type === CHROME_EVENTS.SUBMIT_TO_GITHUB) {
-    handleSubmitToGithub(message.payload)
-      .then((res) => sendResponse(res))
-      .catch((err) => sendResponse({ error: err.message }));
-    return true;
-  } else if (message.type === CHROME_EVENTS.SYNC_HISTORY) {
-    handleSyncHistory(message.onProgress)
-      .then((res) => sendResponse(res))
-      .catch((err) => sendResponse({ error: err.message }));
-    return true;
-  } else if (message.type === CHROME_EVENTS.STOP_SYNC) {
-    handleStopSync();
-    sendResponse({ success: true });
-    return true;
-  } else if (message.type === CHROME_EVENTS.LEETCODE_SUBMISSION) {
-    const listener = (details: chrome.webNavigation.WebNavigationTransitionCallbackDetails) => {
-      /* This matches /submissions/12345/ or /submissions/detail/12345 */
-      const match = details.url.match(/\/submissions\/(?:detail\/)?(\d+)\//);
-      if (match && match[1]) {
-        const submissionId = match[1];
-        sendResponse({ submissionId });
-        chrome.webNavigation.onHistoryStateUpdated.removeListener(listener);
-      }
-    };
+  switch (message.type) {
+    case CHROME_EVENTS.GITHUB_AUTH_CODE:
+      handleAuthCode(message.code, sender?.tab?.id);
+      break;
 
-    chrome.webNavigation.onHistoryStateUpdated.addListener(listener, {
-      url: [{ hostSuffix: "leetcode.com", pathContains: "submissions" }],
-    });
+    case CHROME_EVENTS.SUBMIT_TO_GITHUB:
+      handleSubmitToGithub(message.payload)
+        .then((res) => sendResponse(res))
+        .catch((err) => sendResponse({ error: err.message }));
+      return true;
 
-    return true;
-  } else if (message.type === CHROME_EVENTS.FETCH_YOUTUBE_ID) {
-    YouTubeService.fetchVideos(message.query)
-      .then((videos) => sendResponse({ videos }))
-      .catch((err) => sendResponse({ error: err.message }));
-    return true;
+    case CHROME_EVENTS.SYNC_HISTORY:
+      handleSyncHistory(message.onProgress)
+        .then((res) => sendResponse(res))
+        .catch((err) => sendResponse({ error: err.message }));
+      return true;
+
+    case CHROME_EVENTS.STOP_SYNC:
+      handleStopSync();
+      sendResponse({ success: true });
+      return true;
+
+    case CHROME_EVENTS.LEETCODE_SUBMISSION: {
+      const listener = (details: chrome.webNavigation.WebNavigationTransitionCallbackDetails) => {
+        /* This matches /submissions/12345/ or /submissions/detail/12345 */
+        const match = details.url.match(/\/submissions\/(?:detail\/)?(\d+)\//);
+        if (match && match[1]) {
+          const submissionId = match[1];
+          sendResponse({ submissionId });
+          chrome.webNavigation.onHistoryStateUpdated.removeListener(listener);
+        }
+      };
+
+      chrome.webNavigation.onHistoryStateUpdated.addListener(listener, {
+        url: [{ hostSuffix: "leetcode.com", pathContains: "submissions" }],
+      });
+
+      return true;
+    }
+
+    case CHROME_EVENTS.FETCH_YOUTUBE_ID:
+      YouTubeService.fetchVideos(message.query)
+        .then((videos) => sendResponse({ videos }))
+        .catch((err) => sendResponse({ error: err.message }));
+      return true;
+
+    default:
+      return true;
   }
-  return true;
 });
 
 async function handleAuthCode(code: string, tabId?: number) {
@@ -82,7 +94,7 @@ async function handleAuthCode(code: string, tabId?: number) {
   }
 }
 
-async function handleSubmitToGithub(payload: { submission: any; problem: any }) {
+async function handleSubmitToGithub(payload: { submission: Submission; problem: LeetCodeProblem }) {
   const user = await storage.get<UserStorage>(STORAGE_KEYS.USER);
   const settings = await storage.get<SettingsStorage>(STORAGE_KEYS.SETTINGS);
 
@@ -119,7 +131,7 @@ async function handleStopSync() {
   chrome.runtime.sendMessage({ type: "SYNC_COMPLETE" });
 }
 
-async function handleSyncHistory(onProgress?: (progress: any) => void) {
+async function handleSyncHistory(onProgress?: (progress: SyncProgressProps) => void) {
   syncCancelled = false;
   const user = await storage.get<UserStorage>(STORAGE_KEYS.USER);
   const settings = await storage.get<SettingsStorage>(STORAGE_KEYS.SETTINGS);
@@ -132,12 +144,12 @@ async function handleSyncHistory(onProgress?: (progress: any) => void) {
     throw new Error("Please link a repository in settings first.");
   }
 
-  const progressCallback = async (progress: any) => {
+  const progressCallback = async (progress: SyncProgressProps) => {
     if (syncCancelled) {
       throw new Error("Sync cancelled by user");
     }
 
-    const existingState = await storage.get<any>(STORAGE_KEYS.SYNC_STATE);
+    const existingState = await storage.get<SyncStateStorage>(STORAGE_KEYS.SYNC_STATE);
 
     await storage.set(STORAGE_KEYS.SYNC_STATE, {
       isSyncing: true,

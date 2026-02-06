@@ -2,7 +2,7 @@ import axios from "axios";
 
 import { GITHUB_CONFIG } from "~config";
 import type { LeetCodeProblem } from "~types/leetcode";
-import type { GitHubTokenResponse, GitHubUser } from "~types/github";
+import type { GitHubTokenResponse, GitHubUser, GitHubFileUpdateRequest } from "~types/github";
 
 export const GitHubService = {
   getAuthUrl: async () => {
@@ -111,7 +111,7 @@ export const GitHubService = {
           .reduce((data, byte) => data + String.fromCharCode(byte), "")
       );
 
-      const requestBody: any = {
+      const requestBody: GitHubFileUpdateRequest = {
         message,
         content: contentEncoded,
       };

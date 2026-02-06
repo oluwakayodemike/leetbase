@@ -1,4 +1,4 @@
-import type { Video } from "~types/youtube";
+import type { Video, YouTubeItemSectionContent } from "~types/youtube";
 
 export class YouTubeService {
   /**
@@ -31,9 +31,11 @@ export class YouTubeService {
           const items = section.itemSectionRenderer.contents;
 
           const validVideos = items
-            .filter((item: any) => item.videoRenderer && item.videoRenderer.videoId)
-            .map((item: any) => {
-              const v = item.videoRenderer;
+            .filter(
+              (item: YouTubeItemSectionContent) => item.videoRenderer && item.videoRenderer.videoId
+            )
+            .map((item: YouTubeItemSectionContent) => {
+              const v = item.videoRenderer!;
               return {
                 id: v.videoId,
                 title: v.title?.runs?.[0]?.text || "Video Solution",

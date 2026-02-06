@@ -19,7 +19,6 @@ describe("dom-utils", () => {
     it("should wait for element to appear", async () => {
       const promise = waitForElement("#delayed-element");
 
-      // Simulate element appearing after a delay
       setTimeout(() => {
         const div = document.createElement("div");
         div.id = "delayed-element";

@@ -1,4 +1,4 @@
-import { FAQSection } from "@/components/marketing/faq-section";
+import { FAQSection } from "@/app/(marketing)/components/marketing/faq-section";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {

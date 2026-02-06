@@ -86,7 +86,7 @@ export function Footer() {
           <p>© {new Date().getFullYear()} LeetBase.</p>
           <div className="flex items-center gap-1.5">
             <span>Built with</span>
-            <Zap className="w-4 h-4 text-brand fill-yellow-500" />
+            <Zap className="w-4 h-4 text-brand-accent fill-brand-accent" />
             <span>by</span>
             <Link
               href="https://adedoyin.dev"

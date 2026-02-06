@@ -22,6 +22,8 @@
   --font-family-dmsans:
     var(--font-dmsans), ui-sans-serif, system-ui, sans-serif;
   --font-family-sans: var(--font-dmsans), ui-sans-serif, system-ui, sans-serif;
+
+  
 }
 
 @theme inline {
@@ -46,6 +48,7 @@
   --color-secondary: var(--secondary);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
+  --color-brand-accent: var(--brand-accent);
   --color-muted-foreground: var(--muted-foreground);
   --color-accent-foreground: var(--accent-foreground);
   --color-primary-foreground: var(--primary-foreground);

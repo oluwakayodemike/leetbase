@@ -1,9 +1,10 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Chrome } from "lucide-react";
+import { motion } from "framer-motion";
+
+import { Button } from "@/app/components/ui/button";
 
 export function CTA() {
   return (

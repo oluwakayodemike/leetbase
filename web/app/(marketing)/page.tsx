@@ -1,7 +1,7 @@
-import { Hero } from "@/components/marketing/hero";
-import { Features } from "@/components/marketing/features";
-import { FAQSection } from "@/components/marketing/faq-section";
-import { CTA } from "@/components/marketing/cta";
+import { CTA } from "@/app/(marketing)/components/marketing/cta";
+import { Hero } from "@/app/(marketing)/components/marketing/hero";
+import { Features } from "@/app/(marketing)/components/marketing/features";
+import { FAQSection } from "@/app/(marketing)/components/marketing/faq-section";
 
 export default function Home() {
   return (

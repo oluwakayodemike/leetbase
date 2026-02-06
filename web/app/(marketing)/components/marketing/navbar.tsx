@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useState } from "react";
 import { Menu, X, Star, Chrome } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
+import { Button } from "@/app/components/ui/button";
 
 export function Navbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);

@@ -3,8 +3,8 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { Github, Chrome } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
-import { NotYCBadge } from "@/components/marketing/not-yc-badge";
+import { Button } from "@/app/components/ui/button";
+import { NotYCBadge } from "@/app/(marketing)/components/marketing/not-yc-badge";
 
 export function Hero() {
   return (

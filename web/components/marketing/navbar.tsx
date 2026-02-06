@@ -30,13 +30,13 @@ export function Navbar() {
           <nav className="hidden md:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 items-center gap-6 text-sm font-medium text-muted-foreground">
             <Link
               href="/#features"
-              className="hover:text-foreground transition-colors"
+              className="hover:text-foreground hover:underline underline-offset-4 transition-colors"
             >
               Features
             </Link>
             <Link
               href="/faq"
-              className="hover:text-foreground transition-colors"
+              className="hover:text-foreground hover:underline underline-offset-4 transition-colors"
             >
               FAQ
             </Link>
@@ -44,7 +44,7 @@ export function Navbar() {
             <Link
               href="https://github.com/test/leetbase"
               target="_blank"
-              className="flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+              className="flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground hover:underline underline-offset-4 transition-colors"
             >
               Star on GitHub
             </Link>
@@ -72,14 +72,14 @@ export function Navbar() {
             <nav className="flex flex-col space-y-4">
               <Link
                 href="/#features"
-                className="text-muted-foreground hover:text-foreground transition-colors font-medium text-lg"
+                className="text-muted-foreground hover:text-foreground hover:underline underline-offset-4 transition-colors font-medium text-lg"
                 onClick={() => setIsMobileMenuOpen(false)}
               >
                 Features
               </Link>
               <Link
                 href="/faq"
-                className="text-muted-foreground hover:text-foreground transition-colors font-medium text-lg"
+                className="text-muted-foreground hover:text-foreground hover:underline underline-offset-4 transition-colors font-medium text-lg"
                 onClick={() => setIsMobileMenuOpen(false)}
               >
                 FAQ
@@ -90,7 +90,7 @@ export function Navbar() {
                   href="https://github.com/test/leetbase"
                   target="_blank"
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors p-2"
+                  className="flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground hover:underline underline-offset-4 transition-colors p-2"
                 >
                   <Star className="h-4 w-4" />
                   Star on GitHub

@@ -1,15 +1,15 @@
 "use client";
-
+import Link from "next/link";
 import { motion } from "framer-motion";
+import { Github, Chrome } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import { NotYCBadge } from "@/components/marketing/not-yc-badge";
-import { Github, Chrome, Zap } from "lucide-react";
-import Link from "next/link";
 
 export function Hero() {
   return (
     <section className="relative overflow-hidden pt-16 md:pt-24 lg:pt-32 pb-16">
-      <div className="container px-4 md:px-8 mx-auto max-w-screen-xl relative z-10">
+      <div className="container px-4 md:px-8 mx-auto max-w-7xl relative z-10">
         <div className="flex flex-col items-center text-center space-y-8">
           <motion.div
             initial={{ opacity: 0, y: 20 }}

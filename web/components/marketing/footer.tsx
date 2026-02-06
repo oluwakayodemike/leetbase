@@ -5,7 +5,7 @@ import { Zap } from "lucide-react";
 export function Footer() {
   return (
     <footer className="border-t border-border/40 bg-background">
-      <div className="container max-w-screen-xl mx-auto px-4 md:px-8 py-12 md:py-16">
+      <div className="container max-w-7xl mx-auto px-4 md:px-8 py-12 md:py-16">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           <div className="space-y-4 md:col-span-2">
             <Link href="/" className="flex items-center gap-2">
@@ -33,7 +33,7 @@ export function Footer() {
               <li>
                 <Link
                   href="/#features"
-                  className="hover:text-foreground transition-colors"
+                  className="hover:text-foreground hover:underline underline-offset-4 transition-colors"
                 >
                   Features
                 </Link>
@@ -41,7 +41,7 @@ export function Footer() {
               <li>
                 <Link
                   href="/faq"
-                  className="hover:text-foreground transition-colors"
+                  className="hover:text-foreground hover:underline underline-offset-4 transition-colors"
                 >
                   FAQ
                 </Link>
@@ -49,7 +49,7 @@ export function Footer() {
               <li>
                 <Link
                   href="https://chrome.google.com/webstore"
-                  className="hover:text-foreground transition-colors"
+                  className="hover:text-foreground hover:underline underline-offset-4 transition-colors"
                 >
                   Chrome Extension
                 </Link>
@@ -65,7 +65,7 @@ export function Footer() {
               <li>
                 <Link
                   href="https://github.com/test/leetbase"
-                  className="hover:text-foreground transition-colors"
+                  className="hover:text-foreground hover:underline underline-offset-4 transition-colors"
                 >
                   GitHub
                 </Link>
@@ -73,7 +73,7 @@ export function Footer() {
               <li>
                 <Link
                   href="#"
-                  className="hover:text-foreground transition-colors"
+                  className="hover:text-foreground hover:underline underline-offset-4 transition-colors"
                 >
                   Twitter
                 </Link>

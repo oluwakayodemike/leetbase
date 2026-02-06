@@ -7,13 +7,13 @@ import { mockSettingsStorage } from "../mocks/data";
 const { mockSetSettings, mockGet, MockStorage } = vi.hoisted(() => {
   const mockSetSettings = vi.fn();
   const mockGet = vi.fn();
-  
+
   class MockStorage {
     constructor() {}
     get = mockGet;
     set = vi.fn();
   }
-  
+
   return { mockSetSettings, mockGet, MockStorage };
 });
 

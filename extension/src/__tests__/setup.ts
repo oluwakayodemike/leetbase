@@ -39,7 +39,6 @@ beforeAll(() => {
     },
   } as any;
 
-  // Mock window.matchMedia
   Object.defineProperty(window, "matchMedia", {
     writable: true,
     value: vi.fn().mockImplementation((query) => ({
@@ -54,6 +53,5 @@ beforeAll(() => {
     })),
   });
 
-  // Mock fetch
   global.fetch = vi.fn();
 });

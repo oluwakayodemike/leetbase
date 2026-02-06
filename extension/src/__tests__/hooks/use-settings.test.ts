@@ -1,12 +1,12 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
 import { renderHook, waitFor } from "@testing-library/react";
+import { describe, it, expect, vi, beforeEach } from "vitest";
+
 import { useSettings } from "~/hooks/use-settings";
-import { DEFAULT_SETTINGS } from "~/types/storage";
 import { mockSettingsStorage } from "../mocks/data";
 
 const { mockSetSettings, mockGet, MockStorage } = vi.hoisted(() => {
-  const mockSetSettings = vi.fn();
   const mockGet = vi.fn();
+  const mockSetSettings = vi.fn();
 
   class MockStorage {
     constructor() {}

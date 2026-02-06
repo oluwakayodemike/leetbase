@@ -1,10 +1,11 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
-import { renderHook, waitFor } from "@testing-library/react";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { useStats } from "~/hooks/use-stats";
-import { LeetCodeAPIService } from "~/services/leetcode-api-service";
-import { mockLeetCodeStats } from "../mocks/data";
 import React from "react";
+import { renderHook, waitFor } from "@testing-library/react";
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+
+import { useStats } from "~/hooks/use-stats";
+import { mockLeetCodeStats } from "../mocks/data";
+import { LeetCodeAPIService } from "~/services/leetcode-api-service";
 
 vi.mock("~/services/leetcode-api-service");
 

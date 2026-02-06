@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
+
 import { YouTubeService } from "~/services/youtube-service";
 
 describe("YouTubeService", () => {

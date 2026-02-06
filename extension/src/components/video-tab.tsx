@@ -16,7 +16,16 @@ export const VideoTab: React.FC<VideoTabProps> = ({ problemTitle }) => {
   const [currentVideo, setCurrentVideo] = useState<Video | null>(null);
   const [currentProblem, setCurrentProblem] = useState(problemTitle);
 
-  const tags = ["All", "C++", "Java", "Python", "Optimal", "NeetCode", "JavaScript", "Explanation"];
+  const tags = [
+    "All",
+    "C++",
+    "Java",
+    "Python",
+    "JavaScript",
+    "In-Depth",
+    "Optimized",
+    "Beginner Friendly",
+  ];
 
   useEffect(() => {
     const checkForProblemChange = setInterval(() => {

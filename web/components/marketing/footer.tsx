@@ -16,7 +16,7 @@ export function Footer() {
           </div>
 
           <div>
-            <h3 className="font-semibold mb-4 text-sm">Product</h3>
+            <h3 className="font-baijamjuree font-semibold mb-4 text-sm">Product</h3>
             <ul className="space-y-3 text-sm text-muted-foreground">
               <li>
                 <Link
@@ -46,7 +46,7 @@ export function Footer() {
           </div>
 
           <div>
-            <h3 className="font-semibold mb-4 text-sm">Community</h3>
+            <h3 className="font-baijamjuree font-semibold mb-4 text-sm">Community</h3>
             <ul className="space-y-3 text-sm text-muted-foreground">
               <li>
                 <Link

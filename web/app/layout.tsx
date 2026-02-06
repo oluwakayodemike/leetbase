@@ -11,8 +11,9 @@ const dmSans = DM_Sans({
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 const baiJamjuree = Bai_Jamjuree({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-heading",
+  weight: ["200", "300", "400", "500", "600", "700"],
+  variable: "--font-baijamjuree",
+  display: "swap",
 });
 
 export const metadata: Metadata = {

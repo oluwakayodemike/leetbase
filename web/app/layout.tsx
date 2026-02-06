@@ -1,11 +1,18 @@
 import type { Metadata } from "next";
-import { DM_Sans } from "next/font/google";
+import { DM_Sans, Bai_Jamjuree } from "next/font/google";
 import "./globals.css";
 
 const dmSans = DM_Sans({
-  variable: "--font-dmsans",
   subsets: ["latin"],
+  variable: "--font-dmsans",
   weight: ["100", "200", "300", "400", "500", "700"],
+});
+
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+const baiJamjuree = Bai_Jamjuree({
+  subsets: ["latin"],
+  weight: ["400", "500", "700"],
+  variable: "--font-baijamjuree",
 });
 
 export const metadata: Metadata = {

@@ -1,4 +1,6 @@
+import Image from "next/image";
 import Link from "next/link";
+import { Zap } from "lucide-react";
 
 export function Footer() {
   return (
@@ -6,9 +8,12 @@ export function Footer() {
       <div className="container max-w-screen-xl mx-auto px-4 md:px-8 py-12 md:py-16">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           <div className="space-y-4 md:col-span-2">
-            <span className="font-baijamjuree text-xl font-bold tracking-tight">
-              LeetBase
-            </span>
+            <Link href="/" className="flex items-center gap-2">
+              <Image src="/logo.svg" alt="LeetBase Logo" width={32} height={32} />
+              <span className="font-baijamjuree text-xl font-bold tracking-tight">
+                LeetBase
+              </span>
+            </Link>
             <p className="text-sm text-muted-foreground max-w-xs">
               The ultimate open-source LeetCode companion. Sync solutions, watch
               videos, and master algorithms.
@@ -70,6 +75,18 @@ export function Footer() {
 
         <div className="mt-12 pt-8 border-t border-border flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-muted-foreground">
           <p>© {new Date().getFullYear()} LeetBase.</p>
+          <div className="flex items-center gap-1.5">
+            <span>Built with</span>
+            <Zap className="w-4 h-4 text-yellow-500 fill-yellow-500" />
+            <span>by</span>
+            <Link 
+              href="https://adedoyin.dev" 
+              target="_blank" 
+              className="font-medium text-foreground hover:underline underline-offset-4"
+            >
+              Adedoyin Emmanuel Adeniyi
+            </Link>
+          </div>
         </div>
       </div>
     </footer>

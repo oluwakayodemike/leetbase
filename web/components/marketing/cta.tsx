@@ -16,7 +16,7 @@ export function CTA() {
           transition={{ duration: 0.5 }}
           className="space-y-8"
         >
-          <h2 className="font-baijamjuree text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight text-foreground">
+          <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight text-foreground">
             Ready to upgrade your LeetCode workflow?
           </h2>
           <p className="text-xl text-muted-foreground max-w-2xl mx-auto">

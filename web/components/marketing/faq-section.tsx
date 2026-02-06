@@ -44,12 +44,9 @@ export function FAQSection({ showAll = false }: { showAll?: boolean }) {
     <section className="py-20 bg-background">
       <div className="container px-4 md:px-8 mx-auto max-w-3xl">
         <div className="text-center mb-12 space-y-4">
-          <h2 className="font-baijamjuree text-3xl md:text-4xl font-bold tracking-tight text-foreground">
+          <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-foreground">
             Frequently Asked Questions
           </h2>
-          <p className="text-muted-foreground text-lg">
-            Everything you need to know about LeetBase.
-          </p>
         </div>
 
         <motion.div

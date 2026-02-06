@@ -63,6 +63,9 @@ body {
   color: var(--foreground);
   background: var(--background);
   font-family: var(--font-dmsans), Arial, Helvetica, sans-serif;
+  background-image: radial-gradient(var(--color-border) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-attachment: fixed;
 }
 
 h1,

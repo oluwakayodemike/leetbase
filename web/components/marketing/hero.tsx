@@ -3,13 +3,12 @@
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { NotYCBadge } from "@/components/marketing/not-yc-badge";
-import { ArrowRight, Chrome } from "lucide-react";
+import { Github, Chrome, Zap } from "lucide-react";
 import Link from "next/link";
 
 export function Hero() {
   return (
-    <section className="relative overflow-hidden pt-16 md:pt-24 lg:pt-32 pb-16 bg-white bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] [background-size:16px_16px]">
-      <div className="absolute inset-0 bg-white/50 [mask-image:radial-gradient(ellipse_at_center,transparent_20%,black)] pointer-events-none" />
+    <section className="relative overflow-hidden pt-16 md:pt-24 lg:pt-32 pb-16">
       <div className="container px-4 md:px-8 mx-auto max-w-screen-xl relative z-10">
         <div className="flex flex-col items-center text-center space-y-8">
           <motion.div
@@ -25,7 +24,7 @@ export function Hero() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.1 }}
-            className="font-baijamjuree text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-foreground max-w-4xl"
+            className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-foreground max-w-4xl"
           >
             Master LeetCode with{" "}
             <span className="text-primary relative inline-block">
@@ -62,42 +61,37 @@ export function Hero() {
             transition={{ duration: 0.5, delay: 0.3 }}
             className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto"
           >
-            <Link href="https://chrome.google.com/webstore" target="_blank">
-              <motion.div
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-              >
+            {/* Mobile: Buttons extend to end of screen (w-full) */}
+            <Link href="https://chrome.google.com/webstore" target="_blank" className="w-full sm:w-auto">
+              <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} className="w-full">
                 <Button
                   size="lg"
-                  className="h-12 px-8 text-base gap-2 w-full sm:w-auto cursor-pointer shadow-lg hover:shadow-xl transition-all"
+                  className="h-12 px-8 text-base gap-2 w-full cursor-pointer shadow-lg hover:shadow-xl transition-all font-bold"
                 >
                   <Chrome className="w-5 h-5" />
                   Add to Chrome
                 </Button>
               </motion.div>
             </Link>
-            <Link href="https://github.com/test/leetbase" target="_blank">
-              <motion.div
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-              >
+            <Link href="https://github.com/test/leetbase" target="_blank" className="w-full sm:w-auto">
+              <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} className="w-full">
                 <Button
                   variant="outline"
                   size="lg"
-                  className="h-12 px-8 text-base gap-2 w-full sm:w-auto cursor-pointer border-2 hover:bg-muted"
+                  className="h-12 px-8 text-base gap-2 w-full cursor-pointer border-2 hover:bg-muted font-bold"
                 >
+                  <Github className="w-5 h-5" />
                   View Source
-                  <ArrowRight className="w-4 h-4 text-muted-foreground" />
                 </Button>
               </motion.div>
             </Link>
           </motion.div>
 
           <motion.div
-            initial={{ opacity: 0, y: 40 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.5 }}
-            className="w-full max-w-5xl mt-12 md:mt-16 p-2 rounded-xl bg-white border border-border/50 shadow-2xl ring-1 ring-black/5"
+            initial={{ opacity: 0, scale: 0.95, y: 40 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.4, type: "spring", bounce: 0.2 }}
+            className="w-full max-w-6xl mt-12 md:mt-16 p-2 rounded-xl bg-white border border-border/50 shadow-2xl ring-1 ring-black/5"
           >
             <div className="w-full aspect-[16/9] bg-background rounded-lg overflow-hidden relative group border border-border/50">
               <div className="absolute inset-0 flex items-center justify-center bg-muted/20">

@@ -26,7 +26,7 @@ const features = [
   {
     title: "Smart Organization",
     description:
-      "Solutions are automatically organized by difficulty (Easy/Medium/Hard) or flat structure. Your choice.",
+      "Organize your solutions by difficulty (Easy/Medium/Hard) or flat structure. Your solutions, your choice.",
     icon: FolderTree,
   },
   {

@@ -1,13 +1,14 @@
 "use client";
 
+import Link from "next/link";
 import { motion } from "framer-motion";
+
 import {
   Accordion,
-  AccordionContent,
   AccordionItem,
+  AccordionContent,
   AccordionTrigger,
 } from "@/app/components/ui/accordion";
-import Link from "next/link";
 
 const faqs = [
   {
@@ -37,9 +38,7 @@ const faqs = [
   },
 ];
 
-export function FAQSection({ showAll = false }: { showAll?: boolean }) {
-  const displayFaqs = showAll ? faqs : faqs.slice(0, 3);
-
+export function FAQSection() {
   return (
     <section className="py-20 bg-background">
       <div className="container px-4 md:px-8 mx-auto max-w-3xl">
@@ -56,7 +55,7 @@ export function FAQSection({ showAll = false }: { showAll?: boolean }) {
           transition={{ duration: 0.5 }}
         >
           <Accordion type="single" collapsible className="w-full">
-            {displayFaqs.map((faq, index) => (
+            {faqs.map((faq, index) => (
               <AccordionItem key={index} value={`item-${index}`}>
                 <AccordionTrigger className="text-left font-medium text-lg">
                   {faq.question}
@@ -69,7 +68,7 @@ export function FAQSection({ showAll = false }: { showAll?: boolean }) {
           </Accordion>
         </motion.div>
 
-        {!showAll && (
+        {
           <div className="mt-8 text-center">
             <Link
               href="/faq"
@@ -78,7 +77,7 @@ export function FAQSection({ showAll = false }: { showAll?: boolean }) {
               View all FAQs
             </Link>
           </div>
-        )}
+        }
       </div>
     </section>
   );

@@ -1,15 +1,14 @@
 "use client";
 
-import { motion } from "framer-motion";
 import {
-  GitBranch,
-  Youtube,
-  BarChart3,
-  FolderTree,
   Zap,
+  Youtube,
+  GitBranch,
+  BarChart3,
   ShieldCheck,
+  FolderTree,
 } from "lucide-react";
-import { clsx } from "clsx";
+import { motion } from "framer-motion";
 
 const features = [
   {
@@ -53,7 +52,7 @@ const features = [
 export function Features() {
   return (
     <section id="features" className="py-20 md:py-32 bg-secondary/30 relative">
-      <div className="container px-4 md:px-8 mx-auto max-w-screen-xl">
+      <div className="container px-4 md:px-8 mx-auto max-w-7xl">
         <div className="text-center max-w-2xl mx-auto mb-16 space-y-4">
           <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-foreground">
             Everything you need to master LeetCode

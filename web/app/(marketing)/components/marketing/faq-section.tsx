@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { motion } from "framer-motion";
 
 import {
@@ -67,17 +66,6 @@ export function FAQSection() {
             ))}
           </Accordion>
         </motion.div>
-
-        {
-          <div className="mt-8 text-center">
-            <Link
-              href="/faq"
-              className="text-primary font-medium hover:underline"
-            >
-              View all FAQs
-            </Link>
-          </div>
-        }
       </div>
     </section>
   );

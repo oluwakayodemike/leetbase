@@ -152,9 +152,12 @@ export default function LeetCodeListener() {
       const { problem, submission } = data;
 
       try {
+        const urlParams = new URLSearchParams(window.location.search);
+        const isDailyChallenge = urlParams.get("envType") === "daily-question";
+
         const response = await chrome.runtime.sendMessage({
           type: CHROME_EVENTS.SUBMIT_TO_GITHUB,
-          payload: { problem, submission },
+          payload: { problem, submission, isDailyChallenge },
         });
 
         let result: { skipped?: boolean; error?: string } | null = null;

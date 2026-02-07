@@ -27,6 +27,10 @@ export class GitHubFileService {
 
     if (settings.groupDailyChallenges && isDailyChallenge) {
       folderPathParts.push("daily-challenges");
+      if (settings.groupByDifficulty) {
+        const difficulty = problem.difficulty?.toLowerCase() || "unknown";
+        folderPathParts.push(difficulty);
+      }
     } else if (settings.groupByDifficulty) {
       const difficulty = problem.difficulty?.toLowerCase() || "unknown";
       folderPathParts.push(difficulty);

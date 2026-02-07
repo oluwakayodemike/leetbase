@@ -215,7 +215,6 @@ export const SettingsTab = ({
             <Switch
               checked={!settings.syncMultiple}
               onCheckedChange={(val) => {
-                // When checked (true), set syncMultiple to false
                 updateSetting("syncMultiple", !val);
               }}
             />
@@ -342,11 +341,33 @@ export const SettingsTab = ({
                     disabled={state.isUnlinking}
                     className="w-20 h-7 text-xs rounded-lg shrink-0"
                   >
-                    {state.isUnlinking ? <Spinner className="h-3 w-3" /> : "Unlink"}
+                    {state.isUnlinking ? <Spinner className="h-3 w-3" /> : <>Unlink</>}
                   </Button>
                 </div>
               )}
             </div>
+
+            {settings.connectedRepo && (
+              <div className="p-4 rounded-lg border border-border">
+                <div className="flex items-center justify-between">
+                  <div className="flex flex-col flex-1 mr-4">
+                    <span className="font-medium text-sm">View Linked Repository</span>
+                    <span className="text-xs text-muted-foreground mt-0.5">
+                      Open your linked repository in a new tab
+                    </span>
+                  </div>
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      window.open(`https://github.com/${user}/${settings.connectedRepo}`, "_blank");
+                    }}
+                    className="w-20 h-7 text-xs rounded-lg shrink-0"
+                  >
+                    View
+                  </Button>
+                </div>
+              </div>
+            )}
 
             <div className="p-4 rounded-lg border border-border">
               <div className="flex items-start justify-between">

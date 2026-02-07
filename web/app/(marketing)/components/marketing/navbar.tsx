@@ -2,7 +2,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
-import { Menu, X, Star, Chrome } from "lucide-react";
+import { Menu, X, Chrome } from "lucide-react";
 
 import { Button } from "@/app/components/ui/button";
 
@@ -85,16 +85,16 @@ export function Navbar() {
                 FAQ
               </Link>
 
+              <Link
+                href="https://github.com/test/leetbase"
+                target="_blank"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="text-muted-foreground hover:text-foreground hover:underline underline-offset-4 transition-colors font-medium text-lg"
+              >
+                Star on GitHub
+              </Link>
+
               <div className="flex flex-col gap-3 pt-4">
-                <Link
-                  href="https://github.com/test/leetbase"
-                  target="_blank"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground hover:underline underline-offset-4 transition-colors p-2"
-                >
-                  <Star className="h-4 w-4" />
-                  Star on GitHub
-                </Link>
                 <Link
                   href="https://chrome.google.com/webstore"
                   target="_blank"

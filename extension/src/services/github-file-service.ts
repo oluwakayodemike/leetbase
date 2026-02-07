@@ -8,7 +8,12 @@ export class GitHubFileService {
     repo: string,
     problem: LeetCodeProblem,
     submission: Submission,
-    settings: { groupByDifficulty?: boolean; syncMultiple?: boolean }
+    settings: {
+      groupByDifficulty?: boolean;
+      syncMultiple?: boolean;
+      groupDailyChallenges?: boolean;
+    },
+    isDailyChallenge?: boolean
   ): Promise<{ skipped: boolean }> {
     const ext = GitHubFileService.getExtension(submission.language);
 
@@ -20,7 +25,9 @@ export class GitHubFileService {
 
     let folderPathParts: string[] = [];
 
-    if (settings.groupByDifficulty) {
+    if (settings.groupDailyChallenges && isDailyChallenge) {
+      folderPathParts.push("daily-challenges");
+    } else if (settings.groupByDifficulty) {
       const difficulty = problem.difficulty?.toLowerCase() || "unknown";
       folderPathParts.push(difficulty);
     }

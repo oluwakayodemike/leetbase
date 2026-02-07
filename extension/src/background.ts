@@ -94,7 +94,11 @@ async function handleAuthCode(code: string, tabId?: number) {
   }
 }
 
-async function handleSubmitToGithub(payload: { submission: Submission; problem: LeetCodeProblem }) {
+async function handleSubmitToGithub(payload: {
+  submission: Submission;
+  problem: LeetCodeProblem;
+  isDailyChallenge?: boolean;
+}) {
   const user = await storage.get<UserStorage>(STORAGE_KEYS.USER);
   const settings = await storage.get<SettingsStorage>(STORAGE_KEYS.SETTINGS);
 
@@ -106,7 +110,7 @@ async function handleSubmitToGithub(payload: { submission: Submission; problem: 
     throw new Error("Please link a repository in settings first.");
   }
 
-  const { submission, problem } = payload;
+  const { submission, problem, isDailyChallenge } = payload;
 
   const result = await GitHubFileService.syncSubmissionToGitHub(
     user.token,
@@ -117,7 +121,9 @@ async function handleSubmitToGithub(payload: { submission: Submission; problem: 
     {
       groupByDifficulty: settings.groupByDifficulty,
       syncMultiple: settings.syncMultiple,
-    }
+      groupDailyChallenges: settings.groupDailyChallenges,
+    },
+    isDailyChallenge
   );
 
   return { success: true, skipped: result.skipped };

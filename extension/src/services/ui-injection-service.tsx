@@ -8,7 +8,9 @@ export class UIInjectionService {
    * Injects the manual sync button on submission pages
    * @param syncCallback - Callback function to execute when sync button is clicked
    */
-  static injectManualSyncButton(syncCallback: (submissionId: string) => Promise<{ skipped?: boolean; error?: string } | null>): void {
+  static injectManualSyncButton(
+    syncCallback: (submissionId: string) => Promise<{ skipped?: boolean; error?: string } | null>
+  ): void {
     const url = window.location.href;
     const isSubmissionPage = url.includes("/submissions/");
 
@@ -32,9 +34,12 @@ export class UIInjectionService {
     }
 
     if (container && !container.querySelector(".leetbase-sync-btn")) {
+      const resultElement = document.querySelector('span[data-e2e-locator="submission-result"]');
+      const isAccepted = resultElement?.textContent?.trim() === "Accepted";
+
       const wrapper = document.createElement("div");
       wrapper.className = "leetbase-sync-btn relative flex items-center ml-2";
-      wrapper.style.display = "none";
+      wrapper.style.display = isAccepted ? "flex" : "none";
 
       const btn = document.createElement("button");
       btn.style.backgroundColor = "#0ea5e9";
@@ -82,7 +87,7 @@ export class UIInjectionService {
           } else {
             btn.innerHTML = `<span>✓ Synced</span>`;
           }
-          
+
           setTimeout(() => {
             btn.innerHTML = originalContent;
             btn.disabled = false;

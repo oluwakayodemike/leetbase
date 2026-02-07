@@ -254,6 +254,14 @@ export const SettingsTab = ({
             />
           </div>
 
+          <div className="flex items-center justify-between">
+            <span className="font-medium text-sm">Group Daily Challenges</span>
+            <Switch
+              checked={settings.groupDailyChallenges}
+              onCheckedChange={(val) => updateSetting("groupDailyChallenges", val)}
+            />
+          </div>
+
           <div className="mt-3 bg-secondary/50 p-3 rounded-lg border border-dashed border-border">
             <div className="text-xs text-muted-foreground mb-2">File Path Preview:</div>
 

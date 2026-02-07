@@ -11,6 +11,7 @@ export interface SettingsStorage {
   lastSynced: number | null;
   groupByDifficulty: boolean;
   showVideoSolutions: boolean;
+  groupDailyChallenges: boolean;
   connectedRepo: string | null;
 }
 
@@ -36,6 +37,7 @@ export const DEFAULT_SETTINGS: SettingsStorage = {
   connectedRepo: null,
   groupByDifficulty: false,
   showVideoSolutions: true,
+  groupDailyChallenges: false,
 };
 
 export const DEFAULT_STATS: StatsStorage = {

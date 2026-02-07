@@ -1,6 +1,7 @@
 import React from "react";
 import { IoCheckmarkCircle } from "react-icons/io5";
 
+import "~style.css";
 import { useAuth } from "~hooks/use-auth";
 import { Button } from "~components/buttton";
 

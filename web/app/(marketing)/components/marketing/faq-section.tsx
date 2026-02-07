@@ -9,7 +9,12 @@ import {
   AccordionTrigger,
 } from "@/app/components/ui/accordion";
 
-const faqs = [
+type FaqType = {
+  answer: string;
+  question: string;
+};
+
+const faqs: FaqType[] = [
   {
     question: "Is LeetBase free to use?",
     answer:
@@ -34,6 +39,11 @@ const faqs = [
     question: "How do I report a bug?",
     answer:
       "You can open an issue on our GitHub repository. We welcome community contributions!",
+  },
+  {
+    question: "What makes LeetBase different from other LeetCode tools?",
+    answer:
+      "LeetBase is a modern, reliable alternative to outdated extensions. With a clean UI and intuitive UX, it seamlessly syncs all your LeetCode submissions to GitHub.",
   },
 ];
 

@@ -39,7 +39,7 @@ export function Hero() {
           >
             The ultimate companion for competitive programming. Automatically
             sync solutions to GitHub, watch helper videos, and analyze your
-            progress without leaving the page.
+            progress without leaving Leetcode.
           </motion.p>
 
           <motion.div

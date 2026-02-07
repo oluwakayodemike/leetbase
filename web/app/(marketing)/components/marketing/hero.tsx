@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Github, Chrome } from "lucide-react";
+import { FiChrome } from "react-icons/fi";
+import { IoLogoGithub } from "react-icons/io";
 
 import { Button } from "@/app/components/ui/button";
 import { NotYCBadge } from "@/app/(marketing)/components/marketing/not-yc-badge";
@@ -61,7 +62,7 @@ export function Hero() {
                   size="lg"
                   className="h-12 px-8 text-base gap-2 w-full cursor-pointer shadow-lg hover:shadow-xl transition-all font-bold"
                 >
-                  <Chrome className="w-5 h-5" />
+                  <FiChrome className="w-5 h-5" />
                   Add to Chrome
                 </Button>
               </motion.div>
@@ -81,7 +82,7 @@ export function Hero() {
                   size="lg"
                   className="h-12 px-8 text-base gap-2 w-full cursor-pointer border-2 font-bold"
                 >
-                  <Github className="w-5 h-5" />
+                  <IoLogoGithub className="w-5 h-5" />
                   View Source
                 </Button>
               </motion.div>

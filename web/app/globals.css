@@ -22,8 +22,6 @@
   --font-family-dmsans:
     var(--font-dmsans), ui-sans-serif, system-ui, sans-serif;
   --font-family-sans: var(--font-dmsans), ui-sans-serif, system-ui, sans-serif;
-
-  
 }
 
 @theme inline {
@@ -77,10 +75,10 @@
 
 body {
   color: var(--foreground);
+  background-color: var(--background);
+  background-image: radial-gradient(var(--color-border) 1.1px, transparent 1px);
   background-size: 24px 24px;
   background-attachment: fixed;
-  background: var(--background);
-  background-image: radial-gradient(var(--foreground) 1px, transparent 1px);
 }
 
 button {

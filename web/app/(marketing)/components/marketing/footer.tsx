@@ -12,8 +12,8 @@ export function Footer() {
               <Image
                 src="/logo.svg"
                 alt="LeetBase Logo"
-                width={32}
-                height={32}
+                width={24}
+                height={24}
               />
               <span className="font-baijamjuree text-xl font-bold tracking-tight">
                 LeetBase

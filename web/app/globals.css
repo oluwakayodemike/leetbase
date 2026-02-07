@@ -80,7 +80,7 @@ body {
   background-size: 24px 24px;
   background-attachment: fixed;
   background: var(--background);
-  background-image: radial-gradient(var(--color-border) 1px, transparent 1px);
+  background-image: radial-gradient(var(--foreground) 1px, transparent 1px);
 }
 
 button {

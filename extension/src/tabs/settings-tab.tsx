@@ -254,14 +254,6 @@ export const SettingsTab = ({
             />
           </div>
 
-          <div className="flex items-center justify-between">
-            <span className="font-medium text-sm">Group Daily Challenges</span>
-            <Switch
-              checked={settings.groupDailyChallenges}
-              onCheckedChange={(val) => updateSetting("groupDailyChallenges", val)}
-            />
-          </div>
-
           <div className="mt-3 bg-secondary/50 p-3 rounded-lg border border-dashed border-border">
             <div className="text-xs text-muted-foreground mb-2">File Path Preview:</div>
 
@@ -270,11 +262,11 @@ export const SettingsTab = ({
                 <>
                   <div className="flex items-center gap-2">
                     <Folder className="w-4 h-4 text-blue-500 fill-blue-500/20" />
-                    <span>Easy</span>
+                    <span>easy</span>
                   </div>
                   <div className="flex items-center gap-2 pl-6">
                     <Folder className="w-4 h-4 text-blue-500 fill-blue-500/20" />
-                    <span>Two-Sum</span>
+                    <span>two-sum</span>
                   </div>
                   <div className="flex items-center gap-2 pl-12">
                     <SiTypescript className="w-3.5 h-3.5 text-blue-500" />
@@ -285,7 +277,7 @@ export const SettingsTab = ({
                 <>
                   <div className="flex items-center gap-2">
                     <Folder className="w-4 h-4 text-blue-500 fill-blue-500/20" />
-                    <span>Two-Sum</span>
+                    <span>two-sum</span>
                   </div>
                   <div className="flex items-center gap-2 pl-6">
                     <SiTypescript className="w-3.5 h-3.5 text-blue-500" />
@@ -294,6 +286,14 @@ export const SettingsTab = ({
                 </>
               )}
             </div>
+          </div>
+
+          <div className="flex items-center justify-between">
+            <span className="font-medium text-sm">Group Daily Challenges</span>
+            <Switch
+              checked={settings.groupDailyChallenges}
+              onCheckedChange={(val) => updateSetting("groupDailyChallenges", val)}
+            />
           </div>
         </div>
       </div>

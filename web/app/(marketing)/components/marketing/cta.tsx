@@ -20,7 +20,7 @@ export function CTA() {
           <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight text-foreground">
             Ready to upgrade your LeetCode workflow?
           </h2>
-          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+          <p className="text-base sm:text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
             Join thousands of developers using LeetBase to sync, track, and
             master algorithms. Open source and free forever.
           </p>

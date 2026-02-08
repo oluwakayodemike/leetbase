@@ -383,8 +383,8 @@ export const SettingsTab = ({
               <span className="text-xs text-muted-foreground mt-0.5">Share thoughts or issues</span>
             </div>
             <a href={FEEDBACK_URLS.FEATURE_OR_BUG_REPORT} target="_blank" rel="noreferrer">
-              <Button variant="default" className="h-7 text-xs rounded-lg shrink-0 px-3">
-                Send Feedback
+              <Button variant="outline" className="w-20 h-7 text-xs rounded-lg shrink-0 px-3">
+                Send
               </Button>
             </a>
           </div>
@@ -395,8 +395,8 @@ export const SettingsTab = ({
               <span className="text-xs text-muted-foreground mt-0.5">Tell us what went wrong</span>
             </div>
             <a href={FEEDBACK_URLS.FEATURE_OR_BUG_REPORT} target="_blank" rel="noreferrer">
-              <Button variant="outline" className="h-7 text-xs rounded-lg shrink-0 px-3">
-                Report a Bug
+              <Button variant="outline" className="w-20 h-7 text-xs rounded-lg shrink-0 px-3">
+                Report
               </Button>
             </a>
           </div>
@@ -409,8 +409,8 @@ export const SettingsTab = ({
               </span>
             </div>
             <a href={FEEDBACK_URLS.FEATURE_OR_BUG_REPORT} target="_blank" rel="noreferrer">
-              <Button variant="outline" className="h-7 text-xs rounded-lg shrink-0 px-3">
-                Request Feature
+              <Button variant="outline" className="w-20 h-7 text-xs rounded-lg shrink-0 px-3">
+                Request
               </Button>
             </a>
           </div>

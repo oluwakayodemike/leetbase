@@ -35,7 +35,7 @@ export const HomeTab: React.FC = () => {
     return <AuthPrompt handleAuth={handleAuth} />;
   }
 
-  if (!settings.connectedRepo) {
+  if (!!settings.connectedRepo) {
     return <RepoPrompt />;
   }
 

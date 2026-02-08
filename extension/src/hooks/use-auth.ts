@@ -5,7 +5,7 @@ import { STORAGE_KEYS } from "~constants/storage";
 import type { UserStorage } from "~types/storage";
 
 export function useAuth() {
-  const [userData, setUserData] = useStorage<UserStorage | null>(
+  const [userData, setUserData, { isLoading }] = useStorage<UserStorage | null>(
     {
       key: STORAGE_KEYS.USER,
       instance: new Storage({
@@ -26,6 +26,7 @@ export function useAuth() {
 
   return {
     logout,
+    isLoading: isLoading,
     token: userData?.token ?? null,
     user: userData?.username ?? null,
     isAuthenticated: !!userData?.token && !!userData?.username,

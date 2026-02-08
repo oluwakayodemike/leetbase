@@ -355,17 +355,7 @@ export const SettingsTab = ({
                   <span className="text-xs text-muted-foreground mt-0.5">
                     Sync your previous LeetCode submissions
                   </span>
-                  {state.syncProgress && (
-                    <div className="mt-2 text-xs text-muted-foreground">
-                      <div className="mb-1">
-                        Syncing: {state.syncProgress.synced}/{state.syncProgress.total}
-                        {state.syncProgress.failed > 0 && ` (${state.syncProgress.failed} failed)`}
-                      </div>
-                      <div className="text-[10px] truncate">
-                        Current: {state.syncProgress.current}
-                      </div>
-                    </div>
-                  )}
+                  
                   <span className="text-[10px] text-muted-foreground mt-1.5 font-mono">
                     Last synced:{" "}
                     {settings.lastSynced ? getRelativeTime(settings.lastSynced) : "Never"}
@@ -378,7 +368,7 @@ export const SettingsTab = ({
                     (state.isSyncing && state.isStopping) ||
                     (!state.isSyncing && !settings.connectedRepo)
                   }
-                  className={`h-7 text-xs rounded-lg flex gap-2 shrink-0 px-3 w-auto min-w-[5rem]`}
+                  className={`w-20 h-7 text-xs rounded-lg flex gap-2 shrink-0 px-3`}
                 >
                   {state.isStopping ? (
                     <Spinner className="h-3 w-3" />

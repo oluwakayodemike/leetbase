@@ -36,6 +36,7 @@ export const metadata: Metadata = {
     description:
       "Boost your LeetCode productivity. Sync solutions to GitHub automatically, view stats, and watch helper videos directly in your browser.",
     siteName: "LeetBase",
+    images: ["https://leetbase.adedoyin.dev/og-image.png"],
   },
   twitter: {
     card: "summary_large_image",
@@ -43,6 +44,7 @@ export const metadata: Metadata = {
     description:
       "The ultimate LeetCode companion. Sync solutions, watch videos, and master algorithms.",
     creator: "@leetbase",
+    images: ["https://leetbase.adedoyin.dev/og-image.png"],
   },
   robots: {
     index: true,

@@ -18,7 +18,15 @@ export function useSync() {
     const checkSyncState = async () => {
       const state = await storage.get<SyncStateStorage>(STORAGE_KEYS.SYNC_STATE);
 
-      if (state?.isSyncing) {
+      if (state?.status === "completed") {
+        toast.success("Sync history completed!");
+        await storage.remove(STORAGE_KEYS.SYNC_STATE);
+        setSyncState(null);
+      } else if (state?.status === "error") {
+        toast.error(`Sync history failed: ${state.error || "Unknown error"}`);
+        await storage.remove(STORAGE_KEYS.SYNC_STATE);
+        setSyncState(null);
+      } else if (state?.isSyncing || state?.status === "syncing") {
         const now = Date.now();
         const STALE_THRESHOLD = 5 * 60 * 1000; // 5 minutes
 
@@ -42,24 +50,13 @@ export function useSync() {
       if (message.type === SYNC_EVENTS.SYNC_PROGRESS) {
         setSyncState((prev) => ({
           isSyncing: true,
+          status: "syncing",
           current: message.progress.current,
           synced: message.progress.synced,
           total: message.progress.total,
           failed: message.progress.failed,
           startedAt: prev?.startedAt || Date.now(),
         }));
-
-        if (
-          message.progress.total > 0 &&
-          message.progress.synced + message.progress.failed >= message.progress.total
-        ) {
-          if (!completedRef.current) {
-            completedRef.current = true;
-            storage.remove(STORAGE_KEYS.SYNC_STATE);
-            setSyncState(null);
-            toast.success("Sync history completed!");
-          }
-        }
       } else if (
         message.type === SYNC_EVENTS.SYNC_COMPLETE ||
         message.type === SYNC_EVENTS.SYNC_ERROR

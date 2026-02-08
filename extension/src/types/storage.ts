@@ -29,6 +29,8 @@ export interface SyncStateStorage {
   current: string;
   startedAt: number;
   isSyncing: boolean;
+  status?: "syncing" | "completed" | "error";
+  error?: string;
 }
 
 export const DEFAULT_SETTINGS: SettingsStorage = {

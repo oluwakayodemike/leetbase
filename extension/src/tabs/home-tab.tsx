@@ -12,14 +12,22 @@ import { RecentActivity } from "~components/recent-activity";
 import { SyncProgressComponent } from "~components/sync-progress";
 
 export const HomeTab: React.FC = () => {
-  const { settings } = useSettings();
-  const { isAuthenticated } = useAuth();
-  const { syncState, isSyncing } = useSync();
+  const { settings, isLoading: isSettingsLoading } = useSettings();
+  const { isAuthenticated, isLoading: isAuthLoading } = useAuth();
+  const { syncState, isSyncing, isLoading: isSyncLoading } = useSync();
 
   const handleAuth = async () => {
     const url = await GitHubService.getAuthUrl();
     chrome.tabs.create({ url, active: true });
   };
+
+  if (isSettingsLoading || isAuthLoading || isSyncLoading) {
+    return (
+      <div className="flex items-center justify-center h-full">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+      </div>
+    );
+  }
 
   if (!isAuthenticated) {
     return <AuthPrompt handleAuth={handleAuth} />;

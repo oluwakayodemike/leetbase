@@ -101,15 +101,13 @@ export function Hero() {
             className="w-full max-w-6xl mt-12 md:mt-16 p-2 rounded-xl bg-white border border-border/50 shadow-2xl ring-1 ring-black/5"
           >
             <div className="w-full aspect-[16/9] bg-background rounded-lg overflow-hidden relative group border border-border/50">
-              <div className="absolute inset-0 flex items-center justify-center bg-muted/20">
-                <span className="text-muted-foreground font-medium">
-                  Extension Screenshot / Demo Here
-                </span>
-              </div>
-              {/* 
-                   Replace with actual image:
-                   <Image src="/demo.png" alt="LeetBase Demo" fill className="object-cover" /> 
-                */}
+              <iframe
+                src="https://www.youtube.com/embed/pW3LKTvuSUY?autoplay=1&mute=1&loop=1&playlist=pW3LKTvuSUY"
+                title="LeetBase Demo"
+                className="absolute inset-0 w-full h-full"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+              />
             </div>
           </motion.div>
         </div>

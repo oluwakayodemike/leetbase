@@ -31,7 +31,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://leetbase.app",
+    url: "https://leetbase.adedoyin.dev",
     title: "LeetBase | Sync LeetCode Solutions & Watch Videos",
     description:
       "Boost your LeetCode productivity. Sync solutions to GitHub automatically, view stats, and watch helper videos directly in your browser.",
@@ -43,7 +43,7 @@ export const metadata: Metadata = {
     title: "LeetBase | Sync LeetCode to GitHub",
     description:
       "The ultimate LeetCode companion. Sync solutions, watch videos, and master algorithms.",
-    creator: "@leetbase",
+    creator: "@Emmysoft_Tm",
     images: ["https://leetbase.adedoyin.dev/og-image.png"],
   },
   robots: {

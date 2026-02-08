@@ -16,6 +16,8 @@ const storage = new Storage({
   area: "local",
 });
 
+chrome.runtime.setUninstallURL("https://forms.gle/9mBg5Y3VNArcM3CX6");
+
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   switch (message.type) {
     case CHROME_EVENTS.GITHUB_AUTH_CODE:

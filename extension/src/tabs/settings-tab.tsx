@@ -369,6 +369,52 @@ export const SettingsTab = ({
           </div>
         )}
       </div>
+
+      <div className="space-y-4">
+        <h2 className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+          Support
+        </h2>
+
+        <div className="p-4 rounded-lg border border-border space-y-4">
+          <div className="flex items-center justify-between">
+            <div className="flex flex-col flex-1 mr-4">
+              <span className="font-medium text-sm">Send Feedback</span>
+              <span className="text-xs text-muted-foreground mt-0.5">Share thoughts or issues</span>
+            </div>
+            <a href="https://forms.gle/pmK8ZEMyVpD8DBoz5" target="_blank" rel="noreferrer">
+              <Button variant="default" className="h-7 text-xs rounded-lg shrink-0 px-3">
+                Send Feedback
+              </Button>
+            </a>
+          </div>
+
+          <div className="flex items-center justify-between">
+            <div className="flex flex-col flex-1 mr-4">
+              <span className="font-medium text-sm">Report a Bug</span>
+              <span className="text-xs text-muted-foreground mt-0.5">Tell us what went wrong</span>
+            </div>
+            <a href="https://forms.gle/pmK8ZEMyVpD8DBoz5" target="_blank" rel="noreferrer">
+              <Button variant="outline" className="h-7 text-xs rounded-lg shrink-0 px-3">
+                Report a Bug
+              </Button>
+            </a>
+          </div>
+
+          <div className="flex items-center justify-between">
+            <div className="flex flex-col flex-1 mr-4">
+              <span className="font-medium text-sm">Request a Feature</span>
+              <span className="text-xs text-muted-foreground mt-0.5">
+                Suggest new functionality
+              </span>
+            </div>
+            <a href="https://forms.gle/pmK8ZEMyVpD8DBoz5" target="_blank" rel="noreferrer">
+              <Button variant="outline" className="h-7 text-xs rounded-lg shrink-0 px-3">
+                Request Feature
+              </Button>
+            </a>
+          </div>
+        </div>
+      </div>
     </div>
   );
 };

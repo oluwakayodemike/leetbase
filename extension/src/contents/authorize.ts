@@ -2,7 +2,7 @@ import type { PlasmoCSConfig } from "plasmo";
 
 export const config: PlasmoCSConfig = {
   run_at: "document_idle",
-  matches: ["https://github.com/*"],
+  matches: ["https://github.com/*", "https://leetbase.adedoyin.dev/callback*"],
 };
 
 const extractCode = () => {

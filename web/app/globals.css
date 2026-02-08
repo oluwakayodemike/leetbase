@@ -73,14 +73,6 @@
   }
 }
 
-body {
-  color: var(--foreground);
-  background-color: var(--background);
-  background-image: radial-gradient(var(--color-border) 0.7px, transparent 1px);
-  background-size: 24px 24px;
-  background-attachment: fixed;
-}
-
 button {
   cursor: pointer;
 }

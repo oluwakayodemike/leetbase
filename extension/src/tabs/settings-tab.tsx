@@ -185,7 +185,6 @@ export const SettingsTab = ({
         toast.success(
           `Sync completed! ${response.success} problems synced${response.failed > 0 ? `, ${response.failed} failed` : ""}`
         );
-        await updateSetting("lastSynced", Date.now());
       }
     } catch (error) {
       chrome.runtime.onMessage.removeListener(progressListener);
@@ -379,9 +378,7 @@ export const SettingsTab = ({
                     (state.isSyncing && state.isStopping) ||
                     (!state.isSyncing && !settings.connectedRepo)
                   }
-                  className={`h-7 text-xs rounded-lg flex gap-2 shrink-0 ${
-                    state.isSyncing ? "w-24" : "w-20"
-                  }`}
+                  className={`h-7 text-xs rounded-lg flex gap-2 shrink-0 px-3 w-auto min-w-[5rem]`}
                 >
                   {state.isStopping ? (
                     <Spinner className="h-3 w-3" />

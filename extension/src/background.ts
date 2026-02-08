@@ -186,6 +186,9 @@ async function handleSyncHistory(onProgress?: (progress: SyncProgressProps) => v
 
     await storage.remove(STORAGE_KEYS.SYNC_STATE);
 
+    const currentSettings = await storage.get<SettingsStorage>(STORAGE_KEYS.SETTINGS);
+    await storage.set(STORAGE_KEYS.SETTINGS, { ...currentSettings, lastSynced: Date.now() });
+
     chrome.runtime.sendMessage({
       type: SYNC_EVENTS.SYNC_COMPLETE,
     });
@@ -193,7 +196,8 @@ async function handleSyncHistory(onProgress?: (progress: SyncProgressProps) => v
     return result;
   } catch (error) {
     await storage.remove(STORAGE_KEYS.SYNC_STATE);
-
+    const currentSettings = await storage.get<SettingsStorage>(STORAGE_KEYS.SETTINGS);
+    await storage.set(STORAGE_KEYS.SETTINGS, { ...currentSettings, lastSynced: Date.now() });
     chrome.runtime.sendMessage({
       type: SYNC_EVENTS.SYNC_ERROR,
     });

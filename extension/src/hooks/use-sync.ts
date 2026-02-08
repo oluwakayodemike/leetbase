@@ -1,16 +1,18 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
+import toast from "react-hot-toast";
 import { Storage } from "@plasmohq/storage";
 
 import { SYNC_EVENTS } from "~constants/sync";
 import { STORAGE_KEYS } from "~constants/storage";
-import type { SyncStateStorage } from "~types/storage";
 import type { ChromeSyncMessage } from "~types/sync";
+import type { SyncStateStorage } from "~types/storage";
 
 const storage = new Storage({ area: "local" });
 
 export function useSync() {
   const [syncState, setSyncState] = useState<SyncStateStorage | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const completedRef = useRef(false);
 
   useEffect(() => {
     const checkSyncState = async () => {
@@ -38,20 +40,41 @@ export function useSync() {
 
     const listener = (message: ChromeSyncMessage) => {
       if (message.type === SYNC_EVENTS.SYNC_PROGRESS) {
-        setSyncState({
+        setSyncState((prev) => ({
           isSyncing: true,
           current: message.progress.current,
           synced: message.progress.synced,
           total: message.progress.total,
           failed: message.progress.failed,
-          startedAt: message.progress.startedAt || Date.now(),
-        });
+          startedAt: prev?.startedAt || Date.now(),
+        }));
+
+        if (
+          message.progress.total > 0 &&
+          message.progress.synced + message.progress.failed >= message.progress.total
+        ) {
+          if (!completedRef.current) {
+            completedRef.current = true;
+            storage.remove(STORAGE_KEYS.SYNC_STATE);
+            setSyncState(null);
+            toast.success("Sync history completed!");
+          }
+        }
       } else if (
         message.type === SYNC_EVENTS.SYNC_COMPLETE ||
         message.type === SYNC_EVENTS.SYNC_ERROR
       ) {
-        setSyncState(null);
-        storage.remove(STORAGE_KEYS.SYNC_STATE);
+        if (!completedRef.current) {
+          completedRef.current = true;
+          setSyncState(null);
+          storage.remove(STORAGE_KEYS.SYNC_STATE);
+
+          if (message.type === SYNC_EVENTS.SYNC_COMPLETE) {
+            toast.success("Sync history completed!");
+          } else {
+            toast.error("Sync history failed.");
+          }
+        }
       }
     };
 

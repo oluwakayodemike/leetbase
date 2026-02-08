@@ -2,7 +2,7 @@
   "name": "leetbase",
   "displayName": "Leetbase",
   "version": "0.0.1",
-  "description": "Dead simple Leetcode solution tracking on Github",
+  "description": "Dead simple Leetcode problems tracking solution",
   "author": "Adedoyin Emmanuel Adeniyi <adedoyine535@gmail.com>",
   "scripts": {
     "dev": "plasmo dev",

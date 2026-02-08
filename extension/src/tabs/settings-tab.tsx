@@ -9,6 +9,7 @@ import { Switch } from "~components/switch";
 import { Button } from "~components/buttton";
 import { getRelativeTime } from "~lib/utils";
 import { Spinner } from "~components/spinner";
+import { FEEDBACK_URLS } from "~constants/url";
 import { STORAGE_KEYS } from "~constants/storage";
 import { useSettings } from "~hooks/use-settings";
 import { CHROME_EVENTS } from "~constants/events";
@@ -381,7 +382,7 @@ export const SettingsTab = ({
               <span className="font-medium text-sm">Send Feedback</span>
               <span className="text-xs text-muted-foreground mt-0.5">Share thoughts or issues</span>
             </div>
-            <a href="https://forms.gle/pmK8ZEMyVpD8DBoz5" target="_blank" rel="noreferrer">
+            <a href={FEEDBACK_URLS.FEATURE_OR_BUG_REPORT} target="_blank" rel="noreferrer">
               <Button variant="default" className="h-7 text-xs rounded-lg shrink-0 px-3">
                 Send Feedback
               </Button>
@@ -393,7 +394,7 @@ export const SettingsTab = ({
               <span className="font-medium text-sm">Report a Bug</span>
               <span className="text-xs text-muted-foreground mt-0.5">Tell us what went wrong</span>
             </div>
-            <a href="https://forms.gle/pmK8ZEMyVpD8DBoz5" target="_blank" rel="noreferrer">
+            <a href={FEEDBACK_URLS.FEATURE_OR_BUG_REPORT} target="_blank" rel="noreferrer">
               <Button variant="outline" className="h-7 text-xs rounded-lg shrink-0 px-3">
                 Report a Bug
               </Button>
@@ -407,7 +408,7 @@ export const SettingsTab = ({
                 Suggest new functionality
               </span>
             </div>
-            <a href="https://forms.gle/pmK8ZEMyVpD8DBoz5" target="_blank" rel="noreferrer">
+            <a href={FEEDBACK_URLS.FEATURE_OR_BUG_REPORT} target="_blank" rel="noreferrer">
               <Button variant="outline" className="h-7 text-xs rounded-lg shrink-0 px-3">
                 Request Feature
               </Button>

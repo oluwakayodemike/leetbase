@@ -2,6 +2,7 @@ import { Storage } from "@plasmohq/storage";
 
 import { AUTH_PAGES } from "~constants/auth";
 import { SYNC_EVENTS } from "~constants/sync";
+import { FEEDBACK_URLS } from "~constants/url";
 import { CHROME_EVENTS } from "~constants/events";
 import { STORAGE_KEYS } from "~constants/storage";
 import type { SyncProgressProps } from "~types/sync";
@@ -16,7 +17,7 @@ const storage = new Storage({
   area: "local",
 });
 
-chrome.runtime.setUninstallURL("https://forms.gle/9mBg5Y3VNArcM3CX6");
+chrome.runtime.setUninstallURL(FEEDBACK_URLS.UNINSTALL_SURVEY);
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   switch (message.type) {

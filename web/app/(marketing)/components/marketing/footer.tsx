@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
+import Image from "next/image";
 import { Zap } from "lucide-react";
 
 export function Footer() {
@@ -64,7 +64,7 @@ export function Footer() {
             <ul className="space-y-3 text-sm text-muted-foreground">
               <li>
                 <Link
-                  href="https://github.com/test/leetbase"
+                  href="https://github.com/Adedoyin-Emmanuel/leetbase"
                   className="hover:text-foreground hover:underline underline-offset-4 transition-colors"
                 >
                   GitHub
@@ -72,10 +72,10 @@ export function Footer() {
               </li>
               <li>
                 <Link
-                  href="#"
+                  href="https://x.com/Emmysoft_Tm"
                   className="hover:text-foreground hover:underline underline-offset-4 transition-colors"
                 >
-                  Twitter
+                  X {"(Formerly Twitter)"}
                 </Link>
               </li>
             </ul>

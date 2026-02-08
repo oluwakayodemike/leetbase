@@ -43,7 +43,7 @@ export function Navbar() {
             </Link>
 
             <Link
-              href="https://github.com/test/leetbase"
+              href="https://github.com/Adedoyin-Emmanuel/leetbase"
               target="_blank"
               className="flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground hover:underline underline-offset-4 transition-colors"
             >
@@ -87,7 +87,7 @@ export function Navbar() {
               </Link>
 
               <Link
-                href="https://github.com/test/leetbase"
+                href="https://github.com/Adedoyin-Emmanuel/leetbase"
                 target="_blank"
                 onClick={() => setIsMobileMenuOpen(false)}
                 className="text-muted-foreground hover:text-foreground hover:underline underline-offset-4 transition-colors font-medium text-lg"

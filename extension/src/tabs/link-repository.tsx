@@ -5,9 +5,11 @@ import { IoGitNetwork } from "react-icons/io5";
 
 import { useAuth } from "~hooks/use-auth";
 import { Input } from "~components/input";
+import { Switch } from "~components/switch";
 import { Button } from "~components/buttton";
 import { Spinner } from "~components/spinner";
 import { useSettings } from "~hooks/use-settings";
+import { GitHubService } from "~services/github-service";
 
 export const RepoPrompt = () => {
   const { user, token } = useAuth();
@@ -18,6 +20,8 @@ export const RepoPrompt = () => {
     error: "",
     showInput: false,
     isLinking: false,
+    isPrivate: false,
+    showCreatePrompt: false,
   });
 
   const updateState = (updates: Partial<typeof viewState>) => {
@@ -45,11 +49,31 @@ export const RepoPrompt = () => {
       updateState({ input: "" });
       toast.success("Repository linked successfully");
     } catch (e) {
+      if (e.response?.status === 404) {
+        updateState({ showCreatePrompt: true, isLinking: false, error: "" });
+        return;
+      }
       const msg = e.response?.data?.message || "Failed to link repository";
       updateState({ error: msg });
       toast.error(msg);
     } finally {
-      updateState({ isLinking: false });
+      if (!viewState.showCreatePrompt) {
+        updateState({ isLinking: false });
+      }
+    }
+  };
+
+  const handleCreateRepo = async () => {
+    updateState({ isLinking: true, error: "" });
+    try {
+      await GitHubService.createRepository(token!, viewState.input, undefined, viewState.isPrivate);
+      updateSetting("connectedRepo", viewState.input);
+      updateState({ input: "", showCreatePrompt: false, isLinking: false, isPrivate: false });
+      toast.success("Repository created and linked successfully");
+    } catch (e) {
+      const msg = e.message || "Failed to create repository";
+      updateState({ error: msg, isLinking: false });
+      toast.error(msg);
     }
   };
 
@@ -70,6 +94,39 @@ export const RepoPrompt = () => {
           <IoGitNetwork className="h-4 w-4" />
           Connect Repository
         </Button>
+      ) : viewState.showCreatePrompt ? (
+        <div className="space-y-4 text-left">
+          <div className="bg-orange-50 border border-orange-200 rounded-md p-3 text-sm text-orange-800">
+            Repository <span className="font-semibold">{viewState.input}</span> not found. Would you
+            like to create it?
+          </div>
+          <div className="flex items-center justify-between px-1">
+            <span className="text-sm font-medium text-gray-700">Private Repository</span>
+            <Switch
+              checked={viewState.isPrivate}
+              onCheckedChange={(val) => updateState({ isPrivate: val })}
+            />
+          </div>
+          <Button
+            onClick={handleCreateRepo}
+            disabled={viewState.isLinking}
+            className="w-full bg-[#24292f] text-white py-6 rounded-full flex items-center justify-center gap-x-2"
+          >
+            {viewState.isLinking ? (
+              <Spinner className="h-4 w-4 text-white" />
+            ) : (
+              "Create & Link Repository"
+            )}
+          </Button>
+          <Button
+            variant="ghost"
+            className="w-full text-gray-500 border py-6"
+            disabled={viewState.isLinking}
+            onClick={() => updateState({ showCreatePrompt: false })}
+          >
+            Cancel
+          </Button>
+        </div>
       ) : (
         <div className="space-y-3 text-left">
           <div className="flex gap-2">
@@ -83,20 +140,14 @@ export const RepoPrompt = () => {
             />
           </div>
           {viewState.error && (
-            <p className="text-xs text-red-500 font-medium ml-1">
-              {viewState.error}
-            </p>
+            <p className="text-xs text-red-500 font-medium ml-1">{viewState.error}</p>
           )}
           <Button
             className="w-full bg-[#24292f] text-white py-6 rounded-full flex items-center justify-center gap-x-2"
             onClick={handleLinkRepo}
             disabled={viewState.isLinking}
           >
-            {viewState.isLinking ? (
-              <Spinner className="h-4 w-4 text-white" />
-            ) : (
-              "Link Repository"
-            )}
+            {viewState.isLinking ? <Spinner className="h-4 w-4 text-white" /> : "Link Repository"}
           </Button>
         </div>
       )}

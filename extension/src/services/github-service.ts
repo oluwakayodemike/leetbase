@@ -236,4 +236,35 @@ export const GitHubService = {
       );
     } catch {}
   },
+
+  createRepository: async (
+    accessToken: string,
+    name: string,
+    description: string = "Collection of LeetCode questions to ace the coding interview! - Created using [LeetBase](https://github.com/Adedoyin-Emmanuel/leetbase)",
+    isPrivate: boolean = false
+  ): Promise<void> => {
+    try {
+      await axios.post(
+        "https://api.github.com/user/repos",
+        {
+          name,
+          description,
+          private: isPrivate,
+        },
+        {
+          headers: {
+            Authorization: `token ${accessToken}`,
+            Accept: "application/vnd.github.v3+json",
+          },
+        }
+      );
+    } catch (error) {
+      if (axios.isAxiosError(error)) {
+        throw new Error(
+          `Failed to create repository: ${error.response?.data?.message || error.message}`
+        );
+      }
+      throw error;
+    }
+  },
 };

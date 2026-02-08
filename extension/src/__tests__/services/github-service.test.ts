@@ -365,4 +365,44 @@ describe("GitHubService", () => {
       expect(mockedAxios.put).not.toHaveBeenCalled();
     });
   });
+
+  describe("createRepository", () => {
+    it("should create repository successfully", async () => {
+      mockedAxios.post.mockResolvedValue({ data: { name: "test-repo" } });
+
+      await GitHubService.createRepository("test_token", "test-repo");
+
+      expect(mockedAxios.post).toHaveBeenCalledWith(
+        "https://api.github.com/user/repos",
+        {
+          name: "test-repo",
+          description:
+            "Collection of LeetCode questions to ace the coding interview! - Created using [LeetBase](https://github.com/Adedoyin-Emmanuel/leetbase)",
+          private: false,
+        },
+        expect.objectContaining({
+          headers: expect.objectContaining({
+            Authorization: "token test_token",
+          }),
+        })
+      );
+    });
+
+    it("should handle creation errors", async () => {
+      const axiosError = {
+        isAxiosError: true,
+        response: {
+          data: {
+            message: "Repository already exists",
+          },
+        },
+      };
+      mockedAxios.isAxiosError.mockReturnValue(true);
+      mockedAxios.post.mockRejectedValue(axiosError);
+
+      await expect(GitHubService.createRepository("test_token", "test-repo")).rejects.toThrow(
+        "Failed to create repository: Repository already exists"
+      );
+    });
+  });
 });

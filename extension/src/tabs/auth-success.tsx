@@ -23,7 +23,9 @@ function AuthSuccessPage() {
           <h1 className="text-3xl font-bold mb-2 tracking-tight text-slate-900">You're all set!</h1>
 
           <p className="text-sm text-slate-600 font-medium">
-            Authentication successful for <span className="font-semibold">{userName}</span>
+            Authentication successful for <span className="font-semibold">{userName}</span>. <br />
+            You can now close this tab and open the LeetBase extension from the toolbar in the
+            top-right corner of your browser.
           </p>
 
           <div className="mt-8">

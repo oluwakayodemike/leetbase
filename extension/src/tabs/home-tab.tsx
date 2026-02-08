@@ -3,6 +3,7 @@ import React from "react";
 import { AuthPrompt } from "./auth";
 import { useAuth } from "~hooks/use-auth";
 import { useSync } from "~hooks/use-sync";
+import { Spinner } from "~components/spinner";
 import { RepoPrompt } from "./link-repository";
 import { useSettings } from "~hooks/use-settings";
 import { StreakCard } from "~components/streak-card";
@@ -23,8 +24,9 @@ export const HomeTab: React.FC = () => {
 
   if (isSettingsLoading || isAuthLoading || isSyncLoading) {
     return (
-      <div className="flex items-center justify-center h-full">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+      <div className="flex items-center justify-center h-full flex-col gap-y-4">
+        <Spinner className="size-5 text-primary" />
+        <p className="block">Loading. Please wait</p>
       </div>
     );
   }

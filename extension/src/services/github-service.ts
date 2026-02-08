@@ -217,7 +217,7 @@ export const GitHubService = {
 
       // Only update if row doesn't exist or content changed
       if (existingMatch && existingMatch[0] === row) {
-        return; // Row already exists with same content, skip update
+        return;
       }
 
       if (rowRegex.test(newContent)) {
@@ -240,7 +240,7 @@ export const GitHubService = {
   createRepository: async (
     accessToken: string,
     name: string,
-    description: string = "Collection of LeetCode questions to ace the coding interview! - Created using [LeetBase](https://github.com/Adedoyin-Emmanuel/leetbase)",
+    description: string = "Collection of LeetCode questions to ace the coding interview! - Created using Leetbase",
     isPrivate: boolean = false
   ): Promise<void> => {
     try {

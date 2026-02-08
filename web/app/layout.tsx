@@ -34,7 +34,7 @@ export const metadata: Metadata = {
     url: "https://leetbase.adedoyin.dev",
     title: "LeetBase | Sync LeetCode Solutions & Watch Videos",
     description:
-      "Boost your LeetCode productivity. Sync solutions to GitHub automatically, view stats, and watch helper videos directly in your browser.",
+      "Boost your LeetCode productivity. Sync solutions to GitHub automatically, view stats, and watch helper videos directly on LeetCode.",
     siteName: "LeetBase",
     images: ["https://leetbase.adedoyin.dev/og-image.png"],
   },

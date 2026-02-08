@@ -17,6 +17,7 @@ Leetbase is a browser extension that automatically syncs your LeetCode submissio
 
 - **Automatic Sync**: Instantly pushes accepted solutions to your GitHub repository.
 - **Seamless Integration**: Operates directly within the LeetCode interface.
+- **Video Solutions**: Access helpful video tutorials for problems directly within the LeetCode interface.
 - **Statistics & Insights**: Track your activity and streaks.
 - **Privacy Focused**: Your data stays between your browser and GitHub.
 

@@ -100,7 +100,7 @@ export function Hero() {
             }}
             className="w-full max-w-6xl mt-12 md:mt-16 p-2 rounded-xl bg-white border border-border/50 shadow-2xl ring-1 ring-black/5"
           >
-            <div className="w-full aspect-[16/9] bg-background rounded-lg overflow-hidden relative group border border-border/50">
+            <div className="w-full aspect-video bg-background rounded-lg overflow-hidden relative group border border-border/50">
               <iframe
                 src="https://www.youtube.com/embed/pW3LKTvuSUY?autoplay=1&mute=1&loop=1&playlist=pW3LKTvuSUY"
                 title="LeetBase Demo"
@@ -113,9 +113,8 @@ export function Hero() {
         </div>
       </div>
 
-      {/* Background decoration */}
       <div className="absolute top-0 left-0 w-full h-full overflow-hidden -z-10 pointer-events-none">
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[500px] bg-primary/5 rounded-full blur-3xl opacity-50" />
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-250 h-125 bg-primary/5 rounded-full blur-3xl opacity-50" />
       </div>
     </section>
   );

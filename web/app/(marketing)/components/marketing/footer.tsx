@@ -54,6 +54,15 @@ export function Footer() {
                   Chrome Extension
                 </Link>
               </li>
+
+              <li>
+                <Link
+                  href="https://forms.gle/Qau5FUS8MLLRAsPW6"
+                  className="hover:text-foreground hover:underline underline-offset-4 transition-colors"
+                >
+                  Report a bug or request a feature
+                </Link>
+              </li>
             </ul>
           </div>
 

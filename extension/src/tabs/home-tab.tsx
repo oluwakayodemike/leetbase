@@ -13,8 +13,8 @@ import { RecentActivity } from "~components/recent-activity";
 import { SyncProgressComponent } from "~components/sync-progress";
 
 export const HomeTab: React.FC = () => {
-  const { settings, isLoading: isSettingsLoading } = useSettings();
   const { isAuthenticated, isLoading: isAuthLoading } = useAuth();
+  const { settings, isLoading: isSettingsLoading } = useSettings();
   const { syncState, isSyncing, isLoading: isSyncLoading } = useSync();
 
   const handleAuth = async () => {
@@ -35,7 +35,7 @@ export const HomeTab: React.FC = () => {
     return <AuthPrompt handleAuth={handleAuth} />;
   }
 
-  if (!!settings.connectedRepo) {
+  if (!settings.connectedRepo) {
     return <RepoPrompt />;
   }
 

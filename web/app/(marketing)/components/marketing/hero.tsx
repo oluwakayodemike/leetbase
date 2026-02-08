@@ -68,7 +68,7 @@ export function Hero() {
               </motion.div>
             </Link>
             <Link
-              href="https://github.com/test/leetbase"
+              href="https://github.com/Adedoyin-Emmanuel/leetbase"
               target="_blank"
               className="w-full sm:w-auto"
             >

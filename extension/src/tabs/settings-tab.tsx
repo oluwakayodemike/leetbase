@@ -8,7 +8,6 @@ import { useAuth } from "~hooks/use-auth";
 import { Switch } from "~components/switch";
 import { Button } from "~components/buttton";
 import { getRelativeTime } from "~lib/utils";
-import { SYNC_EVENTS } from "~constants/sync";
 import { Spinner } from "~components/spinner";
 import { STORAGE_KEYS } from "~constants/storage";
 import { useSettings } from "~hooks/use-settings";
@@ -63,10 +62,10 @@ export const SettingsTab = ({
             ...prev,
             isSyncing: true,
             syncProgress: {
-              current: syncState.current,
-              synced: syncState.synced,
               total: syncState.total,
               failed: syncState.failed,
+              synced: syncState.synced,
+              current: syncState.current,
             },
           }));
         }
@@ -144,12 +143,6 @@ export const SettingsTab = ({
   };
 
   const handleSync = async () => {
-    setState((prev) => ({
-      ...prev,
-      isSyncing: true,
-      syncProgress: { total: 0, synced: 0, failed: 0, current: "Initializing..." },
-    }));
-
     const initialState: SyncStateStorage = {
       isSyncing: true,
       current: "Initializing...",
@@ -157,42 +150,15 @@ export const SettingsTab = ({
       total: 0,
       failed: 0,
       startedAt: Date.now(),
+      status: "syncing",
     };
     await storage.set(STORAGE_KEYS.SYNC_STATE, initialState);
 
     onViewChange("home");
 
-    const progressListener = (message: any) => {
-      if (message.type === SYNC_EVENTS.SYNC_PROGRESS) {
-        setState((prev) => ({ ...prev, syncProgress: message.progress }));
-      }
-    };
-
-    chrome.runtime.onMessage.addListener(progressListener);
-
-    try {
-      const response = await chrome.runtime.sendMessage({
-        type: CHROME_EVENTS.SYNC_HISTORY,
-      });
-
-      chrome.runtime.onMessage.removeListener(progressListener);
-
-      await storage.remove(STORAGE_KEYS.SYNC_STATE);
-
-      if (response.error) {
-        toast.error(`Sync failed: ${response.error}`);
-      } else {
-        toast.success(
-          `Sync completed! ${response.success} problems synced${response.failed > 0 ? `, ${response.failed} failed` : ""}`
-        );
-      }
-    } catch (error) {
-      chrome.runtime.onMessage.removeListener(progressListener);
-      await storage.remove(STORAGE_KEYS.SYNC_STATE);
-      toast.error("Failed to sync history");
-    } finally {
-      setState((prev) => ({ ...prev, isSyncing: false, syncProgress: null }));
-    }
+    chrome.runtime.sendMessage({
+      type: CHROME_EVENTS.SYNC_HISTORY,
+    });
   };
 
   const handleLogout = async () => {
@@ -355,7 +321,7 @@ export const SettingsTab = ({
                   <span className="text-xs text-muted-foreground mt-0.5">
                     Sync your previous LeetCode submissions
                   </span>
-                  
+
                   <span className="text-[10px] text-muted-foreground mt-1.5 font-mono">
                     Last synced:{" "}
                     {settings.lastSynced ? getRelativeTime(settings.lastSynced) : "Never"}

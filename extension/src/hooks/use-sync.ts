@@ -1,6 +1,6 @@
-import { useEffect, useState, useRef } from "react";
 import toast from "react-hot-toast";
 import { Storage } from "@plasmohq/storage";
+import { useEffect, useState, useRef } from "react";
 
 import { SYNC_EVENTS } from "~constants/sync";
 import { STORAGE_KEYS } from "~constants/storage";
@@ -31,7 +31,6 @@ export function useSync() {
         const STALE_THRESHOLD = 5 * 60 * 1000; // 5 minutes
 
         if (state.startedAt && now - state.startedAt > STALE_THRESHOLD) {
-          console.warn("Detected stale sync state, clearing...");
           await storage.remove(STORAGE_KEYS.SYNC_STATE);
           setSyncState(null);
         } else {

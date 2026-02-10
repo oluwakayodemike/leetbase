@@ -35,7 +35,7 @@ export interface SyncStateStorage {
 
 export const DEFAULT_SETTINGS: SettingsStorage = {
   lastSynced: null,
-  syncMultiple: false,
+  syncMultiple: true,
   connectedRepo: null,
   groupByDifficulty: false,
   showVideoSolutions: true,

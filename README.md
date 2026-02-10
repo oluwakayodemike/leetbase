@@ -10,8 +10,9 @@ Leetbase is a browser extension that automatically syncs your LeetCode submissio
 
 - **Project Website**: [https://leetbase.adedoyin.dev](https://leetbase.adedoyin.dev)
 - **Chrome Extension**: [Coming Soon](#)
-- **Demo Video**: [Coming Soon](#)
-- **How to Use Guide**: [Coming Soon](#)
+- **Demo Video**: [Watch on YouTube](https://www.youtube.com/watch?v=pW3LKTvuSUY)
+- **Read the Story**: [How I Built Leetbase](https://devblog.adedoyin.dev/how-i-built-leetbase-sync-your-leetcode-submissions-to-github-and-watch-video-solutions)
+- **Reach out**: [Twitter (X)](https://x.com/Emmysoft_Tm)
 
 ## Features
 

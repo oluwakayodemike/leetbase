@@ -1,5 +1,6 @@
 "use client";
 
+import React from "react";
 import { motion } from "framer-motion";
 
 import {
@@ -10,11 +11,29 @@ import {
 } from "@/app/components/ui/accordion";
 
 type FaqType = {
-  answer: string;
   question: string;
+  answer: React.ReactNode;
 };
 
 const faqs: FaqType[] = [
+  {
+    question: "How does LeetBase work?",
+    answer: (
+      <span>
+        You can read the full story of how LeetBase was built and how it works
+        in my{" "}
+        <a
+          href="https://devblog.adedoyin.dev/how-i-built-leetbase-sync-your-leetcode-submissions-to-github-and-watch-video-solutions"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline"
+        >
+          article here
+        </a>
+        .
+      </span>
+    ),
+  },
   {
     question: "Is LeetBase free to use?",
     answer:

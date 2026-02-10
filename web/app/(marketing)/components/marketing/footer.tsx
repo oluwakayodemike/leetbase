@@ -48,7 +48,7 @@ export function Footer() {
               </li>
               <li>
                 <Link
-                  href="https://chrome.google.com/webstore"
+                  href="https://chromewebstore.google.com/detail/leetbase/abpfekjolgaoolkedmagfiofdgcbdphi"
                   className="hover:text-foreground hover:underline underline-offset-4 transition-colors"
                 >
                   Chrome Extension

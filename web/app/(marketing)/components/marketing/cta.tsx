@@ -25,7 +25,10 @@ export function CTA() {
             master algorithms. Open source and free forever.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link href="https://chrome.google.com/webstore" target="_blank">
+            <Link
+              href="https://chromewebstore.google.com/detail/leetbase/abpfekjolgaoolkedmagfiofdgcbdphi"
+              target="_blank"
+            >
               <Button size="lg" className="h-14 px-8 text-lg gap-2">
                 <Chrome className="w-6 h-6" />
                 Add to Chrome - It&apos;s Free

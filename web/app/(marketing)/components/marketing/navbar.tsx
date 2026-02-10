@@ -52,7 +52,10 @@ export function Navbar() {
           </nav>
 
           <div className="hidden md:flex items-center gap-6">
-            <Link href="https://chrome.google.com/webstore" target="_blank">
+            <Link
+              href="https://chromewebstore.google.com/detail/leetbase/abpfekjolgaoolkedmagfiofdgcbdphi"
+              target="_blank"
+            >
               <Button className="cursor-pointer gap-2">
                 <Chrome className="h-4 w-4" />
                 Install Extension
@@ -97,7 +100,7 @@ export function Navbar() {
 
               <div className="flex flex-col gap-3 pt-4">
                 <Link
-                  href="https://chrome.google.com/webstore"
+                  href="https://chromewebstore.google.com/detail/leetbase/abpfekjolgaoolkedmagfiofdgcbdphi"
                   target="_blank"
                   onClick={() => setIsMobileMenuOpen(false)}
                 >

@@ -49,7 +49,7 @@ export function Hero() {
             className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto"
           >
             <Link
-              href="https://chrome.google.com/webstore"
+              href="https://chromewebstore.google.com/detail/leetbase/abpfekjolgaoolkedmagfiofdgcbdphi"
               target="_blank"
               className="w-full sm:w-auto"
             >

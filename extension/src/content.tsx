@@ -6,7 +6,7 @@ import cssText from "data-text:~style.css";
 import { DOM_EVENTS } from "~constants/events";
 
 export const config: PlasmoCSConfig = {
-  matches: ["<all_urls>"],
+  matches: ["https://leetcode.com/*"],
   css: ["font.css"],
 };
 

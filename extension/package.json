@@ -54,7 +54,9 @@
       "webNavigation"
     ],
     "host_permissions": [
-      "https://*/*",
+      "https://github.com/*",
+      "https://leetcode.com/*",
+      "https://api.github.com/*",
       "https://www.youtube.com/*"
     ]
   }

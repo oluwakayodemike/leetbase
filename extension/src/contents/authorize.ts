@@ -1,5 +1,7 @@
 import type { PlasmoCSConfig } from "plasmo";
 
+import { CHROME_EVENTS } from "~constants/events";
+
 export const config: PlasmoCSConfig = {
   run_at: "document_idle",
   matches: ["https://leetbase.adedoyin.dev/callback*"],
@@ -10,19 +12,10 @@ const extractCode = () => {
   const code = urlParams.get("code");
 
   if (code) {
-    chrome.runtime.sendMessage(
-      {
-        type: "GITHUB_AUTH_CODE",
-        code,
-      },
-      (response) => {
-        if (chrome.runtime.lastError) {
-          console.error("LeetBase: Failed to send message:", chrome.runtime.lastError);
-        } else {
-          console.log("LeetBase: Message sent successfully");
-        }
-      }
-    );
+    chrome.runtime.sendMessage({
+      code,
+      type: CHROME_EVENTS.GITHUB_AUTH_CODE,
+    });
   }
 };
 

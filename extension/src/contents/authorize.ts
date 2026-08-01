@@ -4,7 +4,11 @@ import { CHROME_EVENTS } from "~constants/events";
 
 export const config: PlasmoCSConfig = {
   run_at: "document_idle",
-  matches: ["https://leetbase.adedoyin.dev/callback*"],
+  matches: [
+    "https://leetbase.adedoyin.dev/callback*",
+    "http://localhost:3000/callback*",
+    "http://127.0.0.1:3000/callback*",
+  ],
 };
 
 const extractCode = () => {

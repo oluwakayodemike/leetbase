@@ -281,6 +281,7 @@ export class LeetCodeAPIService {
         headers: {
           "Content-Type": "application/json",
         },
+        credentials: "include",
         body: JSON.stringify({
           query,
           variables: { username },
@@ -344,6 +345,7 @@ export class LeetCodeAPIService {
         headers: {
           "Content-Type": "application/json",
         },
+        credentials: "include",
         body: JSON.stringify({
           query,
           variables: { username },
@@ -392,6 +394,7 @@ export class LeetCodeAPIService {
         headers: {
           "Content-Type": "application/json",
         },
+        credentials: "include",
         body: JSON.stringify({
           query,
           variables: { username, limit },
@@ -438,6 +441,7 @@ export class LeetCodeAPIService {
         headers: {
           "Content-Type": "application/json",
         },
+        credentials: "include",
         body: JSON.stringify({
           query,
           variables: { titleSlug },

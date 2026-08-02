@@ -6,11 +6,20 @@ import type {
   LeetCodeDifficultyCount,
   LeetCodeProblemBasicInfo,
 } from "~types/leetcode";
+import { calculateStreaksFromSolvedDays } from "~lib/streak";
 
 export class LeetCodeAPIService {
   private static cachedUsername: string | null = null;
   private static problemsCache: Map<string, LeetCodeProblemBasicInfo> | null = null;
   private static readonly GRAPHQL_URL = "https://leetcode.com/graphql";
+
+  private static toLocalDayKeyFromUnixSeconds(timestampSeconds: number): string {
+    const date = new Date(timestampSeconds * 1000);
+    const year = date.getFullYear();
+    const month = `${date.getMonth() + 1}`.padStart(2, "0");
+    const day = `${date.getDate()}`.padStart(2, "0");
+    return `${year}-${month}-${day}`;
+  }
 
   private static async getAllProblems(): Promise<Map<string, LeetCodeProblemBasicInfo>> {
     if (this.problemsCache) {
@@ -334,7 +343,7 @@ export class LeetCodeAPIService {
         query getUserProfile($username: String!) {
           matchedUser(username: $username) {
             userCalendar {
-              streak
+              submissionCalendar
             }
           }
         }
@@ -355,12 +364,33 @@ export class LeetCodeAPIService {
       if (!response.ok) return null;
 
       const data = await response.json();
-      const streak = data.data?.matchedUser?.userCalendar?.streak || 0;
+      const rawSubmissionCalendar = data.data?.matchedUser?.userCalendar?.submissionCalendar;
+      if (!rawSubmissionCalendar || typeof rawSubmissionCalendar !== "string") {
+        return { currentStreak: 0, longestStreak: 0 };
+      }
 
-      return {
-        currentStreak: streak,
-        longestStreak: streak,
-      };
+      const parsedCalendar: unknown = JSON.parse(rawSubmissionCalendar);
+      if (!parsedCalendar || typeof parsedCalendar !== "object" || Array.isArray(parsedCalendar)) {
+        return { currentStreak: 0, longestStreak: 0 };
+      }
+
+      const solvedDays: string[] = [];
+      for (const [timestampKey, countValue] of Object.entries(parsedCalendar)) {
+        const timestampSeconds = Number(timestampKey);
+        const submissionCount = Number(countValue);
+
+        if (!Number.isFinite(timestampSeconds) || timestampSeconds <= 0) {
+          continue;
+        }
+
+        if (!Number.isFinite(submissionCount) || submissionCount <= 0) {
+          continue;
+        }
+
+        solvedDays.push(this.toLocalDayKeyFromUnixSeconds(timestampSeconds));
+      }
+
+      return calculateStreaksFromSolvedDays(solvedDays);
     } catch {
       return null;
     }

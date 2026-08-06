@@ -364,6 +364,14 @@ export class LeetCodeAPIService {
       if (!response.ok) return null;
 
       const data = await response.json();
+
+      // GraphQL returns HTTP 200 even when the operation fails, embedding
+      // failures in a top-level `errors` array. treat that as a hard failure.
+      if (Array.isArray(data?.errors) && data.errors.length > 0) {
+        console.error('LeetCode GraphQL error:', data.errors);
+        return null;
+      }
+
       const rawSubmissionCalendar = data.data?.matchedUser?.userCalendar?.submissionCalendar;
       if (!rawSubmissionCalendar || typeof rawSubmissionCalendar !== "string") {
         return { currentStreak: 0, longestStreak: 0 };

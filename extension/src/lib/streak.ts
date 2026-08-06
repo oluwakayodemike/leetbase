@@ -9,8 +9,30 @@ const isConsecutiveDay = (previousDay: string, currentDay: string): boolean => {
   return toUtcDay(currentDay) - toUtcDay(previousDay) === DAY_IN_MS;
 };
 
+// uses local browser timezone (not UTC)
+// a submission counts for the calendar day when it occurred in the user's local time.
+const toLocalDayKey = (date: Date): string => {
+  const year = date.getFullYear();
+  const month = `${date.getMonth() + 1}`.padStart(2, "0");
+  const day = `${date.getDate()}`.padStart(2, "0");
+  return `${year}-${month}-${day}`;
+};
+
+const hasActiveCurrentStreak = (lastSolvedDay: string, referenceDate: Date): boolean => {
+  const todayKey = toLocalDayKey(referenceDate);
+  if (lastSolvedDay === todayKey) {
+    return true;
+  }
+
+  // step back a calendar day instead of subtracting 24h, so DST days don't break it
+  const yesterday = new Date(referenceDate);
+  yesterday.setDate(yesterday.getDate() - 1);
+  return lastSolvedDay === toLocalDayKey(yesterday);
+};
+
 export function calculateStreaksFromSolvedDays(
-  solvedDays: string[]
+  solvedDays: string[],
+  referenceDate: Date = new Date()
 ): { currentStreak: number; longestStreak: number } {
   const normalizedDays = [...new Set(solvedDays)].sort();
 
@@ -33,14 +55,9 @@ export function calculateStreaksFromSolvedDays(
     }
   }
 
-  let currentStreak = 1;
-  for (let i = normalizedDays.length - 1; i > 0; i--) {
-    if (isConsecutiveDay(normalizedDays[i - 1], normalizedDays[i])) {
-      currentStreak++;
-    } else {
-      break;
-    }
-  }
+  // days are sorted, so runningStreak is already the run ending on the last day
+  const lastSolvedDay = normalizedDays[normalizedDays.length - 1];
+  const currentStreak = hasActiveCurrentStreak(lastSolvedDay, referenceDate) ? runningStreak : 0;
 
   return { currentStreak, longestStreak };
 }
